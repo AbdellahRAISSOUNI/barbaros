@@ -16,7 +16,7 @@ export default function AdminDashboardLayout({ children }: { children: React.Rea
         </div>
         <div className="flex min-w-0 flex-1 flex-col">
           <AdminHeader className="hidden lg:flex" />
-          <main className="flex-1 px-4 pb-12 pt-20 sm:px-6 lg:px-10 lg:pt-8">
+          <main className="flex-1 px-4 pb-12 pt-20 lg:pt-10 sm:px-6 lg:px-10 lg:pt-8">
             <div className="mx-auto w-full max-w-[1320px]">{children}</div>
           </main>
         </div>

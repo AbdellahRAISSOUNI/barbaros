@@ -3,9 +3,7 @@
 import { useState, useEffect } from 'react';
 import { useSession } from 'next-auth/react';
 import Link from 'next/link';
-import { CalendarPlus, QrCode, ArrowUpRight, Scissors, Gift, History, Sparkles } from 'lucide-react';
-import { Rise, PageHeader, Btn, Panel, StatStrip, Stamps, Pill, Loading, mad, shortDate } from '@/components/dash/ui';
-import { BrandMark } from '@/components/shared/CollapsibleSidebar';
+import { Rise, PageHeader, Btn, Panel, StatStrip, Stamps, Loading, mad } from '@/components/dash/ui';
 
 interface LoyaltyStatus {
   client: any;
@@ -20,190 +18,158 @@ interface LoyaltyStatus {
   milestoneReached: boolean;
 }
 
-const tierFor = (v: number) => (v >= 50 ? 'Noir' : v >= 25 ? 'Gold' : v >= 10 ? 'Silver' : 'Member');
+const dayFmt = (d: string | Date) => new Date(d).toLocaleDateString('en-GB', { weekday: 'short', day: 'numeric', month: 'short' });
 
 export default function ClientDashboardPage() {
   const { data: session, status } = useSession();
   const [loyalty, setLoyalty] = useState<LoyaltyStatus | null>(null);
   const [visits, setVisits] = useState<any[]>([]);
-  const [greeting, setGreeting] = useState('Welcome back');
+  const [next, setNext] = useState<any | null>(null);
 
   useEffect(() => {
-    const h = new Date().getHours();
-    setGreeting(h < 12 ? 'Good morning' : h < 18 ? 'Good afternoon' : 'Good evening');
     if (!session?.user?.id) return;
-    (async () => {
-      try {
-        const [l, v] = await Promise.all([
-          fetch(`/api/loyalty/${session.user.id}`).then((r) => r.json()),
-          fetch(`/api/clients/${session.user.id}/visits?limit=5`).then((r) => r.json()),
-        ]);
-        if (l.success) setLoyalty(l.loyaltyStatus);
-        if (v.success) setVisits(v.visits || []);
-      } catch (e) {
-        console.error('Error fetching data:', e);
-      }
-    })();
+    const get = (u: string) => fetch(u).then((r) => r.json()).catch(() => null);
+    Promise.all([
+      get(`/api/loyalty/${session.user.id}`),
+      get(`/api/clients/${session.user.id}/visits?limit=6`),
+      get('/api/reservations?limit=10'),
+    ]).then(([l, v, r]) => {
+      if (l?.success) setLoyalty(l.loyaltyStatus);
+      if (v?.success) setVisits(v.visits || []);
+      const today = new Date().toISOString().slice(0, 10);
+      const upcoming = (r?.reservations || [])
+        .filter((x: any) => x.preferredDate >= today && ['pending', 'confirmed', 'contacted'].includes(x.status))
+        .sort((a: any, b: any) => (a.preferredDate + a.preferredTime).localeCompare(b.preferredDate + b.preferredTime));
+      setNext(upcoming[0] || null);
+    });
   }, [session]);
 
   if (status === 'loading') return <Loading label="Opening your account" />;
   if (!session) {
     return (
-      <div className="panel mx-auto mt-20 max-w-md p-10 text-center">
-        <h1 className="text-[30px]">Members only</h1>
-        <p className="mt-2 text-[#685F54]">Sign in to see your visits and rewards.</p>
+      <div className="mx-auto mt-20 max-w-md border-t border-[var(--ink)] pt-6">
+        <h1 className="text-[40px] leading-none">Members only</h1>
+        <p className="mt-3 text-[var(--ink-2)]">Sign in to see your visits and rewards.</p>
         <Btn href="/login" className="mt-6">Sign in</Btn>
       </div>
     );
   }
 
-  const first = session.user?.name?.split(' ')[0] || 'there';
+  const name = session.user?.name || 'Member';
   const total = loyalty?.totalVisits ?? 0;
   const goal = loyalty?.selectedReward?.visitsRequired ?? 10;
   const done = loyalty?.currentProgressVisits ?? 0;
   const left = loyalty?.visitsToNextReward ?? Math.max(goal - done, 0);
-  const tier = tierFor(total);
+  const reward = loyalty?.selectedReward?.name || 'your next reward';
+  const cardNo = String(1040 + total).padStart(5, '0');
 
   return (
     <div>
       <PageHeader
-        eyebrow={`${tier} member · ${total} visits`}
-        title={<>{greeting},<br className="sm:hidden" /> <em className="not-italic text-[#957446]">{first}.</em></>}
-        lede={left > 0 ? <>You are {left} {left === 1 ? 'visit' : 'visits'} away from a {loyalty?.selectedReward?.name?.toLowerCase() || 'reward'}.</> : 'Your next reward is ready at the chair.'}
+        eyebrow={`Member ${cardNo} · ${total} visits`}
+        title={name}
+        lede={left > 0 ? <>{left} more {left === 1 ? 'visit' : 'visits'} to a {reward.toLowerCase()}.</> : <>Your {reward.toLowerCase()} is ready. Ask for it at the chair.</>}
         actions={
           <>
-            <Btn href="/client/reservations/new" icon={CalendarPlus}>Book a visit</Btn>
-            <Btn href="/client/qrcode" variant="light" icon={QrCode}>Member card</Btn>
+            <Btn href="/client/reservations/new" className="lg:hidden">Book a visit</Btn>
+            <Btn href="/client/qrcode" variant="light">Show member card</Btn>
           </>
         }
       />
 
-      <div className="grid gap-5 lg:grid-cols-12">
-        {/* Member card */}
+      <div className="grid gap-x-12 gap-y-12 lg:grid-cols-12">
+        {/* Punch card */}
         <Rise i={1} className="lg:col-span-7">
-          <div className="grain relative overflow-hidden rounded-[22px] bg-[#17110E] p-6 text-[#F7F4EE] sm:p-8">
-            <div className="pointer-events-none absolute -right-24 -top-24 h-72 w-72 rounded-full bg-[radial-gradient(closest-side,rgba(176,141,87,.35),transparent)]" />
-            <div className="pointer-events-none absolute inset-0 rounded-[22px] ring-1 ring-inset ring-white/[0.06]" />
-            <div className="flex items-start justify-between">
-              <div className="flex items-center gap-3">
-                <BrandMark size={38} />
-                <div className="leading-none">
-                  <div className="font-display text-[20px]">Barbaros</div>
-                  <div className="mt-1.5 text-[9.5px] uppercase tracking-[0.24em] text-[#B08D57]">House of grooming</div>
-                </div>
+          <Panel title="Loyalty card" kicker={`${done} of ${goal} punched`}>
+            <div className="flex items-end justify-between gap-6 pb-6">
+              <div className="min-w-0">
+                <div className="text-[13px] text-[var(--mute)]">Working towards</div>
+                <div className="cond mt-1 text-[30px] font-[650] leading-[1.05] text-[var(--ink)] sm:text-[36px]">{loyalty?.selectedReward?.name || 'Your first reward'}</div>
               </div>
-              <span className="rounded-full border border-[#B08D57]/40 px-3 py-1 text-[10.5px] uppercase tracking-[0.2em] text-[#D6BC8A]">{tier}</span>
-            </div>
-
-            <div className="mt-10 flex flex-col gap-6 sm:flex-row sm:items-end sm:justify-between">
-              <div>
-                <div className="text-[11px] uppercase tracking-[0.2em] text-[#F7F4EE]/40">Working towards</div>
-                <div className="mt-2 font-display text-[30px] leading-tight sm:text-[34px]">{loyalty?.selectedReward?.name || 'Your first reward'}</div>
-              </div>
-              <div className="text-right">
-                <div className="num font-display text-[44px] leading-none">
-                  {done}<span className="text-[#F7F4EE]/30">/{goal}</span>
-                </div>
-                <div className="mt-1 text-[12px] text-[#F7F4EE]/45">visits on this card</div>
+              <div className="num xcond shrink-0 text-[64px] font-[700] leading-[0.8] tracking-[-0.03em] text-[var(--ink)] sm:text-[88px]">
+                {String(done).padStart(2, '0')}<span className="text-[var(--faint)]">/{goal}</span>
               </div>
             </div>
-
-            <div className="mt-7">
-              <Stamps done={done} total={goal} dark />
-            </div>
-
-            <div className="mt-8 flex items-center justify-between border-t border-white/[0.08] pt-5 text-[12px] text-[#F7F4EE]/45">
-              <span className="tracking-[0.18em]">{session.user?.name?.toUpperCase()}</span>
-              <span className="num tracking-[0.18em]">N° {String(1040 + total).padStart(5, '0')}</span>
-            </div>
-          </div>
-        </Rise>
-
-        {/* Ready to claim */}
-        <Rise i={2} className="lg:col-span-5">
-          <Panel kicker="Ready for you" title="Rewards you can claim" action={{ label: 'All rewards', href: '/client/rewards' }} className="h-full">
-            <ul className="space-y-2.5">
-              {(loyalty?.eligibleRewards?.length ? loyalty.eligibleRewards : []).map((r: any) => (
-                <li key={r._id} className="flex items-center gap-4 rounded-2xl bg-[#FAF8F4] p-4 ring-1 ring-[#F3EFE8]">
-                  <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-[#F3EAD8] text-[#775C39]">
-                    <Gift className="h-5 w-5" strokeWidth={1.5} />
-                  </span>
-                  <div className="min-w-0 flex-1">
-                    <div className="truncate text-[14.5px] font-medium text-[#1C1512]">{r.name}</div>
-                    <div className="truncate text-[12.5px] text-[#857B6E]">{r.description}</div>
-                  </div>
-                  <Pill tone="green">Unlocked</Pill>
-                </li>
-              ))}
-              {!loyalty?.eligibleRewards?.length && (
-                <li className="rounded-2xl border border-dashed border-[#D8CEBF] p-6 text-center text-[13px] text-[#857B6E]">
-                  Nothing to claim yet. Your next reward unlocks in {left} visits.
-                </li>
-              )}
-            </ul>
-            <div className="mt-5 flex items-center gap-3 rounded-2xl bg-[#1B3B36] p-4 text-[#F1F5F3]">
-              <Sparkles className="h-5 w-5 shrink-0 text-[#8FB2A6]" strokeWidth={1.5} />
-              <p className="text-[13px] leading-snug">Show your member card at the chair and your barber applies the reward.</p>
+            <Stamps done={done} total={goal} />
+            <div className="mt-4 flex flex-wrap justify-between gap-2 text-[13px] text-[var(--mute)]">
+              <span>Every visit is punched when your barber scans your card.</span>
+              <Link href="/client/rewards" className="text-[var(--ink)] underline decoration-[var(--rule)] underline-offset-4 hover:decoration-[var(--ink)]">Change reward</Link>
             </div>
           </Panel>
         </Rise>
 
-        <Rise i={3} className="lg:col-span-12">
+        <div className="grid content-start gap-12 lg:col-span-5">
+          {/* Next appointment */}
+          <Rise i={2}>
+            <Panel title="Next visit">
+              {next ? (
+                <div className="flex items-end justify-between gap-4">
+                  <div>
+                    <div className="cond text-[40px] font-[650] leading-none text-[var(--ink)]">{dayFmt(next.preferredDate)}</div>
+                    <div className="mt-2 text-[15px] text-[var(--ink-2)]">
+                      {next.preferredTime} · {next.status === 'confirmed' ? 'Confirmed' : 'Waiting for the shop to confirm'}
+                    </div>
+                  </div>
+                  <Link href="/client/reservations" className="shrink-0 text-[13px] text-[var(--ink)] underline decoration-[var(--rule)] underline-offset-4">Manage</Link>
+                </div>
+              ) : (
+                <div className="flex items-end justify-between gap-4">
+                  <div className="text-[15px] text-[var(--ink-2)]">Nothing booked.</div>
+                  <Link href="/client/reservations/new" className="text-[13px] text-[var(--ink)] underline decoration-[var(--rule)] underline-offset-4">Book a visit</Link>
+                </div>
+              )}
+            </Panel>
+          </Rise>
+
+          {/* Rewards ready */}
+          <Rise i={3}>
+            <Panel title="Ready to use" kicker={`${loyalty?.eligibleRewards?.length ?? 0}`} action={{ label: 'All rewards', href: '/client/rewards' }}>
+              <ul className="border-t border-[var(--rule)]">
+                {(loyalty?.eligibleRewards || []).map((r: any) => (
+                  <li key={r._id} className="flex items-baseline justify-between gap-4 border-b border-[var(--rule)] py-3">
+                    <div className="min-w-0">
+                      <div className="text-[15px] font-[600] text-[var(--ink)]">{r.name}</div>
+                      <div className="truncate text-[13px] text-[var(--mute)]">{r.description}</div>
+                    </div>
+                    <span className="shrink-0 text-[13px] text-[var(--ok)]">Unlocked</span>
+                  </li>
+                ))}
+                {!loyalty?.eligibleRewards?.length && <li className="py-3 text-[14px] text-[var(--mute)]">Nothing unlocked yet.</li>}
+              </ul>
+            </Panel>
+          </Rise>
+        </div>
+
+        <Rise i={4} className="lg:col-span-12">
           <StatStrip
             items={[
-              { label: 'Visits', value: total, note: 'since you joined' },
-              { label: 'On this card', value: `${done}/${goal}`, note: `${left} to go` },
-              { label: 'Rewards enjoyed', value: loyalty?.rewardsRedeemed ?? 0, note: 'lifetime' },
-              { label: 'Ready to claim', value: loyalty?.eligibleRewards?.length ?? 0, note: 'at your next visit', tone: 'up' },
+              { label: 'Visits', value: total },
+              { label: 'On this card', value: `${done}/${goal}` },
+              { label: 'Rewards used', value: loyalty?.rewardsRedeemed ?? 0 },
+              { label: 'Unlocked', value: loyalty?.eligibleRewards?.length ?? 0 },
             ]}
           />
         </Rise>
 
-        {/* Recent visits */}
-        <Rise i={4} className="lg:col-span-8">
-          <Panel kicker="Your chair" title="Recent visits" action={{ label: 'Full history', href: '/client/history' }} pad={false}>
-            <div className="divide-y divide-[#F3EFE8] border-t border-[#F3EFE8]">
-              {visits.map((v) => (
-                <div key={v._id} className="grid grid-cols-[56px_1fr_auto] items-center gap-4 px-6 py-4 transition hover:bg-[#FAF8F4]">
-                  <div className="text-center leading-none">
-                    <div className="num font-display text-[22px] text-[#1C1512]">{new Date(v.visitDate).getDate()}</div>
-                    <div className="mt-1 text-[10.5px] uppercase tracking-[0.16em] text-[#857B6E]">
-                      {new Date(v.visitDate).toLocaleDateString('en-GB', { month: 'short' })}
-                    </div>
-                  </div>
-                  <div className="min-w-0">
-                    <div className="truncate text-[14.5px] text-[#1C1512]">{v.services?.map((s: any) => s.name).join(' + ')}</div>
-                    <div className="mt-0.5 flex items-center gap-2 text-[12.5px] text-[#857B6E]">
-                      <Scissors className="h-3.5 w-3.5" strokeWidth={1.6} /> with {v.barber}
-                      {v.rewardRedeemed && <Pill tone="brass">Reward used</Pill>}
-                    </div>
-                  </div>
-                  <div className="num text-right text-[14px] text-[#1C1512]">{mad(v.totalPrice)}</div>
-                </div>
-              ))}
-              {!visits.length && <div className="px-6 py-10 text-center text-[13px] text-[#857B6E]">Your visits will appear here.</div>}
+        {/* Visits ledger */}
+        <Rise i={5} className="lg:col-span-12">
+          <Panel title="Recent visits" action={{ label: 'Full history', href: '/client/history' }}>
+            <div className="hidden grid-cols-[120px_1fr_200px_120px] border-b border-[var(--rule)] pb-2 text-[12px] text-[var(--mute)] sm:grid">
+              <span>Date</span><span>Service</span><span>Barber</span><span className="text-right">Paid</span>
             </div>
-          </Panel>
-        </Rise>
-
-        {/* Shortcuts */}
-        <Rise i={5} className="grid gap-3 lg:col-span-4">
-          {[
-            { href: '/client/reservations/new', icon: CalendarPlus, t: 'Book your next cut', d: 'Pick a barber and a time' },
-            { href: '/client/qrcode', icon: QrCode, t: 'Member card', d: 'Show it at check-in' },
-            { href: '/client/history', icon: History, t: 'Visit history', d: `${total} visits since ${shortDate(visits[visits.length - 1]?.visitDate || Date.now())}` },
-          ].map(({ href, icon: I, t, d }) => (
-            <Link key={href} href={href} className="panel group flex items-center gap-4 p-5 transition hover:border-[#D8CEBF]">
-              <span className="flex h-11 w-11 items-center justify-center rounded-full bg-[#F3EFE8] text-[#4E4740] transition group-hover:bg-[#1C1512] group-hover:text-[#E6D5B3]">
-                <I className="h-5 w-5" strokeWidth={1.5} />
-              </span>
-              <div className="flex-1">
-                <div className="text-[14.5px] font-medium text-[#1C1512]">{t}</div>
-                <div className="text-[12.5px] text-[#857B6E]">{d}</div>
+            {visits.map((v) => (
+              <div key={v._id} className="grid grid-cols-[1fr_auto] gap-x-4 gap-y-0.5 border-b border-[var(--rule)] py-3 text-[15px] sm:grid-cols-[120px_1fr_200px_120px] sm:items-baseline">
+                <span className="num order-3 text-[13px] text-[var(--mute)] sm:order-none sm:text-[15px] sm:text-[var(--ink-2)]">{dayFmt(v.visitDate)}</span>
+                <span className="order-1 min-w-0 truncate text-[var(--ink)] sm:order-none">
+                  {v.services?.map((s: any) => s.name).join(' + ')}
+                  {v.rewardRedeemed && <span className="ml-2 text-[13px] text-[var(--red)]">Reward used</span>}
+                </span>
+                <span className="order-4 text-[13px] text-[var(--mute)] sm:order-none sm:text-[15px] sm:text-[var(--ink-2)]">{v.barber}</span>
+                <span className="num order-2 text-right text-[var(--ink)] sm:order-none">{v.rewardRedeemed ? '—' : mad(v.totalPrice)}</span>
               </div>
-              <ArrowUpRight className="h-4 w-4 text-[#ADA394] transition group-hover:-translate-y-0.5 group-hover:translate-x-0.5 group-hover:text-[#1C1512]" strokeWidth={1.7} />
-            </Link>
-          ))}
+            ))}
+            {!visits.length && <div className="py-6 text-[14px] text-[var(--mute)]">Your visits will show here.</div>}
+          </Panel>
         </Rise>
       </div>
     </div>
