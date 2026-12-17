@@ -83,7 +83,6 @@ const NAV: Record<Role, { sections: Section[]; tabs: Item[]; action: { href: str
     sections: [
       { title: 'Your chair', items: [
         { href: '/client', label: 'Overview', icon: HouseIcon, exact: true },
-        { href: '/client/reservations/new', label: 'Book a sitting', icon: CalendarPlusIcon },
         { href: '/client/reservations', label: 'Appointments', icon: CalendarCheckIcon },
       ] },
       { title: 'Your carnet', items: [
@@ -224,7 +223,7 @@ function ShopCard({ role, counts }: { role: Role; counts: { requests: number; to
     ? `${counts.today} sittings booked today`
     : role === 'barber' ? 'Your chair is set for today' : 'Walk-ins welcome until 19:30';
   return (
-    <div className="relative mx-3 mb-3 overflow-hidden rounded-[16px] bg-[linear-gradient(180deg,rgba(255,255,255,.07),rgba(255,255,255,.035))] p-3.5 shadow-[inset_0_0_0_1px_rgba(255,255,255,.07)]">
+    <div className="relative mx-3 mt-2 overflow-hidden rounded-[16px] bg-[radial-gradient(120%_90%_at_0%_0%,rgba(217,195,154,.16),transparent_60%),linear-gradient(180deg,rgba(255,255,255,.07),rgba(255,255,255,.03))] p-3.5 shadow-[inset_0_0_0_1px_rgba(255,255,255,.08)]">
       <div className="flex items-center justify-between">
         <span className="inline-flex items-center gap-2 text-[12.5px] font-medium text-[#F4EEE4]">
           <span className="relative flex h-2 w-2">
@@ -233,12 +232,14 @@ function ShopCard({ role, counts }: { role: Role; counts: { requests: number; to
           </span>
           {isOpen ? 'Open now' : 'Closed'}
         </span>
-        <span className="text-[11.5px] tabular-nums text-[#F4EEE4]/45">09:00 – 20:00</span>
+        <span className="text-[12px] tabular-nums text-[#F4EEE4]/60">09:00 – 20:00</span>
       </div>
-      <div className="relative mt-3 h-[6px] overflow-hidden rounded-full bg-white/[0.08]">
-        <div className="pole absolute inset-y-0 left-0 rounded-full" style={{ width: `${Math.max(p * 100, 4)}%` }} />
+      <div className="relative mt-3 h-[3px] rounded-full bg-white/[0.12]">
+        <div className="absolute inset-y-0 left-0 rounded-full bg-[linear-gradient(90deg,#B8955A,#E8D5AC)]" style={{ width: `${Math.max(p * 100, 3)}%` }} />
+        <span className="absolute top-1/2 h-[9px] w-[9px] -translate-x-1/2 -translate-y-1/2 rounded-full bg-[#F3E4C2] shadow-[0_0_0_3px_rgba(243,228,194,.18)]" style={{ left: `${Math.max(p * 100, 3)}%` }} />
       </div>
-      <div className="mt-2.5 text-[12px] text-[#F4EEE4]/55">{sub}</div>
+      <div className="mt-2 flex justify-between text-[12px] tabular-nums text-[#F4EEE4]/70"><span>{now == null ? '' : `Now ${String(Math.floor(now / 60)).padStart(2, '0')}:${String(now % 60).padStart(2, '0')}`}</span><span>{isOpen ? 'Closes 20:00' : 'Opens 09:00'}</span></div>
+      <div className="mt-2.5 border-t border-white/[0.08] pt-2.5 text-[12.5px] text-[#F4EEE4]/75">{sub}</div>
     </div>
   );
 }
@@ -257,16 +258,16 @@ function Sidebar({ role }: { role: Role }) {
         <Seal size={38} ink="#D9C39A" />
         <div className="min-w-0 leading-none">
           <Wordmark light size={19} date={false} />
-          <div className="mt-1.5 text-[10px] font-medium uppercase tracking-[0.24em] text-[#F4EEE4]/40">Maison de barbier</div>
+          <div className="mt-1.5 text-[11.5px] font-medium tracking-[0.04em] text-[#F4EEE4]/60">Maison de barbier</div>
         </div>
       </div>
 
       {/* nav */}
       <LayoutGroup id={`side-${role}`}>
-        <nav className="flex-1 overflow-y-auto px-3 pb-4 [scrollbar-width:none]">
+        <nav className="min-h-0 shrink overflow-y-auto px-3 pb-2 [scrollbar-width:none]">
           {nav.sections.map((section) => (
             <div key={section.title} className="mt-4 first:mt-1">
-              <div className="flex items-center gap-2 px-3 pb-1.5 text-[10.5px] font-semibold uppercase tracking-[0.18em] text-[#C9A66A]/70">
+              <div className="flex items-center gap-2 px-3 pb-1.5 text-[12px] font-semibold uppercase tracking-[0.12em] text-[#DCC79F]">
                 {section.title}
                 <span className="h-px flex-1 bg-gradient-to-r from-[#C9A66A]/20 to-transparent" />
               </div>
@@ -276,12 +277,12 @@ function Sidebar({ role }: { role: Role }) {
                   const n = item.badge ? counts[item.badge] : 0;
                   return (
                     <li key={item.href}>
-                      <Link href={item.href} className={`group relative flex h-9 items-center gap-3 rounded-[11px] px-3 text-[13.5px] transition-colors ${active ? 'text-[#10251F]' : 'text-[#F4EEE4]/62 hover:bg-white/[0.05] hover:text-[#F4EEE4]'}`}>
+                      <Link href={item.href} className={`group relative flex h-9 items-center gap-3 rounded-[11px] px-3 text-[13.5px] transition-colors ${active ? 'text-[#10251F]' : 'text-[#F4EEE4]/78 hover:bg-white/[0.05] hover:text-[#F4EEE4]'}`}>
                         {active && (
                           <motion.span layoutId="side-active" transition={{ type: 'spring', stiffness: 420, damping: 36 }}
                             className="absolute inset-0 rounded-[11px] bg-[linear-gradient(180deg,#FBF6EC,#EFE6D5)] shadow-[0_1px_0_rgba(255,255,255,.8)_inset,0_8px_18px_-10px_rgba(0,0,0,.6)]" />
                         )}
-                        <item.icon size={19} weight={active ? 'duotone' : 'regular'} className={`relative shrink-0 ${active ? 'text-[#8B2635]' : 'text-[#F4EEE4]/50 group-hover:text-[#F4EEE4]/80'}`} />
+                        <item.icon size={19} weight={active ? 'duotone' : 'regular'} className={`relative shrink-0 ${active ? 'text-[#8B2635]' : 'text-[#F4EEE4]/65 group-hover:text-[#F4EEE4]/90'}`} />
                         <span className={`relative flex-1 truncate ${active ? 'font-semibold' : 'font-medium'}`}>{item.label}</span>
                         {n > 0 && (
                           <span className={`relative min-w-[22px] rounded-full px-1.5 py-[2px] text-center text-[11px] font-semibold tabular-nums ${active ? 'bg-[#8B2635] text-white' : 'bg-[#8B2635]/90 text-white shadow-[0_0_0_3px_rgba(16,37,31,1)]'}`}>{n}</span>
@@ -297,6 +298,7 @@ function Sidebar({ role }: { role: Role }) {
       </LayoutGroup>
 
       <ShopCard role={role} counts={counts} />
+      <div className="flex-1" />
 
       {/* profile */}
       <div className="border-t border-white/[0.07] p-3">
@@ -305,7 +307,7 @@ function Sidebar({ role }: { role: Role }) {
             <Face name={name} size={36} />
             <div className="min-w-0 flex-1 leading-tight">
               <div className="truncate text-[13.5px] font-semibold text-[#F4EEE4]">{name}</div>
-              <div className="truncate text-[12px] text-[#F4EEE4]/45">{ROLE_WORD[role]} · Barbaros</div>
+              <div className="truncate text-[12px] text-[#F4EEE4]/65">{ROLE_WORD[role]} · Barbaros</div>
             </div>
             <CaretUpDownIcon size={16} className="text-[#F4EEE4]/40" />
           </button>
@@ -363,7 +365,7 @@ function TopBar({ role }: { role: Role }) {
         <span className="mx-1 h-5 w-px bg-[var(--rule)]" />
 
         <Link href={nav.action.href}
-          className="inline-flex h-9 items-center gap-1.5 rounded-[11px] bg-[linear-gradient(180deg,#24483F,#1B3B36)] pl-3 pr-3.5 text-[13.5px] font-semibold text-[#F8F3EA] shadow-[0_1px_0_rgba(255,255,255,.18)_inset,0_0_0_1px_#10251F,0_6px_14px_-6px_rgba(16,37,31,.55)] transition hover:brightness-110 active:translate-y-px">
+          className="inline-flex h-9 items-center gap-1.5 rounded-[11px] bg-[radial-gradient(120%_120%_at_30%_0%,#3A6B5F_0%,#1E4139_55%,#132B25_100%)] pl-3 pr-3.5 text-[13.5px] font-semibold text-[#F8F3EA] shadow-[0_1px_0_rgba(255,255,255,.18)_inset,0_0_0_1px_#10251F,0_6px_14px_-6px_rgba(16,37,31,.55)] transition hover:brightness-110 active:translate-y-px">
           <PlusIcon size={15} weight="bold" /> {nav.action.label}
         </Link>
 
@@ -379,19 +381,27 @@ function TopBar({ role }: { role: Role }) {
 
 function PhoneTopBar({ role }: { role: Role }) {
   const { data: session } = useSession();
+  const pathname = usePathname() || '';
+  const [scrolled, setScrolled] = useState(false);
+  useEffect(() => { const f = () => setScrolled(window.scrollY > 56); f(); window.addEventListener('scroll', f, { passive: true }); return () => window.removeEventListener('scroll', f); }, []);
+  const parts = pathname.split('/').filter(Boolean);
+  const here = TITLES[parts[parts.length - 1]] || (role === 'client' ? 'Home' : 'Today');
   const name = session?.user?.name || ROLE_WORD[role];
   return (
-    <header className="sticky top-0 z-30 flex h-[60px] items-center gap-3 border-b border-[var(--rule)]/70 bg-[var(--paper)]/85 px-4 backdrop-blur-xl lg:hidden">
-      <Seal size={32} ink="#8B2635" />
-      <Wordmark size={18} date={false} />
-      <div className="ml-auto flex items-center gap-1">
-        <button className="flex h-10 w-10 items-center justify-center rounded-full text-[var(--ink-2)]" aria-label="Search"><MagnifyingGlassIcon size={20} /></button>
-        <button className="relative flex h-10 w-10 items-center justify-center rounded-full text-[var(--ink-2)]" aria-label="Notifications">
-          <BellIcon size={20} />
-          <span className="absolute right-[10px] top-[9px] h-[7px] w-[7px] rounded-full bg-[var(--clay)] ring-2 ring-[var(--paper)]" />
+    <header className={`sticky top-0 z-30 flex h-[52px] items-center px-4 transition-[background,box-shadow] duration-300 lg:hidden ${scrolled ? 'bg-[rgba(250,246,239,.82)] shadow-[0_0.5px_0_rgba(45,27,20,.14)] backdrop-blur-2xl backdrop-saturate-[1.8]' : 'bg-transparent'}`}>
+      <div className={`flex items-center gap-2 transition-opacity duration-200 ${scrolled ? 'opacity-0' : 'opacity-100'}`}>
+        <Seal size={28} ink="#8B2635" />
+        <Wordmark size={16} date={false} />
+      </div>
+      <span className={`pointer-events-none absolute left-1/2 -translate-x-1/2 text-[17px] font-semibold tracking-[-0.01em] text-[var(--ink)] transition-all duration-200 ${scrolled ? 'translate-y-0 opacity-100' : 'translate-y-1 opacity-0'}`}>{here}</span>
+      <div className="ml-auto flex items-center">
+        <button className="flex h-11 w-10 items-center justify-center text-[var(--forest)]" aria-label="Search"><MagnifyingGlassIcon size={22} /></button>
+        <button className="relative flex h-11 w-10 items-center justify-center text-[var(--forest)]" aria-label="Notifications">
+          <BellIcon size={22} />
+          <span className="absolute right-[9px] top-[11px] h-[7px] w-[7px] rounded-full bg-[var(--clay)] ring-2 ring-[var(--paper)]" />
         </button>
         <AccountMenu role={role} name={name} side="bottom">
-          <button className="ml-0.5 rounded-full outline-none" aria-label="Account"><Face name={name} size={32} /></button>
+          <button className="ml-1 rounded-full outline-none" aria-label="Account"><Face name={name} size={30} /></button>
         </AccountMenu>
       </div>
     </header>
@@ -417,7 +427,7 @@ function TabBar({ role }: { role: Role }) {
           <>
             <motion.div key="scrim" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} className="fixed inset-0 z-[60] bg-[#10251F]/40 backdrop-blur-[2px] lg:hidden" onClick={() => setMore(false)} />
             <motion.div key="sheet" initial={{ y: 40, opacity: 0 }} animate={{ y: 0, opacity: 1 }} exit={{ y: 40, opacity: 0 }} transition={{ type: 'spring', stiffness: 380, damping: 34 }}
-              className="fixed inset-x-3 bottom-[calc(88px+env(safe-area-inset-bottom))] z-[61] overflow-hidden rounded-[24px] bg-[#FFFCF7] p-2 shadow-[0_30px_60px_-24px_rgba(16,37,31,.6)] ring-1 ring-[#E5DACB] lg:hidden">
+              className="fixed inset-x-3 bottom-[calc(66px+env(safe-area-inset-bottom))] z-[61] overflow-hidden rounded-[24px] bg-[#FFFCF7] p-2 shadow-[0_30px_60px_-24px_rgba(16,37,31,.6)] ring-1 ring-[#E5DACB] lg:hidden">
               <div className="grid grid-cols-3 gap-1.5">
                 {rest.map((i) => (
                   <Link key={i.href} href={i.href} className="flex flex-col items-center gap-2 rounded-[16px] px-2 py-3.5 text-center text-[12px] font-medium text-[#2D1B14] active:bg-[#F4EEE4]">
@@ -434,29 +444,27 @@ function TabBar({ role }: { role: Role }) {
         )}
       </AnimatePresence>
 
-      <LayoutGroup id={`tabs-${role}`}>
-        <nav className="fixed inset-x-3 bottom-[calc(12px+env(safe-area-inset-bottom))] z-[62] flex h-[64px] items-center gap-1 rounded-[22px] bg-[#10251F]/95 px-1.5 shadow-[0_18px_40px_-14px_rgba(16,37,31,.7),inset_0_1px_0_rgba(255,255,255,.08)] backdrop-blur-xl lg:hidden">
+      <nav className="fixed inset-x-0 bottom-0 z-[62] border-t-[0.5px] border-[rgba(45,27,20,.16)] bg-[rgba(250,246,239,.86)] pb-[env(safe-area-inset-bottom)] backdrop-blur-2xl backdrop-saturate-[1.8] lg:hidden">
+        <div className="mx-auto flex h-[54px] max-w-[560px] items-stretch px-1">
           {nav.tabs.map((t) => {
             const active = isActive(t.href, t.exact) && !more;
             const n = t.badge ? counts[t.badge] : 0;
             return (
-              <Link key={t.href} href={t.href} className={`relative flex h-[50px] items-center justify-center rounded-[17px] ${active ? 'flex-[1.7]' : 'flex-1'} transition-[flex] duration-300`}>
-                {active && <motion.span layoutId="tab-active" transition={{ type: 'spring', stiffness: 420, damping: 34 }} className="absolute inset-0 rounded-[17px] bg-[linear-gradient(180deg,#FBF6EC,#EADFCB)] shadow-[inset_0_1px_0_rgba(255,255,255,.9)]" />}
-                <span className="relative flex items-center gap-2">
-                  <span className="relative">
-                    <t.icon size={22} weight={active ? 'duotone' : 'regular'} className={active ? 'text-[#8B2635]' : 'text-[#F4EEE4]/60'} />
-                    {n > 0 && !active && <span className="absolute -right-2 -top-1.5 min-w-[17px] rounded-full bg-[#8B2635] px-1 text-center text-[10px] font-semibold leading-[17px] text-white ring-2 ring-[#10251F]">{n}</span>}
-                  </span>
-                  {active && <motion.span initial={{ opacity: 0, x: -4 }} animate={{ opacity: 1, x: 0 }} className="text-[13px] font-semibold text-[#10251F]">{t.label}</motion.span>}
+              <Link key={t.href} href={t.href} className="relative flex flex-1 flex-col items-center justify-center gap-[3px] pt-1" aria-current={active ? 'page' : undefined}>
+                <span className="relative">
+                  <t.icon size={25} weight={active ? 'fill' : 'regular'} className={active ? 'text-[#1B3B36]' : 'text-[#7A6A5F]'} />
+                  {n > 0 && <span className="absolute -right-2.5 -top-1 min-w-[18px] rounded-full bg-[#8B2635] px-1 text-center text-[11px] font-semibold leading-[18px] text-white ring-2 ring-[#FAF6EF]">{n}</span>}
                 </span>
+                <span className={`text-[11px] leading-none tracking-[0.01em] ${active ? 'font-semibold text-[#1B3B36]' : 'font-medium text-[#6A5A50]'}`}>{t.label}</span>
               </Link>
             );
           })}
-          <button onClick={() => setMore((v) => !v)} className={`relative flex h-[50px] flex-1 items-center justify-center rounded-[17px] ${more ? 'bg-white/[0.1]' : ''}`} aria-label="More">
-            <DotsThreeOutlineIcon size={22} weight={more ? 'fill' : 'regular'} className="text-[#F4EEE4]/70" />
+          <button onClick={() => setMore((v) => !v)} className="relative flex flex-1 flex-col items-center justify-center gap-[3px] pt-1" aria-label="More">
+            <DotsThreeOutlineIcon size={25} weight={more ? 'fill' : 'regular'} className={more ? 'text-[#1B3B36]' : 'text-[#7A6A5F]'} />
+            <span className={`text-[11px] leading-none ${more ? 'font-semibold text-[#1B3B36]' : 'font-medium text-[#6A5A50]'}`}>More</span>
           </button>
-        </nav>
-      </LayoutGroup>
+        </div>
+      </nav>
     </>
   );
 }
@@ -472,7 +480,7 @@ export function AppShell({ role, children }: { role: Role; children: React.React
           <div className="dash-sheet relative min-h-screen lg:min-h-[calc(100vh-20px)] lg:overflow-clip lg:rounded-[22px]">
             <PhoneTopBar role={role} />
             <TopBar role={role} />
-            <main className="px-4 pb-[120px] pt-6 sm:px-6 lg:px-10 lg:pb-14 lg:pt-9">
+            <main className="px-4 pb-[96px] pt-1 sm:px-6 lg:px-10 lg:pb-14 lg:pt-9">
               <div className="mx-auto w-full max-w-[1280px]">{children}</div>
             </main>
           </div>

@@ -23,11 +23,11 @@ export function PageHeader({
   eyebrow, title, lede, actions,
 }: { eyebrow?: string; title: React.ReactNode; lede?: React.ReactNode; actions?: React.ReactNode }) {
   return (
-    <Rise className="mb-7 flex flex-col gap-5 lg:mb-9 lg:flex-row lg:items-end lg:justify-between">
+    <Rise className="mesh-head mb-5 flex flex-col gap-4 sm:mb-8 lg:mb-9 lg:flex-row lg:items-end lg:justify-between">
       <div className="min-w-0">
-        {eyebrow && <div className="mb-1.5 text-[13px] font-medium text-[var(--mute)]">{eyebrow}</div>}
+        {eyebrow && <div className="mb-1 text-[13px] font-semibold uppercase tracking-[0.06em] text-[var(--mute)]">{eyebrow}</div>}
         <h1 className="text-[28px] leading-[1.1] text-[var(--ink)] sm:text-[34px]">{title}</h1>
-        {lede && <p className="mt-2 max-w-xl text-[15px] leading-relaxed text-[var(--mute)]">{lede}</p>}
+        {lede && <p className="mt-1.5 max-w-xl text-[15px] leading-relaxed text-[var(--mute)]">{lede}</p>}
       </div>
       {actions && <div className="flex flex-wrap items-center gap-2.5">{actions}</div>}
     </Rise>
@@ -44,14 +44,14 @@ export function Btn({
   icon?: IconT; className?: string; size?: 'sm' | 'md' | 'lg';
 }) {
   const v = {
-    dark: ['bg-[var(--forest)] text-white', 'var(--forest-dark)'],
-    leaf: ['bg-[var(--leaf)] text-white', 'var(--leaf-dark)'],
-    brass: ['bg-[var(--clay)] text-white', 'var(--clay-dark)'],
-    sun: ['bg-[var(--sun)] text-[#4A3307]', 'var(--sun-dark)'],
+    dark: ['btn-g-forest', 'var(--forest-dark)'],
+    leaf: ['btn-g-forest', 'var(--leaf-dark)'],
+    brass: ['btn-g-wine', 'var(--clay-dark)'],
+    sun: ['btn-g-sun', 'var(--sun-dark)'],
     light: ['btn-light bg-white text-[var(--ink)]', 'var(--rule)'],
     ghost: ['text-[var(--leaf-dark)]', 'transparent'],
   }[variant];
-  const sz = { sm: 'h-8 px-3 text-[13px] rounded-[9px]', md: 'h-10 px-4 text-[14px] rounded-[10px]', lg: 'h-12 px-5 text-[15px] rounded-[12px]' }[size];
+  const sz = { sm: 'h-8 px-3 text-[13px] rounded-[10px]', md: 'h-10 px-4 text-[14px] rounded-[12px]', lg: 'h-12 px-5 text-[15px] rounded-[12px]' }[size];
   const cls = `${variant === 'ghost' ? '' : 'chunky'} inline-flex select-none items-center justify-center gap-2 font-medium ${sz} ${v[0]} ${className}`;
   const style = { ['--edge' as any]: v[1] } as React.CSSProperties;
   const inner = (
@@ -67,22 +67,22 @@ export function Panel({
   title, kicker, action, className = '', children, pad = true,
 }: { title?: React.ReactNode; kicker?: string; action?: { label: string; href: string }; className?: string; children: React.ReactNode; pad?: boolean }) {
   return (
-    <section className={`card min-w-0 ${className}`}>
+    <section className={`flex min-w-0 flex-col ${className}`}>
       {(title || action) && (
-        <header className="flex items-end justify-between gap-4 px-5 pb-4 pt-6 sm:px-7">
+        <header className="flex items-end justify-between gap-4 px-1 pb-2.5 sm:pb-3">
           <div className="min-w-0">
             {title && <h2 className="panel-title text-[21px] leading-tight text-[var(--ink)]">{title}</h2>}
-            {kicker && <div className="mt-1 text-[13.5px] text-[var(--mute)]">{kicker}</div>}
+            {kicker && <div className="mt-0.5 text-[13.5px] text-[var(--mute)]">{kicker}</div>}
           </div>
           {action && (
-            <Link href={action.href} className="group inline-flex shrink-0 items-center gap-1 text-[13px] font-medium text-[var(--mute)] hover:text-[var(--ink)]">
+            <Link href={action.href} className="group inline-flex shrink-0 items-center gap-0.5 text-[14px] font-medium text-[var(--clay)] hover:text-[var(--clay-dark)]">
               {action.label}
               <ArrowRight className="h-3.5 w-3.5 transition group-hover:translate-x-0.5" strokeWidth={2} />
             </Link>
           )}
         </header>
       )}
-      <div className={`flex-1 ${pad ? 'flex flex-col px-5 pb-5 sm:px-6' : ''}`}>{children}</div>
+      <div className={`group-surface flex-1 ${pad ? 'flex flex-col p-4 sm:p-6' : 'overflow-hidden'}`}>{children}</div>
     </section>
   );
 }

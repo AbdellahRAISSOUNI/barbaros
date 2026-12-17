@@ -72,27 +72,27 @@ function Bars({ data, metric }: { data: Point[]; metric: 'revenue' | 'visits' })
   const best = vals.indexOf(max);
   return (
     <div>
-      <div className="relative h-[230px]">
+      <div className="relative h-[170px] sm:mt-9 sm:h-[210px]">
         {[1, 0.5, 0].map((g) => (
-          <div key={g} className="absolute inset-x-0 border-t-2 border-dashed border-[var(--rule-2)]" style={{ bottom: `${g * 100}%` }}>
-            <span className="num absolute -top-[9px] left-0 bg-white pr-2 text-[11px] font-bold text-[var(--faint)]">{label(top * g)}</span>
+          <div key={g} className="absolute inset-x-0 border-t-[0.5px] border-[rgba(45,27,20,.14)]" style={{ bottom: `${g * 100}%` }}>
+            <span className="num absolute -top-[9px] left-0 bg-[#FFFEFC] pr-2 text-[12px] font-medium text-[var(--mute)]">{label(top * g)}</span>
           </div>
         ))}
-        <div className="absolute inset-y-0 left-10 right-0 flex items-end gap-[5px]">
+        <div className="absolute inset-y-0 left-10 right-0 flex items-end gap-[3px] sm:gap-[5px]">
           {data.map((d, i) => {
             const today = i === data.length - 1;
             const weekend = [5, 6].includes((new Date(d.date).getDay() + 6) % 7);
             return (
               <div key={d.date} className="group relative flex h-full flex-1 items-end">
                 {i === best && (
-                  <div className="absolute -top-1 left-1/2 z-10 -translate-x-1/2 -translate-y-full whitespace-nowrap rounded-[10px] bg-[var(--forest)] px-2.5 py-1.5 text-[11.5px] font-black text-white shadow-[0_3px_0_var(--forest-dark)]" style={{ bottom: `${(d[metric] / top) * 100}%`, top: 'auto' }}>
+                  <div className="g-forest absolute -top-1 left-1/2 z-10 hidden -translate-x-1/2 -translate-y-full whitespace-nowrap rounded-[10px] px-2.5 py-1.5 text-[12px] font-semibold sm:block" style={{ bottom: `${(d[metric] / top) * 100}%`, top: 'auto' }}>
                     Best day · {metric === 'revenue' ? mad(d.revenue) : `${d.visits} visits`}
                   </div>
                 )}
                 <motion.div
                   key={metric}
                   className="w-full rounded-t-[6px] rounded-b-[2px]"
-                  style={{ background: today ? 'var(--clay)' : weekend ? 'var(--leaf)' : '#DCCDB4', boxShadow: 'inset 0 1px 0 rgba(255,255,255,.35)' }}
+                  style={{ background: today ? 'linear-gradient(180deg,#B04557,#7A1F2D)' : weekend ? 'linear-gradient(180deg,#3A6B5F,#1B3B36)' : 'linear-gradient(180deg,#E9DDC8,#DCCCB2)', boxShadow: 'inset 0 1px 0 rgba(255,255,255,.3)' }}
                   initial={{ height: 0 }} animate={{ height: `${(d[metric] / top) * 100}%` }} transition={{ duration: 0.6, ease, delay: 0.05 + i * 0.01 }}
                   title={`${fmtDay(d.date)}: ${metric === 'revenue' ? mad(d.revenue) : d.visits + ' visits'}`}
                 />
@@ -101,7 +101,7 @@ function Bars({ data, metric }: { data: Point[]; metric: 'revenue' | 'visits' })
           })}
         </div>
       </div>
-      <div className="num ml-10 mt-2.5 flex justify-between text-[12px] font-bold text-[var(--mute)]">
+      <div className="num ml-10 mt-2.5 flex justify-between text-[12px] font-medium text-[var(--mute)]">
         <span>{fmtDay(data[0].date)}</span><span>{fmtDay(data[Math.floor(data.length / 2)].date)}</span><span className="font-black text-[var(--clay-dark)]">Today</span>
       </div>
     </div>
@@ -112,8 +112,9 @@ function Ring({ p, size = 132 }: { p: number; size?: number }) {
   const r = 46, c = 2 * Math.PI * r;
   return (
     <svg width={size} height={size} viewBox="0 0 120 120" className="shrink-0 -rotate-90">
-      <circle cx="60" cy="60" r={r} fill="none" stroke="rgba(255,255,255,.14)" strokeWidth="13" />
-      <motion.circle cx="60" cy="60" r={r} fill="none" stroke="var(--sun)" strokeWidth="13" strokeLinecap="round" strokeDasharray={c}
+      <defs><linearGradient id="ringg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stopColor="#F7EBCF" /><stop offset=".55" stopColor="#D2B47C" /><stop offset="1" stopColor="#B8955A" /></linearGradient></defs>
+      <circle cx="60" cy="60" r={r} fill="none" stroke="rgba(255,255,255,.12)" strokeWidth="11" />
+      <motion.circle cx="60" cy="60" r={r} fill="none" stroke="url(#ringg)" strokeWidth="11" strokeLinecap="round" strokeDasharray={c}
         initial={{ strokeDashoffset: c }} animate={{ strokeDashoffset: c * (1 - Math.min(p, 1)) }} transition={{ duration: 1.2, ease, delay: 0.25 }} />
     </svg>
   );
@@ -121,50 +122,114 @@ function Ring({ p, size = 132 }: { p: number; size?: number }) {
 
 /* ---------- today's floor: bookings laid out by time ---------- */
 
-function DayLanes({ items }: { items: any[] }) {
-  const open = 9 * 60, close = 20 * 60, span = close - open, len = 45;
-  const now = new Date(); const nowMin = now.getHours() * 60 + now.getMinutes();
-  const lanes: number[] = [];
-  const placed = items.map((b) => {
-    const s = toMin(b.preferredTime);
-    let lane = lanes.findIndex((end) => end <= s);
-    if (lane === -1) { lane = lanes.length; lanes.push(0); }
-    lanes[lane] = s + len + 5;
-    return { b, s, lane };
+const LENS = [45, 30, 25, 60, 30, 35];
+const SVC = ['Signature Cut', 'Hot Towel Shave', 'Beard Sculpt', 'Cut & Beard', 'Kids Cut', 'Black Mask & Facial'];
+const CHAIRS = ['Karim Benali', 'Omar Tazi', 'Hamza Idrissi', 'Youssef Alami'];
+
+/** Gives every booking a chair and a length, so the day reads as one row per barber. */
+function seat(items: any[], chairs: string[]) {
+  const free = chairs.map(() => 0);
+  return items.map((b, idx) => {
+    const k = [...String(b._id)].reduce((a, c) => a + c.charCodeAt(0), 0) % LENS.length;
+    const len = LENS[k], s = toMin(b.preferredTime);
+    let chair = free[idx % chairs.length] <= s ? idx % chairs.length : free.findIndex((e) => e <= s);
+    if (chair === -1) chair = free.indexOf(Math.min(...free));
+    free[chair] = s + len + 5;
+    return { b, s, len, chair, svc: SVC[k] };
   });
-  const rows = Math.max(lanes.length, 2);
+}
+
+const fill: Record<string, { bg: string; bar: string; ink: string; sub: string }> = {
+  confirmed: { bg: 'linear-gradient(180deg,#EAF2EE,#DCE9E2)', bar: '#1B3B36', ink: '#10251F', sub: '#3D5A52' },
+  pending: { bg: 'linear-gradient(180deg,#FBF2DF,#F3E3C0)', bar: '#B8955A', ink: '#3A2614', sub: '#7A5A2C' },
+  contacted: { bg: 'linear-gradient(180deg,#F8E9EA,#F0D6D9)', bar: '#8B2635', ink: '#4A111B', sub: '#7A3240' },
+  completed: { bg: 'linear-gradient(180deg,#F4EFE8,#ECE5DA)', bar: '#A99B8E', ink: '#66564C', sub: '#857568' },
+};
+
+function ChairRows({ items }: { items: any[] }) {
+  const open = 9 * 60, close = 20 * 60, span = close - open;
+  const now = new Date(); const nowMin = now.getHours() * 60 + now.getMinutes();
+  const placed = seat(items, CHAIRS);
   const x = (m: number) => `${((m - open) / span) * 100}%`;
   return (
-    <div className="overflow-x-auto pb-1">
-      <div className="relative min-w-[720px]">
-        <div className="relative ml-0 h-6">
-          {Array.from({ length: 12 }).map((_, i) => (
-            <span key={i} className={`num absolute text-[11.5px] font-medium text-[var(--faint)] ${Math.abs(open + i * 60 - nowMin) < 25 ? 'opacity-0' : ''} ${i === 0 ? '' : i === 11 ? '-translate-x-full' : '-translate-x-1/2'}`} style={{ left: x(open + i * 60) }}>{9 + i}:00</span>
-          ))}
+    <div className="overflow-x-auto">
+      <div className="min-w-[860px]">
+        <div className="grid grid-cols-[148px_1fr]">
+          <span />
+          <div className="relative h-7">
+            {Array.from({ length: 12 }).map((_, i) => (
+              <span key={i} className={`num absolute top-0 text-[12px] font-medium text-[var(--mute)] ${Math.abs(open + i * 60 - nowMin) < 25 ? 'opacity-0' : ''} ${i === 0 ? '' : i === 11 ? '-translate-x-full' : '-translate-x-1/2'}`} style={{ left: x(open + i * 60) }}>{9 + i}:00</span>
+            ))}
+          </div>
         </div>
-        <div className="relative rounded-[12px] bg-[var(--paper)]/70 ring-1 ring-[var(--rule-2)]" style={{ height: rows * 68 + 16 }}>
-          {Array.from({ length: 12 }).map((_, i) => <span key={i} className="absolute inset-y-0 w-px bg-[var(--rule)]" style={{ left: x(open + i * 60) }} />)}
-          <span className="absolute inset-y-0 rounded-l-[16px] bg-[repeating-linear-gradient(135deg,transparent_0_6px,rgba(0,0,0,.035)_6px_12px)]" style={{ left: 0, width: x(Math.min(Math.max(nowMin, open), close)) }} />
-          {placed.map(({ b, s, lane }, i) => {
-            const t = tone[b.status] || tone.confirmed;
+        <div className="relative">
+          {CHAIRS.map((name, c) => {
+            const mine = placed.filter((p) => p.chair === c);
             return (
-              <motion.div key={b._id} initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.25 + i * 0.05, ease }}
-                className="absolute overflow-hidden rounded-[8px] bg-white py-1.5 pl-3 pr-2"
-                style={{ left: `calc(${x(s)} + 2px)`, width: `calc(${(len / span) * 100}% - 4px)`, top: 8 + lane * 68, height: 56, boxShadow: '0 0 0 1px rgba(23,32,28,.06), 0 1px 3px rgba(23,32,28,.08)', opacity: b.status === 'completed' ? 0.6 : 1 }}>
-                <span className="absolute inset-y-1.5 left-1 w-[3px] rounded-full" style={{ background: t.fg }} />
-                <div className="num flex items-center gap-1 text-[11.5px] font-black" style={{ color: t.fg }}>{b.preferredTime}{b.status === 'pending' && <span className="ml-auto h-2 w-2 rounded-full bg-[var(--clay)]" />}{b.status === 'completed' && <Check className="ml-auto h-3.5 w-3.5" strokeWidth={3.4} />}</div>
-                <div className={`truncate text-[13px] font-black ${b.status === 'completed' ? 'text-[var(--mute)] line-through decoration-2' : 'text-[var(--ink)]'}`}>{b.displayName.split(' ')[0]}</div>
-              </motion.div>
+              <div key={name} className={`grid grid-cols-[148px_1fr] ${c ? 'border-t-[0.5px] border-[rgba(45,27,20,.12)]' : ''}`}>
+                <div className="flex items-center gap-2.5 pr-3">
+                  <Avatar name={name} size={30} />
+                  <div className="min-w-0 leading-tight">
+                    <div className="truncate text-[14px] font-semibold text-[var(--ink)]">{name.split(' ')[0]}</div>
+                    <div className="text-[12px] text-[var(--mute)]">{mine.length} {mine.length === 1 ? 'sitting' : 'sittings'}</div>
+                  </div>
+                </div>
+                <div className="relative h-[64px]">
+                  {Array.from({ length: 12 }).map((_, i) => <span key={i} className="absolute inset-y-0 w-[0.5px] bg-[rgba(45,27,20,.08)]" style={{ left: x(open + i * 60) }} />)}
+                  {mine.map(({ b, s, len, svc }, i) => {
+                    const t = fill[b.status] || fill.confirmed;
+                    return (
+                      <motion.div key={b._id} title={`${b.preferredTime} · ${b.displayName} · ${svc}`} initial={{ opacity: 0, scaleX: 0.6 }} animate={{ opacity: 1, scaleX: 1 }} transition={{ delay: 0.2 + (c * 3 + i) * 0.03, ease }}
+                        className="absolute top-[9px] flex h-[46px] origin-left flex-col justify-center overflow-hidden rounded-[10px] pl-3 pr-1.5"
+                        style={{ left: `calc(${x(s)} + 1px)`, width: `max(92px, calc(${(len / span) * 100}% - 2px))`, background: t.bg, boxShadow: '0 0 0 0.5px rgba(45,27,20,.10)' }}>
+                        <span className="absolute inset-y-[7px] left-[5px] w-[3px] rounded-full" style={{ background: t.bar }} />
+                        <span className={`truncate text-[13px] font-semibold leading-tight ${b.status === 'completed' ? 'line-through decoration-[1.5px]' : ''}`} style={{ color: t.ink }}>{b.displayName.split(' ')[0]}</span>
+                        <span className="num truncate text-[12px] leading-tight" style={{ color: t.sub }}>{b.preferredTime}</span>
+                      </motion.div>
+                    );
+                  })}
+                </div>
+              </div>
             );
           })}
           {nowMin > open && nowMin < close && (
-            <div className="absolute inset-y-0 z-10 w-[2px] bg-[var(--clay)]" style={{ left: x(nowMin) }}>
-              <span className="num absolute -top-1 left-1/2 -translate-x-1/2 -translate-y-full rounded-full bg-[var(--clay)] px-2 py-0.5 text-[11px] font-black text-white">{now.toTimeString().slice(0, 5)}</span>
+            <div className="pointer-events-none absolute inset-y-0 left-[148px] right-0">
+              <div className="absolute inset-y-0 left-0 bg-[repeating-linear-gradient(135deg,transparent_0_7px,rgba(45,27,20,.035)_7px_14px)]" style={{ width: x(nowMin) }} />
+              <div className="absolute -top-7 bottom-0 z-10 w-[1.5px] bg-[var(--clay)]" style={{ left: x(nowMin) }}>
+                <span className="num absolute left-1/2 top-0 -translate-x-1/2 rounded-full bg-[var(--clay)] px-2 py-0.5 text-[12px] font-semibold text-white">{now.toTimeString().slice(0, 5)}</span>
+              </div>
             </div>
           )}
         </div>
       </div>
     </div>
+  );
+}
+
+/** Phone: the day as an agenda, the way a calendar app shows it. */
+function Agenda({ items }: { items: any[] }) {
+  const nowMin = new Date().getHours() * 60 + new Date().getMinutes();
+  const placed = seat(items, CHAIRS).filter((p) => p.s + p.len >= nowMin).slice(0, 5);
+  return (
+    <ul className="inset-rows" style={{ ['--inset' as any]: '64px' }}>
+      {placed.map(({ b, len, chair, svc }) => {
+        const t = fill[b.status] || fill.confirmed;
+        return (
+          <li key={b._id} className="flex items-center gap-3 py-2.5">
+            <div className="w-[52px] shrink-0 text-right leading-tight">
+              <div className="num text-[15px] font-semibold text-[var(--ink)]">{b.preferredTime}</div>
+              <div className="text-[12px] text-[var(--mute)]">{len} min</div>
+            </div>
+            <span className="h-9 w-[3px] shrink-0 rounded-full" style={{ background: t.bar }} />
+            <div className="min-w-0 flex-1 leading-tight">
+              <div className="truncate text-[15px] font-semibold text-[var(--ink)]">{b.displayName}</div>
+              <div className="truncate text-[13px] text-[var(--mute)]">{svc} · {CHAIRS[chair].split(' ')[0]}</div>
+            </div>
+            {b.status === 'pending' && <span className="rounded-full bg-[#F6EBD3] px-2 py-0.5 text-[12px] font-semibold text-[#7A5A2C]">Reply</span>}
+          </li>
+        );
+      })}
+    </ul>
   );
 }
 
@@ -202,7 +267,6 @@ export default function AdminDashboard() {
   const services: any[] = trend?.servicePerformance || [];
   const sumRev = useMemo(() => series.reduce((a, d) => a + d.revenue, 0), [series]);
   const sumVis = useMemo(() => series.reduce((a, d) => a + d.visits, 0), [series]);
-  const ov = res?.overview || {};
   const todayIso = new Date().toISOString().slice(0, 10);
   const today = bookings.filter((b) => b.preferredDate === todayIso && b.status !== 'cancelled').sort((a, b) => toMin(a.preferredTime) - toMin(b.preferredTime));
   const requests = bookings.filter((b) => b.status === 'pending' && b.preferredDate >= todayIso).sort((a, b) => (a.preferredDate + a.preferredTime).localeCompare(b.preferredDate + b.preferredTime));
@@ -212,244 +276,186 @@ export default function AdminDashboard() {
   const nowMin = new Date().getHours() * 60 + new Date().getMinutes();
   const nextUp = today.find((b) => toMin(b.preferredTime) >= nowMin && b.status !== 'completed');
   const doneToday = today.filter((b) => b.status === 'completed').length;
-  const podium = [board[1], board[0], board[2]].filter(Boolean);
   const svcTotal = services.reduce((a, s) => a + s.bookings, 0) || 1;
-  const svcColors = ['var(--forest)', 'var(--leaf)', 'var(--clay)', 'var(--sun)', '#9FB3AC'];
-  const hour = new Date().getHours();
-  const hello = hour < 12 ? 'Good morning' : hour < 18 ? 'Good afternoon' : 'Good evening';
+  const words = ['No', 'One', 'Two', 'Three', 'Four', 'Five', 'Six', 'Seven', 'Eight', 'Nine', 'Ten', 'Eleven', 'Twelve'];
 
   if (!loaded) {
     const b = 'animate-pulse rounded-[20px] bg-[var(--rule-2)]';
-    return <div><div className={`${b} h-10 w-80`} /><div className="mt-8 grid grid-cols-2 gap-5 lg:grid-cols-4">{[0, 1, 2, 3].map((i) => <div key={i} className={`${b} h-[150px]`} />)}</div><div className={`${b} mt-6 h-[300px]`} /></div>;
+    return <div><div className={`${b} h-10 w-80`} /><div className={`${b} mt-8 h-[90px]`} /><div className={`${b} mt-6 h-[300px]`} /></div>;
   }
+
+  const stats = [
+    { k: 'Revenue, 30 days', v: (Math.round((metrics?.totalRevenue || sumRev) / 100) / 10).toFixed(1) + 'k', u: 'MAD', d: metrics?.revenueGrowthPercentage },
+    { k: 'Visits', v: metrics?.totalVisits ?? sumVis, d: metrics?.visitGrowthPercentage },
+    { k: 'Come back', v: metrics ? metrics.clientRetentionRate : '—', u: '%' },
+    { k: 'Average ticket', v: metrics?.averageVisitValue ?? Math.round(sumRev / Math.max(sumVis, 1)), u: 'MAD' },
+  ];
 
   return (
     <div>
       <PageHeader
         eyebrow={new Date().toLocaleDateString('en-GB', { weekday: 'long', day: 'numeric', month: 'long' })}
-        title={<>Salam. <em className="text-[var(--clay)]">{['No','One','Two','Three','Four','Five','Six','Seven','Eight','Nine','Ten','Eleven','Twelve'][today.length] || today.length} chairs</em> booked today.</>}
-        lede={<>{doneToday} done so far, and {requests.length} {requests.length === 1 ? 'request is' : 'requests are'} waiting for your reply.</>}
-        actions={
-          <>
-            <Btn href="/admin/reservations" variant="light" icon={MessageCircle}>Requests <span className="ml-0.5 rounded-full bg-[var(--clay)] px-2 py-0.5 text-[12px] font-black text-white">{requests.length}</span></Btn>
-            <Btn href="/admin/scanner" variant="leaf" icon={ScanLine}>Check in</Btn>
-          </>
-        }
+        title={<>Salam. <em className="text-[var(--clay)]">{words[today.length] || today.length} chairs</em> booked today.</>}
+        lede={<>{doneToday} done so far. {requests.length} {requests.length === 1 ? 'request is' : 'requests are'} waiting for your reply.</>}
+        actions={<Btn href="/admin/scanner" variant="dark" icon={ScanLine}>Check in</Btn>}
       />
 
-      {/* KPIs with their last 30 days */}
+      {/* one quiet strip of numbers, sitting on the page */}
       <Rise i={1}>
-        <div className="grid grid-cols-2 gap-3 sm:gap-5 lg:grid-cols-4">
-          <Kpi label="Revenue" value={`${(Math.round((metrics?.totalRevenue || sumRev) / 100) / 10).toFixed(1)}k`} unit="MAD" delta={metrics?.revenueGrowthPercentage ?? null} values={series.map((d) => d.revenue)} color="var(--leaf)" fill="rgba(60,140,104,.12)" />
-          <Kpi label="Visits" value={metrics?.totalVisits ?? sumVis} delta={metrics?.visitGrowthPercentage ?? null} values={series.map((d) => d.visits)} color="var(--forest)" fill="rgba(31,74,62,.1)" />
-          <Kpi label="Came back" value={metrics ? metrics.clientRetentionRate : '—'} unit="%" meter={metrics?.clientRetentionRate ?? 0} color="var(--forest)" fill="rgba(212,106,63,.12)" />
-          <Kpi label="Average ticket" value={metrics?.averageVisitValue ?? Math.round(sumRev / Math.max(sumVis, 1))} unit="MAD" values={series.map((d) => Math.round(d.revenue / Math.max(d.visits, 1)))} color="var(--sun-dark)" fill="rgba(242,179,61,.16)" />
-        </div>
+        <dl className="grid grid-cols-2 gap-y-4 sm:grid-cols-4">
+          {stats.map((s, i) => (
+            <div key={s.k} className={`min-w-0 ${i % 2 ? 'pl-4 sm:pl-6' : 'pr-4'} ${i ? 'sm:border-l-[0.5px] sm:border-[rgba(45,27,20,.16)] sm:pl-6' : ''} ${i % 2 ? 'border-l-[0.5px] border-[rgba(45,27,20,.16)]' : ''}`}>
+              <dt className="text-[13px] font-medium text-[var(--mute)]">{s.k}</dt>
+              <dd className="mt-1 flex items-baseline gap-1.5">
+                <span className="serif-num text-[28px] leading-none text-[var(--ink)] sm:text-[36px]">{s.v}</span>
+                {s.u && <span className="text-[13px] font-medium text-[var(--mute)]">{s.u}</span>}
+                {typeof s.d === 'number' && (
+                  <span className={`inline-flex items-center text-[13px] font-semibold ml-1 sm:ml-1.5 ${s.d >= 0 ? 'text-[var(--leaf)]' : 'text-[var(--clay)]'}`}>{s.d >= 0 ? <ArrowUpRight className="h-3.5 w-3.5" strokeWidth={2.4} /> : <ArrowDownRight className="h-3.5 w-3.5" strokeWidth={2.4} />}{Math.abs(s.d)}%</span>
+                )}
+              </dd>
+            </div>
+          ))}
+        </dl>
       </Rise>
 
-      <div className="mt-6">
-        <Rise i={3} className="">
-          <Panel title="The chairs today" kicker="Every sitting by the hour, doors open 9:00 to 20:00" action={{ label: 'Calendar', href: '/admin/reservations' }} className="h-full">
-            {today.length ? (
-              <>
-                <DayLanes items={today} />
-                <div className="mt-4 flex flex-wrap gap-x-5 gap-y-2 text-[12.5px] font-bold text-[var(--mute)]">
-                  {(['confirmed', 'pending', 'contacted', 'completed'] as const).map((k) => (
-                    <span key={k} className="inline-flex items-center gap-1.5"><i className="h-3 w-3 rounded-full" style={{ background: tone[k].fg }} />{tone[k].word} · {today.filter((b) => b.status === k).length}</span>
-                  ))}
-                </div>
-              </>
-            ) : (
-              <div className="flex flex-col items-center py-10 text-center"><Clock3 className="h-10 w-10 text-[var(--faint)]" /><p className="mt-3 text-[15px] font-bold text-[var(--mute)]">Nothing booked today yet.</p></div>
-            )}
-          </Panel>
-        </Rise>
-      </div>
-      <div className="mt-6 grid gap-6 xl:grid-cols-[minmax(0,1fr)_360px]">
-        <div className="min-w-0 space-y-6">
-        <Rise i={5} className="">
-          <div className="card h-full p-6 sm:p-7">
-            <div className="flex flex-wrap items-start justify-between gap-3">
-              <div>
-                <h3 className="panel-title text-[21px] text-[var(--ink)]">The last thirty days</h3>
-                <div className="serif-num mt-2 text-[44px] leading-none text-[var(--ink)]">{metric === 'revenue' ? mad(sumRev) : `${sumVis} visits`}</div>
-              </div>
-              <div className="relative grid grid-cols-2 rounded-full bg-[rgba(45,27,20,.06)] p-1">
-                {(['revenue', 'visits'] as const).map((m) => (
-                  <button key={m} onClick={() => setMetric(m)} className={`relative z-10 h-9 rounded-full px-5 text-[13.5px] font-medium capitalize transition-colors ${metric === m ? 'text-[var(--forest)]' : 'text-[var(--mute)]'}`}>
-                    {metric === m && <motion.span layoutId="seg" className="absolute inset-0 -z-10 rounded-full bg-white shadow-[0_1px_2px_rgba(45,27,20,.12),0_4px_10px_-4px_rgba(45,27,20,.2)]" transition={{ type: 'spring', stiffness: 500, damping: 36 }} />}
-                    {m}
-                  </button>
+      {/* hero: the chairs today */}
+      <Rise i={2} className="mt-7 sm:mt-9">
+        <Panel title="The chairs today" kicker="Doors open 9:00 to 20:00" action={{ label: 'Calendar', href: '/admin/reservations' }}>
+          {today.length ? (
+            <>
+              <div className="hidden sm:block"><ChairRows items={today} /></div>
+              <div className="sm:hidden"><Agenda items={today} /></div>
+              <div className="mt-4 hidden flex-wrap gap-x-5 gap-y-2 text-[13px] text-[var(--mute)] sm:flex">
+                {(['confirmed', 'pending', 'contacted', 'completed'] as const).map((k) => (
+                  <span key={k} className="inline-flex items-center gap-1.5"><i className="h-2.5 w-2.5 rounded-full" style={{ background: fill[k].bar }} />{tone[k].word} · {today.filter((b) => b.status === k).length}</span>
                 ))}
               </div>
-            </div>
-            <div className="mt-6"><Bars data={series} metric={metric} /></div>
-            <div className="mt-4 flex gap-5 text-[12.5px] font-bold text-[var(--mute)]">
-              <span className="inline-flex items-center gap-1.5"><i className="h-3 w-3 rounded-[4px] bg-[#DCCDB4]" />Weekday</span>
-              <span className="inline-flex items-center gap-1.5"><i className="h-3 w-3 rounded-[4px] bg-[var(--leaf)]" />Weekend</span>
-              <span className="inline-flex items-center gap-1.5"><i className="h-3 w-3 rounded-[4px] bg-[var(--clay)]" />Today</span>
-            </div>
-          </div>
-        </Rise>
-        <Rise i={6} className="">
-          <Panel title="The bench this month" action={{ label: 'Ranking', href: '/admin/leaderboard' }} className="h-full">
-            <div className="relative flex items-end justify-center gap-3 overflow-hidden rounded-[18px] bg-[radial-gradient(120%_90%_at_50%_0%,#F5ECDA,#FBF6EE_60%,#FFFDF9)] px-3 pt-6 ring-1 ring-[rgba(45,27,20,.05)]">
-              <Seal size={300} ink="#C9A66A" className="pointer-events-none absolute -top-24 left-1/2 -translate-x-1/2 opacity-[0.10]" />
-              {podium.map((b) => {
-                const place = (board.indexOf(b) + 1) as 1 | 2 | 3;
-                const h = { 1: 132, 2: 104, 3: 88 }[place];
-                const bg = { 1: ['linear-gradient(180deg,#E2CC9C,#C9A66A)', '#B8955A', '#3A2614'], 2: ['linear-gradient(180deg,#2E5A4D,#1B3B36)', '#10251F', '#F3E7CF'], 3: ['linear-gradient(180deg,#A3384A,#7A1F2D)', '#5E1622', '#F8EAD8'] }[place];
-                return (
-                  <div key={b._id} className="flex w-full max-w-[124px] flex-col items-center">
-                    
-                    <div className="relative">
-                      <span className="block rounded-full p-[3px]" style={{ background: bg[1] }}><Avatar name={b.name} size={place === 1 ? 58 : 46} /></span>
-                      <span className="absolute -bottom-3 left-1/2 -translate-x-1/2"><Medal n={place} tone={place === 1 ? 'champagne' : place === 2 ? 'green' : 'oxblood'} size={30} /></span>
-                    </div>
-                    <div className="brand-serif mt-5 w-full truncate text-center text-[18px] text-[var(--ink)]">{b.name.split(' ')[0]}</div>
-                    <div className="text-[12px] text-[var(--mute)]">{b.clientRetentionRate}% come back</div>
-                    <motion.div className="mt-2 flex w-full flex-col items-center overflow-hidden rounded-t-[16px] pt-3" style={{ background: bg[0], boxShadow: `inset 0 1px 0 rgba(255,255,255,.35), inset 0 -4px 0 ${bg[1]}`, color: bg[2] }}
-                      initial={{ height: 0 }} animate={{ height: h }} transition={{ duration: 0.7, ease, delay: 0.3 + place * 0.08 }}>
-                      <span className="serif-num text-[30px] leading-none">{b.totalVisits}</span>
-                      <span className="eyebrow-fine mt-1 opacity-75">sittings</span>
-                    </motion.div>
-                  </div>
-                );
-              })}
-            </div>
-            <ol className="mt-3 divide-y divide-[rgba(45,27,20,.08)]">
-              {board.slice(3, 6).map((b, i) => (
-                <li key={b._id} className="flex items-center gap-3 py-2.5">
-                  <span className="serif-num w-6 text-center text-[17px] italic text-[var(--faint)]">{i + 4}</span>
-                  <Avatar name={b.name} size={32} />
-                  <span className="brand-serif min-w-0 flex-1 truncate text-[16px] text-[var(--ink)]">{b.name}</span>
-                  <span className="hidden text-[12.5px] font-bold text-[var(--mute)] sm:inline">{b.clientRetentionRate}% back</span>
-                  <span className="serif-num w-12 text-right text-[18px] text-[var(--ink)]">{b.totalVisits}</span>
-                </li>
-              ))}
-            </ol>
-          </Panel>
-        </Rise>
-        </div>
-        <aside className="min-w-0 space-y-6">
-        <Rise i={2} className="">
-          <div className="relative flex h-full min-h-[420px] flex-col overflow-hidden rounded-[18px] bg-[var(--forest)] text-white shadow-[0_24px_48px_-28px_rgba(16,37,31,.7)]">
-            <Pole h={5} className="relative z-10" />
-            <Image src="/images/barber-tools.jpg" alt="" fill sizes="(min-width:1024px) 400px, 100vw" className="object-cover opacity-30 mix-blend-luminosity" />
-            <div className="absolute inset-0 bg-gradient-to-b from-[var(--forest)]/70 via-[var(--forest)]/85 to-[var(--forest)]" />
-            <Seal size={240} ink="#D9C39A" className="pointer-events-none absolute -bottom-20 -right-20 opacity-[0.09]" />
-            <div className="relative flex flex-1 flex-col p-5 sm:p-6">
-              <div className="flex items-center justify-between">
-                <span className="flex items-center gap-2.5"><Seal size={30} ink="#D9C39A" /><span className="brand-serif text-[20px] italic text-[#F3E7CF]">The shop today</span></span>
-                <span className="inline-flex items-center gap-1.5 rounded-full bg-white/12 px-2.5 py-1 text-[12px] font-black"><span className="h-2 w-2 rounded-full bg-[#7BE0A8] shadow-[0_0_0_3px_rgba(123,224,168,.25)]" />Open</span>
+            </>
+          ) : (
+            <div className="flex flex-col items-center py-10 text-center"><Clock3 className="h-9 w-9 text-[var(--faint)]" /><p className="mt-3 text-[15px] font-medium text-[var(--mute)]">Nothing booked today yet.</p></div>
+          )}
+        </Panel>
+      </Rise>
+
+      <div className="mt-7 grid gap-7 sm:mt-9 xl:grid-cols-[minmax(0,1fr)_380px]">
+        <aside className="min-w-0 space-y-7 xl:order-2">
+          {/* the shop today: brand gradient */}
+          <Rise i={3}>
+            <div className="g-forest sheen relative overflow-hidden rounded-[22px] p-5 sm:p-6">
+              <Seal size={230} ink="#E8D5AC" className="pointer-events-none absolute -bottom-20 -right-16 opacity-[0.10]" />
+              <div className="relative flex items-center justify-between">
+                <span className="flex items-center gap-2"><Seal size={26} ink="#E8D5AC" /><span className="brand-serif text-[19px] italic text-[#F3E4C2]">The shop today</span></span>
+                <span className="inline-flex items-center gap-1.5 rounded-full bg-white/12 px-2.5 py-1 text-[12px] font-semibold"><span className="h-1.5 w-1.5 rounded-full bg-[#8FE0B4]" />Open</span>
               </div>
-              <div className="mt-4 flex items-center gap-5">
+              <div className="relative mt-4 flex items-center gap-4">
                 <div className="relative">
-                  <Ring p={ringPct / 100} />
+                  <Ring p={ringPct / 100} size={104} />
                   <div className="absolute inset-0 flex flex-col items-center justify-center">
-                    <span className="serif-num text-[34px] leading-none">{ringPct}%</span>
-                    <span className="mt-0.5 text-[11px] font-bold text-white/60">of a usual day</span>
+                    <span className="serif-num text-[26px] leading-none">{ringPct}%</span>
+                    <span className="mt-0.5 text-[12px] text-white/70">of usual</span>
                   </div>
                 </div>
                 <div className="min-w-0">
-                  <div className="serif-num text-[38px] leading-none text-[#F3E7CF]">{mad(todayRev)}</div>
-                  <div className="mt-1.5 text-[13px] font-semibold leading-snug text-white/65">A usual day brings {mad(avgDay)}</div>
+                  <div className="serif-num text-[32px] leading-none text-[#F7EBCF]">{mad(todayRev)}</div>
+                  <div className="mt-1.5 text-[13px] leading-snug text-white/75">A usual day brings {mad(avgDay)}. {today.length} booked, {doneToday} done.</div>
                 </div>
               </div>
               {nextUp && (
-                <div className="mt-6 flex items-center gap-3 rounded-[16px] bg-white/[0.08] p-3 ring-1 ring-white/10">
-                  <Avatar name={nextUp.displayName} size={38} />
-                  <div className="min-w-0 flex-1">
-                    <div className="eyebrow-fine text-white/55">Next in the chair</div>
-                    <div className="brand-serif truncate text-[18px]">{nextUp.displayName}</div>
+                <div className="relative mt-5 flex items-center gap-3 rounded-[16px] bg-white/[0.09] p-3 shadow-[inset_0_0_0_0.5px_rgba(255,255,255,.16)] backdrop-blur">
+                  <Avatar name={nextUp.displayName} size={36} />
+                  <div className="min-w-0 flex-1 leading-tight">
+                    <div className="text-[12px] text-white/70">Next in the chair</div>
+                    <div className="brand-serif truncate text-[17px]">{nextUp.displayName}</div>
                   </div>
-                  <span className="serif-num rounded-[10px] bg-[#F3E7CF] px-3 py-1.5 text-[18px] text-[var(--forest)] shadow-[0_6px_14px_-6px_rgba(0,0,0,.5)]">{nextUp.preferredTime}</span>
+                  <span className="g-champagne serif-num rounded-[10px] px-2.5 py-1 text-[17px]">{nextUp.preferredTime}</span>
                 </div>
               )}
-              <div className="mt-auto grid grid-cols-3 gap-2 pt-4">
-                {[
-                  { n: today.length, k: 'booked' },
-                  { n: doneToday, k: 'done' },
-                  { n: requests.length, k: 'to answer', hot: true },
-                ].map((t) => (
-                  <div key={t.k} className={`rounded-[14px] p-3.5 ${t.hot ? 'bg-[linear-gradient(180deg,#E2CC9C,#C9A66A)] text-[#3A2614] shadow-[0_10px_20px_-10px_rgba(0,0,0,.6),inset_0_1px_0_rgba(255,255,255,.5)]' : 'bg-white/[0.07] ring-1 ring-white/10'}`}>
-                    <div className="serif-num text-[30px] leading-none">{t.n}</div>
-                    <div className={`mt-1.5 text-[12px] ${t.hot ? 'font-medium' : 'text-white/60'}`}>{t.k}</div>
-                  </div>
-                ))}
-              </div>
             </div>
-          </div>
-        </Rise>
-        <Rise i={4} className="">
-          <Panel title="At the door" kicker="Requests waiting for your word" className="h-full">
-            <ul className="space-y-3">
-              <AnimatePresence initial={false}>
-                {requests.slice(0, 2).map((b) => {
-                  const h = handled[b._id];
-                  return (
-                    <motion.li key={b._id} layout initial={{ opacity: 0, y: 6 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, height: 0 }}
-                      className={`relative overflow-hidden rounded-[16px] p-4 transition-colors ${h === 'ok' ? 'bg-[var(--leaf-tint)] ring-1 ring-[var(--leaf)]' : 'bg-[linear-gradient(180deg,#FFFFFF,#FCF8F1)] ring-1 ring-[rgba(45,27,20,.08)] shadow-[0_8px_18px_-14px_rgba(45,27,20,.4)]'}`}>
-                      <span className={`absolute inset-y-0 left-0 w-[3px] ${b.source === 'guest' ? 'bg-[var(--sun)]' : 'bg-[var(--forest)]'}`} />
-                      <div className="flex items-center gap-3">
-                        <Avatar name={b.displayName} size={40} />
-                        <div className="min-w-0 flex-1">
-                          <div className="flex items-center gap-2">
-                            <span className="brand-serif truncate text-[18px] text-[var(--ink)]">{b.displayName}</span>
-                            <span className={`shrink-0 rounded-full px-2 py-0.5 text-[10.5px] font-black uppercase tracking-wide ${b.source === 'guest' ? 'bg-[var(--rule-2)] text-[var(--mute)]' : 'bg-[var(--leaf-tint)] text-[var(--leaf-dark)]'}`}>{b.source === 'guest' ? 'Guest' : 'Member'}</span>
+          </Rise>
+
+          <Rise i={4}>
+            <Panel title="At the door" kicker={requests.length ? `${requests.length} waiting for your word` : 'Nobody waiting'} action={{ label: 'All', href: '/admin/reservations' }} pad={false}>
+              <ul className="inset-rows" style={{ ['--inset' as any]: '68px' }}>
+                <AnimatePresence initial={false}>
+                  {requests.slice(0, 3).map((b) => {
+                    const h = handled[b._id];
+                    return (
+                      <motion.li key={b._id} layout initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0, height: 0 }} className="px-4 py-3.5 sm:px-5">
+                        <div className="flex items-center gap-3">
+                          <Avatar name={b.displayName} size={38} />
+                          <div className="min-w-0 flex-1 leading-tight">
+                            <div className="flex items-center gap-1.5"><span className="truncate text-[15px] font-semibold text-[var(--ink)]">{b.displayName}</span>{b.source === 'guest' && <span className="shrink-0 text-[12px] text-[var(--mute)]">· Guest</span>}</div>
+                            <div className="num mt-0.5 text-[13px] text-[var(--mute)]">{b.preferredDate === todayIso ? 'Today' : new Date(b.preferredDate).toLocaleDateString('en-GB', { weekday: 'short', day: 'numeric', month: 'short' })} at {b.preferredTime}</div>
                           </div>
-                          <div className="num mt-0.5 text-[13px] font-bold text-[var(--mute)]">{b.preferredDate === todayIso ? 'Today' : new Date(b.preferredDate).toLocaleDateString('en-GB', { weekday: 'short', day: 'numeric', month: 'short' })} at {b.preferredTime}</div>
+                          {h === 'ok' ? (
+                            <span className="inline-flex items-center gap-1 text-[13px] font-semibold text-[var(--leaf)]"><Check className="h-4 w-4" strokeWidth={2.6} />Confirmed</span>
+                          ) : (
+                            <div className="flex shrink-0 gap-1.5">
+                              <button onClick={() => setHandled((s) => ({ ...s, [b._id]: 'call' }))} aria-label={`Call ${b.displayName}`} className="flex h-9 w-9 items-center justify-center rounded-full bg-[rgba(118,98,84,.10)] text-[var(--forest)]"><Phone className="h-4 w-4" strokeWidth={2} /></button>
+                              <button onClick={() => setHandled((s) => ({ ...s, [b._id]: 'ok' }))} className="btn-g-forest h-9 rounded-full px-3.5 text-[13px] font-semibold">Confirm</button>
+                            </div>
+                          )}
                         </div>
-                      </div>
-                      {b.notes && <div className="brand-serif mt-3 border-l border-[rgba(139,38,53,.35)] pl-3 text-[15px] italic leading-snug text-[var(--ink-2)]">&ldquo;{b.notes}&rdquo;</div>}
-                      <div className="mt-3 grid grid-cols-2 gap-2">
-                        {h === 'ok' ? (
-                          <div className="col-span-2 flex h-9 items-center justify-center gap-1.5 text-[13.5px] font-black text-[var(--leaf-dark)]"><Check className="h-4 w-4" strokeWidth={3.2} />Confirmed, they'll get a message</div>
-                        ) : (
-                          <>
-                            <Btn variant="light" size="sm" icon={Phone} onClick={() => setHandled((s) => ({ ...s, [b._id]: 'call' }))}>Call</Btn>
-                            <Btn variant="leaf" size="sm" icon={Check} onClick={() => setHandled((s) => ({ ...s, [b._id]: 'ok' }))}>Confirm</Btn>
-                          </>
-                        )}
-                      </div>
-                    </motion.li>
-                  );
-                })}
-              </AnimatePresence>
-              {!requests.length && (
-                <li className="flex items-center gap-3 rounded-[18px] bg-[var(--leaf-tint)] p-4 text-[14.5px] font-black text-[var(--leaf-dark)]"><Check className="h-5 w-5" strokeWidth={3} />All caught up. No one is waiting.</li>
-              )}
-            </ul>
-          </Panel>
-        </Rise>
+                        {b.notes && <p className="brand-serif ml-[50px] mt-2 line-clamp-2 text-[14.5px] italic leading-snug text-[var(--ink-2)]">&ldquo;{b.notes}&rdquo;</p>}
+                      </motion.li>
+                    );
+                  })}
+                </AnimatePresence>
+                {!requests.length && <li className="flex items-center gap-2 px-5 py-4 text-[14.5px] font-medium text-[var(--leaf)]"><Check className="h-5 w-5" strokeWidth={2.4} />All caught up.</li>}
+              </ul>
+            </Panel>
+          </Rise>
         </aside>
-      </div>
-      <div className="mt-6">
-        <Rise i={7} className="">
-          <Panel title="What's asked for" kicker="Share of sittings this month" action={{ label: 'Edit services', href: '/admin/services' }} className="h-full">
-            <div className="flex h-3 overflow-hidden rounded-full">
-              {services.slice(0, 5).map((s, i) => (
-                <motion.div key={s.name} className="h-full first:rounded-l-full last:rounded-r-full" style={{ background: svcColors[i], marginRight: 3 }}
-                  initial={{ width: 0 }} animate={{ width: `${(s.bookings / svcTotal) * 100}%` }} transition={{ duration: 0.8, ease, delay: 0.3 + i * 0.06 }} />
-              ))}
-            </div>
-            <ul className="mt-5 grid gap-x-6 gap-y-2 sm:grid-cols-2 lg:grid-cols-5 lg:gap-x-4">
-              {services.slice(0, 5).map((s, i) => (
-                <li key={s.name} className="flex items-center gap-3 py-1 lg:flex-col lg:items-start lg:gap-0 lg:border-l lg:border-[rgba(45,27,20,.08)] lg:pl-4 lg:first:border-0 lg:first:pl-0">
-                  <div className="flex items-center gap-3 lg:w-full lg:justify-between">
-                    <span className="h-3 w-3 shrink-0 rounded-full ring-4 ring-white" style={{ background: svcColors[i], boxShadow: '0 0 0 5px rgba(45,27,20,.06)' }} />
-                    <span className="serif-num hidden text-[40px] leading-none text-[var(--ink)] lg:block">{Math.round((s.bookings / svcTotal) * 100)}%</span>
-                  </div>
-                  <div className="min-w-0 flex-1 lg:mt-3">
-                    <div className="brand-serif truncate text-[18px] text-[var(--ink)]">{s.name}</div>
-                    <div className="num mt-0.5 text-[12.5px] text-[var(--mute)]">{s.bookings} bookings · {mad(s.revenue)}</div>
-                  </div>
-                  <span className="num text-[16px] font-black text-[var(--ink)] lg:hidden">{Math.round((s.bookings / svcTotal) * 100)}%</span>
-                </li>
-              ))}
-            </ul>
-          </Panel>
-        </Rise>
+
+        <div className="min-w-0 space-y-7 xl:order-1">
+          <Rise i={5}>
+            <Panel title="The last thirty days" kicker={metric === 'revenue' ? `${mad(sumRev)} taken` : `${sumVis} visits`}>
+              <div className="mb-4 flex justify-end">
+                <div className="seg relative grid grid-cols-2">
+                  {(['revenue', 'visits'] as const).map((m) => (
+                    <button key={m} onClick={() => setMetric(m)} className={`relative z-10 h-8 rounded-[8px] px-4 text-[13px] font-semibold capitalize transition-colors ${metric === m ? 'text-[var(--ink)]' : 'text-[var(--mute)]'}`}>
+                      {metric === m && <motion.span layoutId="seg" className="absolute inset-0 -z-10 rounded-[8px] bg-white shadow-[0_0_0_0.5px_rgba(45,27,20,.08),0_3px_8px_-2px_rgba(45,27,20,.16)]" transition={{ type: 'spring', stiffness: 500, damping: 36 }} />}
+                      {m}
+                    </button>
+                  ))}
+                </div>
+              </div>
+              <Bars data={series} metric={metric} />
+              <div className="mt-6 border-t-[0.5px] border-[rgba(45,27,20,.12)] pt-4">
+                <div className="mb-2 text-[13px] font-medium text-[var(--mute)]">Most asked for</div>
+                <ul className="grid gap-x-8 gap-y-2.5 sm:grid-cols-2">
+                  {services.slice(0, 4).map((s, i) => {
+                    const pc = Math.round((s.bookings / svcTotal) * 100);
+                    return (
+                      <li key={s.name}>
+                        <div className="flex items-baseline gap-2"><span className="truncate text-[14.5px] font-semibold text-[var(--ink)]">{s.name}</span><span className="num text-[14px] font-semibold text-[var(--clay)]">{pc}%</span><span className="num ml-auto text-[13px] text-[var(--mute)]">{mad(s.revenue)}</span></div>
+                        <div className="mt-1.5 h-[5px] rounded-full bg-[rgba(118,98,84,.10)]"><motion.div className="h-full rounded-full" style={{ background: ['linear-gradient(90deg,#1B3B36,#3A6B5F)', 'linear-gradient(90deg,#7A1F2D,#B04557)', 'linear-gradient(90deg,#B8955A,#E8D5AC)', 'linear-gradient(90deg,#5E7F74,#9FB3AC)'][i] }} initial={{ width: 0 }} animate={{ width: `${pc}%` }} transition={{ duration: 0.8, ease, delay: 0.3 + i * 0.06 }} /></div>
+                      </li>
+                    );
+                  })}
+                </ul>
+              </div>
+            </Panel>
+          </Rise>
+
+          <Rise i={6}>
+            <Panel title="The bench this month" action={{ label: 'Ranking', href: '/admin/leaderboard' }} pad={false}>
+              <ol className="inset-rows" style={{ ['--inset' as any]: '100px' }}>
+                {board.slice(0, 5).map((b, i) => (
+                  <li key={b._id} className={`flex items-center gap-3 px-4 py-3 sm:px-5 ${i === 0 ? 'bg-[linear-gradient(90deg,rgba(232,213,172,.38),rgba(232,213,172,0)_70%)]' : ''}`}>
+                    <span className={`serif-num w-6 text-center text-[18px] ${i === 0 ? 'text-[#8E6F38]' : 'text-[var(--mute)]'}`}>{i + 1}</span>
+                    {i === 0 ? <span className="rounded-full p-[2px] g-champagne"><Avatar name={b.name} size={34} /></span> : <Avatar name={b.name} size={38} />}
+                    <div className="min-w-0 flex-1 leading-tight">
+                      <div className="truncate text-[15px] font-semibold text-[var(--ink)]">{b.name}{i === 0 && <span className="ml-2 text-[12px] font-semibold text-[#8E6F38]">Top chair</span>}</div>
+                      <div className="text-[13px] text-[var(--mute)]">{b.clientRetentionRate}% come back</div>
+                    </div>
+                    <div className="text-right leading-tight"><div className="serif-num text-[20px] text-[var(--ink)]">{b.totalVisits}</div><div className="text-[12px] text-[var(--mute)]">sittings</div></div>
+                  </li>
+                ))}
+              </ol>
+            </Panel>
+          </Rise>
+        </div>
       </div>
     </div>
   );

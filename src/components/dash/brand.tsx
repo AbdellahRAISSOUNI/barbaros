@@ -75,7 +75,7 @@ export function Medal({ n, tone = 'green', locked = false, size = 56, label }: {
     champagne: ['#E2CC9C', '#B8955A', '#3A2614'],
     walnut: ['#5A4030', '#2D1B14', '#EBD9B8'],
   }[tone];
-  const [hi, lo, ink] = locked ? ['#EEE6D9', '#DCCFBD', '#A69684'] : pal;
+  const [hi, lo, ink] = locked ? ['#ECE3D5', '#D6C8B4', '#6E5E52'] : pal;
   const pts = Array.from({ length: 48 }, (_, i) => {
     const a = (i / 48) * Math.PI * 2, r = i % 2 ? 46 : 49;
     return `${50 + r * Math.cos(a)},${50 + r * Math.sin(a)}`;

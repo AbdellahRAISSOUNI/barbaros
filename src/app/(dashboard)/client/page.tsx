@@ -123,48 +123,29 @@ function Rhythm({ visits }: { visits: any[] }) {
   );
 }
 
-/* ---------- reward card with state ---------- */
+/* ---------- reward row with state ---------- */
 
-function RewardCard({ r, i, state, progress, selected }: { r: any; i: number; state: 'ready' | 'progress' | 'locked'; progress: number; selected: boolean }) {
-  const tone = state === 'ready' ? 'var(--clay)' : state === 'progress' ? 'var(--forest)' : 'var(--faint)';
+function RewardRow({ r, i, state, progress, selected }: { r: any; i: number; state: 'ready' | 'progress' | 'locked'; progress: number; selected: boolean }) {
   return (
-    <motion.div initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.25 + i * 0.07, ease }}
-      className={`voucher relative flex w-[250px] shrink-0 snap-start flex-col overflow-hidden rounded-[18px] sm:w-auto ${state === 'locked' ? 'opacity-[.72]' : ''}`}>
-      <Pole h={4} className={state === 'locked' ? 'opacity-30 grayscale' : ''} />
-      <div className="relative flex items-start justify-between px-5 pt-5">
-        <div>
-          <div className="eyebrow-fine text-[var(--mute)]">After</div>
-          <div className="serif-num mt-1 text-[54px] leading-[.9]" style={{ color: tone }}>{r.visitsRequired}</div>
-          <div className="eyebrow-fine mt-1 text-[var(--mute)]">sittings</div>
-        </div>
-        <Seal size={58} ink={state === 'locked' ? '#CDBFAE' : state === 'ready' ? '#8B2635' : '#1B3B36'} className={state === 'ready' ? '' : 'opacity-60'} />
-        {selected && <span className="absolute right-4 top-[86px] rounded-full bg-[var(--forest)] px-2.5 py-1 text-[10.5px] font-semibold uppercase tracking-[0.14em] text-[#F3E7CF]">Your goal</span>}
+    <motion.li initial={{ opacity: 0, y: 6 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.2 + i * 0.05, ease }} className="flex items-center gap-3.5 px-4 py-3.5 sm:px-5">
+      <span className={`flex h-12 w-12 shrink-0 flex-col items-center justify-center rounded-[14px] ${state === 'ready' ? 'g-wine' : state === 'progress' ? 'g-forest' : 'bg-[rgba(118,98,84,.10)] text-[var(--mute)]'}`}>
+        <span className="serif-num text-[20px] leading-none">{r.visitsRequired}</span>
+        <span className="mt-0.5 text-[9.5px] font-medium opacity-80">visits</span>
+      </span>
+      <div className="min-w-0 flex-1 leading-tight">
+        <div className="flex items-center gap-2"><span className="truncate text-[15.5px] font-semibold text-[var(--ink)]">{r.name}</span>{selected && <span className="shrink-0 text-[12px] font-semibold text-[var(--forest)]">Your goal</span>}</div>
+        {state === 'progress' ? (
+          <div className="mt-1.5 flex items-center gap-2.5">
+            <div className="h-[5px] flex-1 rounded-full bg-[rgba(118,98,84,.12)]"><motion.div className="h-full rounded-full bg-[linear-gradient(90deg,#1B3B36,#3A6B5F)]" initial={{ width: 0 }} animate={{ width: `${(progress / r.visitsRequired) * 100}%` }} transition={{ duration: 0.8, ease, delay: 0.4 }} /></div>
+            <span className="num shrink-0 text-[13px] text-[var(--mute)]">{r.visitsRequired - progress} to go</span>
+          </div>
+        ) : (
+          <div className="mt-0.5 truncate text-[13.5px] text-[var(--mute)]">{state === 'locked' ? 'Opens after your current goal' : r.description}</div>
+        )}
       </div>
-      <div className="relative mx-0 mt-5 h-3">
-        <span className="absolute -left-2.5 top-1/2 h-5 w-5 -translate-y-1/2 rounded-full bg-[var(--paper)] shadow-[inset_-1px_0_0_rgba(45,27,20,.08)]" />
-        <span className="absolute -right-2.5 top-1/2 h-5 w-5 -translate-y-1/2 rounded-full bg-[var(--paper)] shadow-[inset_1px_0_0_rgba(45,27,20,.08)]" />
-        <span className="absolute left-4 right-4 top-1/2 border-t border-dashed border-[rgba(45,27,20,.18)]" />
-      </div>
-      <div className="flex flex-1 flex-col px-5 pb-5 pt-3">
-        <div className="brand-serif text-[20px] leading-tight text-[var(--ink)]">{r.name}</div>
-        <div className="mt-1 line-clamp-2 text-[13px] leading-snug text-[var(--mute)]">{r.description}</div>
-        <div className="mt-auto pt-5">
-          {state === 'ready' && <Btn href="/client/qrcode" variant="leaf" size="sm" className="w-full">Use at the chair</Btn>}
-          {state === 'progress' && (
-            <div>
-              <div className="flex gap-[5px]">
-                {Array.from({ length: r.visitsRequired }).map((_, k) => (
-                  <motion.span key={k} initial={{ scale: 0 }} animate={{ scale: 1 }} transition={{ delay: 0.5 + k * 0.04, type: 'spring', stiffness: 400, damping: 18 }}
-                    className={`h-2.5 flex-1 rounded-full ${k < progress ? 'bg-[var(--forest)]' : 'bg-[rgba(45,27,20,.08)]'}`} />
-                ))}
-              </div>
-              <div className="mt-2 flex justify-between text-[12.5px]"><span className="text-[var(--mute)]">{progress} of {r.visitsRequired}</span><span className="font-medium text-[var(--forest)]">{r.visitsRequired - progress} to go</span></div>
-            </div>
-          )}
-          {state === 'locked' && <div className="flex items-center gap-2 text-[12.5px] text-[var(--mute)]"><Lock className="h-3.5 w-3.5" strokeWidth={1.8} />Opens after your current goal</div>}
-        </div>
-      </div>
-    </motion.div>
+      {state === 'ready' && <span className="g-champagne shrink-0 rounded-full px-2.5 py-1 text-[12px] font-semibold">Ready</span>}
+      {state === 'locked' && <Lock className="h-4 w-4 shrink-0 text-[var(--faint)]" strokeWidth={1.8} />}
+    </motion.li>
   );
 }
 /* ---------- loading skeleton ---------- */
@@ -267,44 +248,39 @@ export default function ClientDashboardPage() {
         eyebrow={new Date().toLocaleDateString('en-GB', { weekday: 'long', day: 'numeric', month: 'long' })}
         title={<>Salam, <em className="text-[var(--clay)]">{first}</em>.</>}
         lede={<>Good to have you back. Your chair is kept for you this week.</>}
-        actions={
-          <div className="flex flex-wrap items-center gap-2.5">
-            <Btn href="/client/qrcode" variant="dark" icon={QrCode}>Member card</Btn>
-          </div>
-        }
       />
 
-      <div className="mb-6">
+      <div className="mb-7 sm:mb-9">
         <Rise i={1} className="">
-          <div className="relative overflow-hidden rounded-[22px] bg-[var(--forest)] p-3 shadow-[0_24px_48px_-28px_rgba(16,37,31,.7)] sm:p-4">
+          <div className="g-forest relative overflow-hidden rounded-[22px] p-2 sm:p-4">
             <svg className="pointer-events-none absolute inset-0 h-full w-full opacity-[0.06]" aria-hidden><defs><pattern id="tiles" width="34" height="34" patternUnits="userSpaceOnUse"><path d="M17 3a14 14 0 0 1 14 14v14H3V17A14 14 0 0 1 17 3z" fill="none" stroke="#fff" strokeWidth="1" /></pattern></defs><rect width="100%" height="100%" fill="url(#tiles)" /></svg>
             <div className="relative overflow-hidden rounded-[14px] bg-[#FBF6EC] text-[var(--ink)] shadow-[0_1px_0_rgba(255,255,255,.6)_inset]">
               <div className="paper-grain absolute inset-0 opacity-70" />
               <Pole h={7} />
               <div className="relative grid lg:grid-cols-[232px_1fr]">
                 {/* stub */}
-                <div className="relative flex items-center gap-4 border-b border-dashed border-[var(--rule)] p-5 lg:flex-col lg:items-start lg:justify-between lg:border-b-0 lg:border-r lg:p-7">
+                <div className="relative flex items-center gap-3.5 border-b border-dashed border-[var(--rule)] p-4 sm:p-5 lg:flex-col lg:items-start lg:justify-between lg:border-b-0 lg:border-r lg:p-7">
                   <span className="absolute -right-[11px] -top-[11px] hidden h-[22px] w-[22px] rounded-full bg-[var(--forest)] lg:block" />
                   <span className="absolute -bottom-[11px] -right-[11px] hidden h-[22px] w-[22px] rounded-full bg-[var(--forest)] lg:block" />
-                  <Seal size={92} className="shrink-0 lg:hidden" />
+                  <Seal size={60} className="shrink-0 sm:hidden" /><Seal size={92} className="hidden shrink-0 sm:block lg:hidden" />
                   <Seal size={132} className="hidden shrink-0 lg:block" spin />
                   <div className="min-w-0">
                     <div className="text-[10.5px] font-semibold uppercase tracking-[0.2em] text-[var(--clay)]">Carnet N°{String((loyalty?.rewardsRedeemed ?? 0) + 1).padStart(2, '0')}</div>
-                    <div className="brand-serif mt-1 text-[22px] italic leading-tight">{session.user?.name || 'Member'}</div>
+                    <div className="brand-serif mt-0.5 text-[19px] italic leading-tight sm:text-[22px]">{session.user?.name || 'Member'}</div>
                     <div className="mt-1 text-[12.5px] text-[var(--mute)]">In the chair since {since || 'this year'}</div>
                   </div>
                 </div>
                 {/* body */}
-                <div className="relative p-5 sm:p-7 lg:pl-9">
+                <div className="relative p-4 sm:p-7 lg:pl-9">
                   <div className="flex flex-wrap items-center justify-between gap-2">
                     <div className="text-[12px] font-semibold uppercase tracking-[0.16em] text-[var(--mute)]">Ten sittings, one on the house</div>
                     <div className="num text-[12.5px] text-[var(--mute)]"><span className="font-semibold text-[var(--ink)]">{done}</span> of {goal} stamped</div>
                   </div>
-                  <h2 className="mt-2 max-w-[640px] text-[30px] leading-[1.05] sm:text-[40px]">
+                  <h2 className="mt-2 max-w-[640px] text-[23px] leading-[1.1] sm:text-[40px] sm:leading-[1.05]">
                     {left > 0 ? <><em className="text-[var(--clay)]">{['One', 'Two', 'Three', 'Four', 'Five', 'Six', 'Seven', 'Eight', 'Nine', 'Ten'][left - 1] || left} more {left === 1 ? 'sitting' : 'sittings'}</em>, then the {reward.toLowerCase().replace(/^free /, '')} is on the house.</> : <>Your {reward.toLowerCase()} is waiting. <em className="text-[var(--clay)]">Ask at the chair.</em></>}
                   </h2>
 
-                  <div className="mt-6 grid grid-cols-5 gap-x-2 gap-y-4 sm:gap-x-3 lg:grid-cols-10">
+                  <div className="mt-4 grid grid-cols-5 gap-x-2.5 gap-y-3 sm:mt-6 sm:gap-x-3 sm:gap-y-4 lg:grid-cols-10">
                     {Array.from({ length: goal }).map((_, i) => {
                       const v = pathVisits[i];
                       const isGoal = i === goal - 1;
@@ -321,7 +297,7 @@ export default function ClientDashboardPage() {
                             ) : isNext ? (
                               <span className="serif-num text-[22px] text-[var(--forest)]">{i + 1}</span>
                             ) : (
-                              <span className="serif-num text-[18px] text-[var(--faint)]">{i + 1}</span>
+                              <span className="serif-num text-[18px] text-[var(--mute)]">{i + 1}</span>
                             )}
                           </div>
                           <div className={`mt-1.5 text-[11px] ${isNext ? 'font-semibold text-[var(--forest)]' : isGoal ? 'font-semibold text-[var(--sun-dark)]' : 'text-[var(--mute)]'}`}>
@@ -332,8 +308,8 @@ export default function ClientDashboardPage() {
                     })}
                   </div>
 
-                  <div className="mt-6 flex flex-wrap items-end justify-between gap-4 border-t border-[var(--rule)] pt-4">
-                    <div className="flex flex-wrap gap-x-8 gap-y-2">
+                  <div className="mt-5 flex flex-wrap items-end justify-between gap-4 border-t border-[var(--rule)] pt-4">
+                    <div className="grid w-full grid-cols-3 gap-x-4 sm:flex sm:w-auto sm:gap-x-8">
                       {[
                         { k: 'Sittings', v: total },
                         { k: 'On the house', v: loyalty?.rewardsRedeemed ?? 0 },
@@ -341,11 +317,11 @@ export default function ClientDashboardPage() {
                       ].map((s) => (
                         <div key={s.k}>
                           <div className="text-[11px] uppercase tracking-[0.14em] text-[var(--mute)]">{s.k}</div>
-                          <div className="serif-num text-[24px] leading-tight">{s.v}</div>
+                          <div className="serif-num text-[20px] leading-tight sm:text-[24px]">{s.v}</div>
                         </div>
                       ))}
                     </div>
-                    <div className="text-[12.5px] italic text-[var(--mute)] brand-serif">Show this carnet at the chair. We stamp it for you.</div>
+                    <div className="hidden text-[13px] italic text-[var(--mute)] brand-serif sm:block">Show this carnet at the chair. We stamp it for you.</div>
                   </div>
                 </div>
               </div>
@@ -353,168 +329,129 @@ export default function ClientDashboardPage() {
           </div>
         </Rise>
       </div>
-      <div className="grid gap-6 xl:grid-cols-[minmax(0,1fr)_360px]">
-        <div className="min-w-0 space-y-6">
-        <Rise i={4} className="">
-          <Panel title="On the house" kicker={eligible.length ? `${eligible.length} ready to use · show your card at the chair` : 'Collect stops to unlock these'} action={{ label: 'Change goal', href: '/client/rewards' }}>
-            <div className="-mx-5 flex snap-x gap-3.5 overflow-x-auto px-5 pb-2 sm:mx-0 sm:grid sm:grid-cols-2 sm:overflow-visible sm:px-0">
-              {allRewards.map((r: any, i: number) => {
-                const isReady = eligible.some((e: any) => e._id === r._id);
-                const isGoal = loyalty?.selectedReward?._id === r._id;
-                return <RewardCard key={r._id} r={r} i={i} selected={isGoal} progress={done} state={isReady ? 'ready' : isGoal ? 'progress' : 'locked'} />;
-              })}
-            </div>
-          </Panel>
-        </Rise>
-        <Rise i={5} className="">
-          <Panel title="The ledger" action={{ label: 'Full history', href: '/client/history' }} className="h-full">
-            {insights.sorted.length ? (
-              <ol className="relative">
-                <span className="absolute bottom-7 left-[27px] top-7 w-px bg-[rgba(45,27,20,.12)]" />
-                {insights.sorted.slice(0, 5).map((v, i) => (
-                  <motion.li key={v._id} initial={{ opacity: 0, x: -8 }} animate={{ opacity: 1, x: 0 }} transition={{ delay: 0.35 + i * 0.06, ease }} className="relative flex items-center gap-4 py-3">
-                    <span className={`relative z-10 flex h-[56px] w-[56px] shrink-0 flex-col items-center justify-center rounded-full ${v.rewardRedeemed ? 'bg-[var(--sun-tint)] text-[var(--sun-dark)] ring-1 ring-[var(--sun)]' : 'bg-[#FFFCF7] text-[var(--ink)] ring-1 ring-[rgba(45,27,20,.12)]'} shadow-[0_6px_14px_-8px_rgba(45,27,20,.35)]`}>
-                      <span className="serif-num text-[21px] leading-none">{new Date(v.visitDate).getDate()}</span>
-                      <span className="text-[9.5px] font-semibold uppercase tracking-[0.14em] opacity-70">{new Date(v.visitDate).toLocaleDateString('en-GB', { month: 'short' })}</span>
-                    </span>
-                    <div className="min-w-0 flex-1">
-                      <div className="brand-serif truncate text-[17px] text-[var(--ink)]">{svcNames(v)}</div>
-                      <div className="mt-0.5 flex items-center gap-1.5 truncate text-[13px] font-bold text-[var(--mute)]">
-                        <Avatar name={v.barber || 'B'} size={18} /> {v.barber?.split(' ')[0]} · {dayFmt(v.visitDate)}{svcMinutes(v) ? <> · <Clock className="h-3 w-3" strokeWidth={2.8} />{svcMinutes(v)} min</> : null}
-                      </div>
-                    </div>
-                    <div className="shrink-0 text-right">
-                      {v.rewardRedeemed ? (
-                        <span className="inline-flex items-center rounded-full bg-[var(--sun-tint)] px-2.5 py-1 text-[12px] font-black text-[var(--sun-dark)]">Reward used</span>
-                      ) : (
-                        <>
-                          <div className="serif-num text-[18px] text-[var(--ink)]">{mad(v.totalPrice)}</div>
-                          <div className="mt-0.5 inline-flex items-center gap-1 text-[11px] font-medium text-[var(--clay)]"><Stamp size={14} turn={-8} /> stamped</div>
-                        </>
-                      )}
-                    </div>
-                  </motion.li>
-                ))}
-              </ol>
-            ) : (
-              <p className="py-6 text-[14.5px] font-semibold text-[var(--mute)]">Your visits will show here after your first cut.</p>
-            )}
-          </Panel>
-        </Rise>
-        </div>
-        <aside className="min-w-0 space-y-6">
+      <div className="grid gap-7 xl:grid-cols-[minmax(0,1fr)_380px]">
+        <aside className="min-w-0 space-y-7 xl:order-2">
         <Rise i={2} className="">
-          <div className="card flex h-full flex-col overflow-hidden p-0">
+          <div className="card flex flex-col overflow-hidden p-0">
             {next ? (
               <>
-                <div className="relative h-[196px] sm:h-[220px]">
+                <div className="relative h-[150px] sm:h-[200px]">
                   <Image src="/images/barber-chair.jpg" alt="" fill sizes="(min-width:1024px) 480px, 100vw" className="object-cover" priority />
-                  <div className="absolute inset-0 bg-gradient-to-t from-[#143229] via-[#143229]/35 to-transparent" />
-                  <div className="absolute left-4 top-4 flex h-[64px] w-[58px] flex-col items-center justify-center rounded-[14px] bg-[#FFFCF7]/95 shadow-[0_10px_24px_-10px_rgba(0,0,0,.6)] backdrop-blur">
-                    <span className="text-[11px] font-black uppercase tracking-wide text-[var(--clay)]">{new Date(next.preferredDate).toLocaleDateString('en-GB', { month: 'short' })}</span>
-                    <span className="serif-num text-[28px] leading-none text-[var(--ink)]">{new Date(next.preferredDate).getDate()}</span>
-                  </div>
-                  <div className="absolute right-4 top-4">{next.status === 'confirmed' ? <Pill tone="green"><Check className="mr-1 h-3.5 w-3.5" strokeWidth={3} /> Confirmed</Pill> : <Pill tone="brass">Awaiting the shop</Pill>}</div>
-                  <div className="absolute bottom-4 left-5 right-5 text-white">
-                    <div className="text-[12px] font-semibold uppercase tracking-[0.16em] text-white/70">Your next sitting</div>
-                    <div className="brand-serif mt-1 text-[30px] leading-tight">{new Date(next.preferredDate).toLocaleDateString('en-GB', { weekday: 'long' })} at {next.preferredTime}</div>
+                  <div className="absolute inset-0 bg-[linear-gradient(180deg,rgba(11,28,24,0)_10%,rgba(11,28,24,.55)_55%,rgba(11,28,24,.92))]" />
+                  <div className="absolute right-3.5 top-3.5">{next.status === 'confirmed' ? <span className="inline-flex items-center gap-1 rounded-full bg-white/90 px-2.5 py-1 text-[12px] font-semibold text-[var(--forest)] backdrop-blur"><Check className="h-3.5 w-3.5" strokeWidth={2.6} />Confirmed</span> : <span className="g-champagne rounded-full px-2.5 py-1 text-[12px] font-semibold">Awaiting the shop</span>}</div>
+                  <div className="absolute bottom-3.5 left-4 right-4 text-white">
+                    <div className="text-[13px] font-medium text-white/80">Your next sitting</div>
+                    <div className="brand-serif mt-0.5 text-[24px] leading-tight sm:text-[28px]">{new Date(next.preferredDate).toLocaleDateString('en-GB', { weekday: 'long', day: 'numeric', month: 'short' })}, {next.preferredTime}</div>
                   </div>
                 </div>
-                <dl className="divide-y divide-[rgba(45,27,20,.08)] px-6">
+                <dl className="inset-rows px-4 sm:px-5" style={{ ['--inset' as any]: '44px' }}>
                   {[
                     { icon: Repeat, k: 'Your usual', v: insights.fav ? insights.fav[0] : '—' },
-                    { icon: User2, k: 'Last time with', v: insights.barber ? insights.barber[0] : '—', avatar: insights.barber?.[0] },
-                    { icon: Ticket, k: 'On your card', v: <>Stop {Math.min(done + 1, goal)} of {goal}</> },
+                    { icon: User2, k: 'Last time with', v: insights.barber ? insights.barber[0] : '—' },
+                    { icon: Ticket, k: 'On your card', v: <>Stamp {Math.min(done + 1, goal)} of {goal}</> },
                   ].map((r) => (
                     <div key={r.k} className="flex items-center gap-3 py-3">
-                      <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full ring-1 ring-[rgba(27,59,54,.18)] text-[var(--forest)]"><r.icon className="h-4 w-4" strokeWidth={1.6} /></span>
-                      <dt className="flex-1 text-[14px] text-[var(--mute)]">{r.k}</dt>
-                      <dd className="brand-serif flex items-center gap-2 text-right text-[17px] text-[var(--ink)]">{r.avatar && <Avatar name={r.avatar} size={24} />}{r.v}</dd>
+                      <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-[9px] bg-[rgba(27,59,54,.08)] text-[var(--forest)]"><r.icon className="h-4 w-4" strokeWidth={1.8} /></span>
+                      <dt className="flex-1 text-[14.5px] text-[var(--mute)]">{r.k}</dt>
+                      <dd className="truncate text-right text-[14.5px] font-semibold text-[var(--ink)]">{r.v}</dd>
                     </div>
                   ))}
                 </dl>
-                <div className="mt-auto grid grid-cols-[auto_1fr_1fr] gap-2.5 p-6 pt-3">
-                  <Btn href="/client/reservations" variant="light" size="md" icon={CalendarDays} className="!px-3.5"><span className="sr-only">Add to calendar</span></Btn>
+                <div className="grid grid-cols-2 gap-2.5 p-4 pt-2 sm:p-5 sm:pt-2">
                   <Btn href="/client/reservations" variant="light">Reschedule</Btn>
-                  <Btn href="/client/qrcode" variant="leaf" icon={QrCode}>Check in</Btn>
+                  <Btn href="/client/qrcode" variant="dark" icon={QrCode}>Check in</Btn>
                 </div>
               </>
             ) : (
               <div className="flex flex-1 flex-col items-center justify-center p-8 text-center">
-                <Storefront className="w-[200px]" />
-                <div className="mt-5 text-[20px] font-black text-[var(--ink)]">No visit booked</div>
-                <p className="mt-1 max-w-[260px] text-[14px] font-semibold text-[var(--mute)]">{insights.due ? <>You usually come back around {short(insights.due)}.</> : <>Pick a time and your barber will confirm it.</>}</p>
-                <Btn href="/client/reservations/new" variant="leaf" icon={CalendarPlus} className="mt-5">Book a visit</Btn>
+                <Storefront className="w-[180px]" />
+                <div className="mt-5 text-[19px] font-semibold text-[var(--ink)]">No visit booked</div>
+                <p className="mt-1 max-w-[260px] text-[14px] text-[var(--mute)]">{insights.due ? <>You usually come back around {short(insights.due)}.</> : <>Pick a time and your barber will confirm it.</>}</p>
+                <Btn href="/client/reservations/new" variant="dark" icon={CalendarPlus} className="mt-5">Book a sitting</Btn>
               </div>
             )}
           </div>
         </Rise>
         <Rise i={3} className="">
-          <Panel title="Your sittings" kicker="Every visit in the last four months" className="h-full">
-            {insights.sorted.length > 1 ? (
-              <>
-                <Rhythm visits={insights.sorted} />
-                <div className="mt-3 flex flex-wrap items-center gap-4 text-[12px] font-bold text-[var(--mute)]">
-                  <span className="inline-flex items-center gap-1.5"><i className="h-3 w-3 rounded-[3px] bg-[var(--leaf)]" />Visit</span>
-                  <span className="inline-flex items-center gap-1.5"><i className="h-3 w-3 rounded-[3px] bg-[var(--sun)]" />Reward used</span>
-                  <span className="inline-flex items-center gap-1.5"><i className="h-3 w-3 rounded-[3px] ring-2 ring-[var(--clay)]" />Today</span>
+          <Panel title="Your rhythm" pad={false}>
+            <dl className="inset-rows px-4 sm:px-5" style={{ ['--inset' as any]: '0px' }}>
+              {[
+                { k: 'You come in', v: insights.gap ? `Every ${insights.gap} days` : '—' },
+                { k: 'Next cut due', v: insights.due ? short(insights.due) : '—', hot: true },
+                { k: 'Usual chair', v: insights.barber ? insights.barber[0] : '—' },
+                { k: 'Per visit', v: insights.spend ? mad(insights.spend) : '—' },
+              ].map((r) => (
+                <div key={r.k} className="flex items-center justify-between gap-3 py-3">
+                  <dt className="text-[14.5px] text-[var(--mute)]">{r.k}</dt>
+                  <dd className={`text-[14.5px] font-semibold ${r.hot ? 'text-[var(--clay)]' : 'text-[var(--ink)]'}`}>{r.v}</dd>
                 </div>
-                <div className="mt-5 grid grid-cols-2 gap-2.5">
-                  {[
-                    { k: 'You come in', v: insights.gap ? `every ${insights.gap} days` : '—', tone: 'leaf' },
-                    { k: 'Next cut due', v: insights.due ? short(insights.due) : '—', tone: 'clay' },
-                    { k: 'Usual chair', v: insights.barber ? insights.barber[0].split(' ')[0] : '—', tone: 'forest' },
-                    { k: 'Per visit', v: insights.spend ? mad(insights.spend) : '—', tone: 'sun' },
-                  ].map((s) => (
-                    <div key={s.k} className="rounded-[14px] bg-[linear-gradient(180deg,#F7F0E4,#F3EADC)] p-4 ring-1 ring-[rgba(45,27,20,.05)]">
-                      <div className="eyebrow-fine text-[var(--mute)]">{s.k}</div>
-                      <div className={`serif-num mt-1.5 whitespace-nowrap text-[21px] leading-tight ${s.tone === 'clay' ? 'text-[var(--clay-dark)]' : s.tone === 'leaf' ? 'text-[var(--leaf-dark)]' : s.tone === 'sun' ? 'text-[var(--sun-dark)]' : 'text-[var(--forest)]'}`}>{s.v}</div>
-                    </div>
-                  ))}
-                </div>
-              </>
-            ) : (
-              <div className="flex items-center gap-5 py-4">
-                <ScissorsArt size={84} />
-                <p className="text-[15px] font-semibold text-[var(--ink-2)]">Your rhythm shows after your second visit: how often you come in, and when your next cut is due.</p>
-              </div>
-            )}
+              ))}
+            </dl>
           </Panel>
         </Rise>
         <Rise i={6} className="">
-          <Panel title="Chair ranks" kicker={`${BADGES.filter((b) => total >= b.n).length} of ${BADGES.length} earned`} className="h-full">
+          <Panel title="Chair ranks" kicker={`${BADGES.filter((b) => total >= b.n).length} of ${BADGES.length} earned`}>
             <div className="grid grid-cols-5 gap-1">
               {BADGES.map((b) => {
                 const got = total >= b.n;
                 return (
                   <div key={b.n} className="flex flex-col items-center text-center">
-                    <div className="relative">
-                      <Medal n={b.n} tone={(['green', 'champagne', 'oxblood', 'walnut', 'champagne'] as const)[BADGES.indexOf(b)]} locked={!got} size={62} />
-                    </div>
-                    <div className={`brand-serif mt-2 text-[13.5px] leading-tight ${got ? 'text-[var(--ink)]' : 'text-[var(--faint)]'}`}>{b.name}</div>
+                    <div><Medal n={b.n} tone={(['green', 'champagne', 'oxblood', 'walnut', 'champagne'] as const)[BADGES.indexOf(b)]} locked={!got} size={52} /></div>
+                    <div className={`mt-1.5 text-[12.5px] font-medium leading-tight ${got ? 'text-[var(--ink)]' : 'text-[var(--mute)]'}`}>{b.name}</div>
                   </div>
                 );
               })}
             </div>
             {nextBadge && (
-              <div className="mt-6 flex items-center gap-4 rounded-[16px] bg-[linear-gradient(180deg,#F7F0E4,#F2E9DA)] p-4 ring-1 ring-[rgba(45,27,20,.06)]">
-                <Medal n={nextBadge.n} tone="walnut" size={48} />
-                <div className="min-w-0 flex-1">
-                  <div className="flex items-baseline justify-between text-[14px] font-black">
-                    <span className="brand-serif text-[17px] font-normal text-[var(--ink)]">Next: {nextBadge.name}</span>
-                    <span className="serif-num text-[15px] font-normal text-[var(--mute)]">{total}/{nextBadge.n}</span>
-                  </div>
-                  <div className="mt-2.5 h-1.5 overflow-hidden rounded-full bg-[rgba(45,27,20,.08)]">
-                    <motion.div className="h-full rounded-full bg-[linear-gradient(90deg,var(--clay),#B4485A)]" initial={{ width: 0 }} animate={{ width: `${Math.round((total / nextBadge.n) * 100)}%` }} transition={{ duration: 1, ease, delay: 0.4 }} />
-                  </div>
-                  <div className="mt-1.5 text-[12.5px] font-bold text-[var(--mute)]">{nextBadge.n - total} more visits</div>
+              <div className="mt-5 border-t-[0.5px] border-[rgba(45,27,20,.12)] pt-4">
+                <div className="flex items-baseline justify-between"><span className="text-[14.5px] font-semibold text-[var(--ink)]">Next: {nextBadge.name}</span><span className="num text-[13.5px] text-[var(--mute)]">{nextBadge.n - total} more visits</span></div>
+                <div className="mt-2 h-[5px] rounded-full bg-[rgba(118,98,84,.12)]">
+                  <motion.div className="h-full rounded-full bg-[linear-gradient(90deg,#7A1F2D,#B04557)]" initial={{ width: 0 }} animate={{ width: `${Math.round((total / nextBadge.n) * 100)}%` }} transition={{ duration: 1, ease, delay: 0.4 }} />
                 </div>
               </div>
             )}
-            <Link href="/client/history" className="mt-4 inline-flex items-center gap-1 text-[13px] font-medium text-[var(--mute)] hover:text-[var(--ink)]">How chair ranks work <ArrowRight className="h-3.5 w-3.5" strokeWidth={2} /></Link>
           </Panel>
         </Rise>
         </aside>
+
+        <div className="min-w-0 space-y-7 xl:order-1">
+        <Rise i={4} className="">
+          <Panel title="On the house" kicker={eligible.length ? `${eligible.length} ready. Show your card at the chair.` : 'Collect stamps to unlock these'} action={{ label: 'Change goal', href: '/client/rewards' }} pad={false}>
+            <ul className="inset-rows" style={{ ['--inset' as any]: '78px' }}>
+              {allRewards.map((r: any, i: number) => {
+                const isReady = eligible.some((e: any) => e._id === r._id);
+                const isGoal = loyalty?.selectedReward?._id === r._id;
+                return <RewardRow key={r._id} r={r} i={i} selected={isGoal} progress={done} state={isReady ? 'ready' : isGoal ? 'progress' : 'locked'} />;
+              })}
+            </ul>
+          </Panel>
+        </Rise>
+        <Rise i={5} className="">
+          <Panel title="The ledger" action={{ label: 'Full history', href: '/client/history' }} pad={false}>
+            {insights.sorted.length ? (
+              <ol className="inset-rows" style={{ ['--inset' as any]: '76px' }}>
+                {insights.sorted.slice(0, 5).map((v, i) => (
+                  <motion.li key={v._id} initial={{ opacity: 0, x: -6 }} animate={{ opacity: 1, x: 0 }} transition={{ delay: 0.3 + i * 0.05, ease }} className="flex items-center gap-3.5 px-4 py-3 sm:px-5">
+                    <span className={`flex h-11 w-11 shrink-0 flex-col items-center justify-center rounded-[12px] ${v.rewardRedeemed ? 'g-champagne' : 'bg-[rgba(118,98,84,.09)] text-[var(--ink)]'}`}>
+                      <span className="serif-num text-[18px] leading-none">{new Date(v.visitDate).getDate()}</span>
+                      <span className="text-[9.5px] font-semibold uppercase opacity-75">{new Date(v.visitDate).toLocaleDateString('en-GB', { month: 'short' })}</span>
+                    </span>
+                    <div className="min-w-0 flex-1 leading-tight">
+                      <div className="truncate text-[15px] font-semibold text-[var(--ink)]">{svcNames(v)}</div>
+                      <div className="mt-0.5 truncate text-[13.5px] text-[var(--mute)]">With {v.barber?.split(' ')[0]}{svcMinutes(v) ? ` · ${svcMinutes(v)} min` : ''}</div>
+                    </div>
+                    <div className="shrink-0 text-right">
+                      {v.rewardRedeemed ? <span className="text-[13px] font-semibold text-[#8E6F38]">On the house</span> : <span className="num text-[15px] font-semibold text-[var(--ink)]">{mad(v.totalPrice)}</span>}
+                    </div>
+                  </motion.li>
+                ))}
+              </ol>
+            ) : (
+              <p className="px-5 py-6 text-[14.5px] text-[var(--mute)]">Your visits will show here after your first cut.</p>
+            )}
+          </Panel>
+        </Rise>
+        </div>
       </div>
     </div>
   );
