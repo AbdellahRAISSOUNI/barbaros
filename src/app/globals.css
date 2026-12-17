@@ -180,7 +180,15 @@ body:not(.landing-page-active) {
   --forest: #1F4A3E;
   --forest-2: #2B5A4A;
   --forest-tint: #E4EEE9;
-  --clay: #C2643F;
+  --clay: #D46A3F;
+  --clay-dark: #A94F2C;
+  --leaf: #3C8C68;
+  --leaf-dark: #2A6B4E;
+  --leaf-tint: #E3F1EA;
+  --sun: #F2B33D;
+  --sun-dark: #C98C1F;
+  --sun-tint: #FDF1D8;
+  --forest-dark: #143229;
   --clay-tint: #F7E6DC;
   --butter: #E9D49A;
   --butter-tint: #F8F0D8;
@@ -189,7 +197,6 @@ body:not(.landing-page-active) {
   --shadow: 0 1px 2px rgba(31,38,34,.04), 0 6px 18px -10px rgba(31,38,34,.10);
 
   font-family: var(--font-dash), ui-sans-serif, system-ui, sans-serif;
-  font-variation-settings: "wdth" 100;
   background: var(--paper);
   color: var(--ink);
   -webkit-font-smoothing: antialiased;
@@ -219,16 +226,20 @@ body:not(.landing-page-active) {
 }
 .dash h1, .dash h2, .dash h3, .dash .display {
   font-family: var(--font-dash), ui-sans-serif, sans-serif;
-  font-variation-settings: "wdth" 88;
-  font-weight: 600;
-  letter-spacing: -0.02em;
+  font-weight: 800;
+  letter-spacing: -0.015em;
 }
 @layer components {
-  .dash .card { background: var(--sheet); border: 1px solid var(--rule); border-radius: 16px; box-shadow: var(--shadow); }
+  .dash .card { background: var(--sheet); border: 2px solid var(--rule); border-radius: 20px; }
+  /* Tactile surfaces: a solid darker edge underneath that the element sinks into when pressed. */
+  .dash .chunky { box-shadow: 0 4px 0 var(--edge, var(--rule)); transition: transform .08s ease, box-shadow .08s ease, filter .15s ease; }
+  .dash .chunky:hover { filter: brightness(1.04); }
+  .dash .chunky:active { transform: translateY(4px); box-shadow: 0 0 0 var(--edge, var(--rule)); }
+  .dash .tile { background: var(--sheet); border: 2px solid var(--rule); border-radius: 18px; box-shadow: 0 4px 0 var(--rule); }
 }
 .dash .num { font-variant-numeric: tabular-nums lining-nums; }
-.dash .cond { font-variation-settings: "wdth" 88; }
-.dash .xcond { font-variation-settings: "wdth" 78; }
+.dash .cond { letter-spacing: -0.01em; }
+.dash .xcond { letter-spacing: -0.03em; }
 .dash ::selection { background: var(--forest); color: #fff; }
 .dash :focus-visible { outline: 2px solid var(--forest); outline-offset: 2px; }
 .dash ::-webkit-scrollbar { width: 8px; height: 8px; }

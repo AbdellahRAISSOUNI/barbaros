@@ -29,7 +29,7 @@ export function BrandMark({ size = 32, light = true }: { size?: number; light?: 
         <path d="M8 30V15c0-4.4 3.6-8 8-8s8 3.6 8 8v15" fill="none" stroke="#F3EADB" strokeOpacity=".35" strokeWidth="1" />
         <text x="16" y="25" textAnchor="middle" fontSize="15" fontWeight="700" fill="#F3EADB" fontFamily="var(--font-dash), sans-serif">B</text>
       </svg>
-      <span className="text-[19px] font-[650] tracking-[-0.02em]" style={{ fontVariationSettings: '"wdth" 88', color: light ? '#F3EADB' : 'var(--ink)' }}>
+      <span className="text-[21px] font-black tracking-[-0.02em]" style={{ color: light ? '#F3EADB' : 'var(--ink)' }}>
         Barbaros
       </span>
     </span>
@@ -62,8 +62,8 @@ export function CollapsibleSidebar({ subtitle, sections, onCollapsedChange }: Co
       <nav className="flex-1 overflow-y-auto px-3 pb-4 [scrollbar-width:none]">
         {sections.map((section) => (
           <div key={section.title} className="mt-5 first:mt-1">
-            <div className="px-3 pb-1.5 text-[11.5px] font-medium text-[#F3EADB]/45">{section.title}</div>
-            <ul className="space-y-0.5">
+            <div className="px-3 pb-1.5 text-[11.5px] font-extrabold uppercase tracking-[0.08em] text-[#F3EADB]/40">{section.title}</div>
+            <ul className="space-y-1">
               {section.items.map((item) => {
                 const Icon = item.icon;
                 const active = isActive(item.href, item.exactMatch);
@@ -71,11 +71,11 @@ export function CollapsibleSidebar({ subtitle, sections, onCollapsedChange }: Co
                   <li key={item.href}>
                     <Link
                       href={item.href}
-                      className={`flex h-10 items-center gap-3 rounded-[10px] px-3 text-[14px] transition-colors ${
-                        active ? 'bg-[#F3EADB] font-medium text-[#1F4A3E]' : 'text-[#F3EADB]/75 hover:bg-white/[0.06] hover:text-[#F3EADB]'
+                      className={`flex h-11 items-center gap-3 rounded-[12px] px-3 text-[15px] font-bold transition-all ${
+                        active ? 'bg-[#F6F2EA] text-[#1F4A3E] shadow-[0_3px_0_#143229]' : 'text-[#F3EADB]/80 hover:bg-white/[0.07] hover:text-white'
                       }`}
                     >
-                      <Icon className={`h-[18px] w-[18px] shrink-0 ${active ? 'text-[#C2643F]' : ''}`} strokeWidth={1.7} />
+                      <Icon className={`h-[19px] w-[19px] shrink-0 ${active ? 'text-[var(--clay)]' : ''}`} strokeWidth={2.2} />
                       <span className="truncate">{item.label}</span>
                     </Link>
                   </li>
@@ -86,9 +86,9 @@ export function CollapsibleSidebar({ subtitle, sections, onCollapsedChange }: Co
         ))}
       </nav>
       <div className="m-3 flex items-center gap-3 rounded-[12px] bg-white/[0.06] p-2.5">
-        <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-[#E9D49A] text-[12px] font-semibold text-[#1F4A3E]">{initials}</span>
+        <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-[#E9D49A] text-[12.5px] font-black text-[#1F4A3E]">{initials}</span>
         <div className="min-w-0 flex-1 leading-tight">
-          <div className="truncate text-[13.5px] font-medium text-[#F3EADB]">{name}</div>
+          <div className="truncate text-[14px] font-extrabold text-[#F3EADB]">{name}</div>
           <div className="truncate text-[12px] text-[#F3EADB]/50">{subtitle}</div>
         </div>
         <button onClick={() => signOut({ redirect: true, callbackUrl: '/login' })} title="Sign out" className="flex h-8 w-8 items-center justify-center rounded-[8px] text-[#F3EADB]/55 hover:bg-white/[0.08] hover:text-[#F3EADB]">

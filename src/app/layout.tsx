@@ -1,12 +1,12 @@
 import type { Metadata } from "next";
-import { Inter, Archivo } from "next/font/google";
+import { Inter, Nunito } from "next/font/google";
 import "./globals.css";
 import { cn } from "@/lib/utils";
 import { AuthProvider } from "@/components/shared/AuthProvider";
 import { Toaster } from "react-hot-toast";
 
 const inter = Inter({ subsets: ["latin"], variable: "--font-sans" });
-const archivo = Archivo({ subsets: ["latin"], variable: "--font-dash", axes: ["wdth"] });
+const nunito = Nunito({ subsets: ["latin"], variable: "--font-dash" });
 
 export const metadata: Metadata = {
   title: "Barbaros - Barber Shop Management System",
@@ -28,7 +28,7 @@ export default function RootLayout({
 }>) {
   return (
     <html lang="en" suppressHydrationWarning>
-      <body className={cn(inter.className, inter.variable, archivo.variable, "min-h-screen bg-background antialiased")}>
+      <body className={cn(inter.className, inter.variable, nunito.variable, "min-h-screen bg-background antialiased")}>
         <AuthProvider>{children}</AuthProvider>
         <Toaster
           position="top-right"

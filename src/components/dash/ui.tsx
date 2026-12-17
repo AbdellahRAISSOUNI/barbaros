@@ -25,9 +25,9 @@ export function PageHeader({
   return (
     <Rise className="mb-7 flex flex-col gap-5 lg:mb-9 lg:flex-row lg:items-end lg:justify-between">
       <div className="min-w-0">
-        {eyebrow && <div className="mb-2 text-[13px] font-medium text-[var(--forest-2)]">{eyebrow}</div>}
-        <h1 className="text-[32px] leading-[1.05] text-[var(--ink)] sm:text-[40px]">{title}</h1>
-        {lede && <p className="mt-2 max-w-xl text-[15px] leading-relaxed text-[var(--ink-2)]">{lede}</p>}
+        {eyebrow && <div className="mb-1.5 text-[13px] font-extrabold uppercase tracking-[0.08em] text-[var(--leaf)]">{eyebrow}</div>}
+        <h1 className="text-[30px] leading-[1.08] text-[var(--ink)] sm:text-[36px]">{title}</h1>
+        {lede && <p className="mt-2 max-w-xl text-[16px] font-semibold leading-relaxed text-[var(--ink-2)]">{lede}</p>}
       </div>
       {actions && <div className="flex flex-wrap items-center gap-2.5">{actions}</div>}
     </Rise>
@@ -36,27 +36,31 @@ export function PageHeader({
 
 type IconT = React.ComponentType<{ className?: string; strokeWidth?: number }>;
 
-/** dark = bottle green, light = white outline, brass = terracotta, ghost = text. */
+/** Tactile buttons: each sits on a solid darker edge and sinks into it when pressed. */
 export function Btn({
-  href, onClick, children, variant = 'dark', icon: Icon, className = '',
+  href, onClick, children, variant = 'dark', icon: Icon, className = '', size = 'md',
 }: {
-  href?: string; onClick?: () => void; children: React.ReactNode; variant?: 'dark' | 'light' | 'brass' | 'ghost';
-  icon?: IconT; className?: string;
+  href?: string; onClick?: () => void; children: React.ReactNode; variant?: 'dark' | 'light' | 'brass' | 'ghost' | 'leaf' | 'sun';
+  icon?: IconT; className?: string; size?: 'sm' | 'md' | 'lg';
 }) {
-  const styles = {
-    dark: 'bg-[var(--forest)] text-white shadow-[0_1px_0_rgba(255,255,255,.12)_inset,0_6px_14px_-8px_rgba(31,74,62,.7)] hover:bg-[#183B31]',
-    light: 'border border-[var(--rule)] bg-white text-[var(--ink)] shadow-[0_1px_2px_rgba(31,38,34,.05)] hover:border-[#D6CEC0]',
-    brass: 'bg-[var(--clay)] text-white hover:bg-[#A85033]',
-    ghost: 'text-[var(--forest-2)] hover:text-[var(--forest)]',
+  const v = {
+    dark: ['bg-[var(--forest)] text-white', 'var(--forest-dark)'],
+    leaf: ['bg-[var(--leaf)] text-white', 'var(--leaf-dark)'],
+    brass: ['bg-[var(--clay)] text-white', 'var(--clay-dark)'],
+    sun: ['bg-[var(--sun)] text-[#4A3307]', 'var(--sun-dark)'],
+    light: ['border-2 border-[var(--rule)] bg-white text-[var(--forest)]', 'var(--rule)'],
+    ghost: ['text-[var(--leaf-dark)]', 'transparent'],
   }[variant];
-  const cls = `inline-flex h-10 items-center gap-2 rounded-[10px] px-4 text-[14px] font-medium transition ${styles} ${className}`;
+  const sz = { sm: 'h-9 px-3.5 text-[13.5px] rounded-[12px]', md: 'h-11 px-5 text-[15px] rounded-[14px]', lg: 'h-[52px] px-6 text-[16px] rounded-[16px]' }[size];
+  const cls = `${variant === 'ghost' ? '' : 'chunky'} inline-flex select-none items-center justify-center gap-2 font-extrabold ${sz} ${v[0]} ${className}`;
+  const style = { ['--edge' as any]: v[1] } as React.CSSProperties;
   const inner = (
     <>
-      {Icon && <Icon className="h-4 w-4" strokeWidth={1.8} />}
+      {Icon && <Icon className="h-[18px] w-[18px]" strokeWidth={2.4} />}
       {children}
     </>
   );
-  return href ? <Link href={href} className={cls}>{inner}</Link> : <button onClick={onClick} className={cls}>{inner}</button>;
+  return href ? <Link href={href} className={cls} style={style}>{inner}</Link> : <button onClick={onClick} className={cls} style={style}>{inner}</button>;
 }
 
 export function Panel({
@@ -67,11 +71,11 @@ export function Panel({
       {(title || action) && (
         <header className="flex items-center justify-between gap-4 px-5 pb-3 pt-5 sm:px-6">
           <div className="min-w-0">
-            {title && <h2 className="text-[18px] leading-tight text-[var(--ink)]">{title}</h2>}
-            {kicker && <div className="mt-0.5 text-[13px] text-[var(--mute)]">{kicker}</div>}
+            {title && <h2 className="text-[19px] leading-tight text-[var(--ink)]">{title}</h2>}
+            {kicker && <div className="mt-0.5 text-[13.5px] font-semibold text-[var(--mute)]">{kicker}</div>}
           </div>
           {action && (
-            <Link href={action.href} className="group inline-flex shrink-0 items-center gap-1 text-[13px] font-medium text-[var(--forest-2)] hover:text-[var(--forest)]">
+            <Link href={action.href} className="group inline-flex shrink-0 items-center gap-1 text-[13px] font-extrabold uppercase tracking-[0.06em] text-[var(--leaf)] hover:text-[var(--leaf-dark)]">
               {action.label}
               <ArrowRight className="h-3.5 w-3.5 transition group-hover:translate-x-0.5" strokeWidth={2} />
             </Link>
@@ -83,8 +87,8 @@ export function Panel({
   );
 }
 
-const statTints = ['var(--forest-tint)', 'var(--clay-tint)', 'var(--butter-tint)', '#E9EEF0'];
-const statInk = ['var(--forest)', '#A85033', '#977528', '#3A5751'];
+const statTints = ['var(--leaf-tint)', 'var(--clay-tint)', 'var(--sun-tint)', '#E6EEF0'];
+const statInk = ['var(--leaf-dark)', 'var(--clay-dark)', 'var(--sun-dark)', '#3A5751'];
 
 export function StatStrip({ items }: { items: { label: string; value: React.ReactNode; note?: React.ReactNode; tone?: 'up' | 'down'; icon?: IconT }[] }) {
   return (
@@ -92,18 +96,18 @@ export function StatStrip({ items }: { items: { label: string; value: React.Reac
       {items.map((s, i) => {
         const I = s.icon;
         return (
-          <div key={s.label} className="card p-4 sm:p-5">
+          <div key={s.label} className="tile p-4 sm:p-5">
             <div className="flex items-center gap-2.5">
               {I && (
-                <span className="flex h-8 w-8 items-center justify-center rounded-[9px]" style={{ background: statTints[i % 4], color: statInk[i % 4] }}>
-                  <I className="h-4 w-4" strokeWidth={1.8} />
+                <span className="flex h-9 w-9 items-center justify-center rounded-[11px]" style={{ background: statTints[i % 4], color: statInk[i % 4] }}>
+                  <I className="h-[18px] w-[18px]" strokeWidth={2.2} />
                 </span>
               )}
-              <span className="text-[13px] text-[var(--mute)]">{s.label}</span>
+              <span className="text-[13.5px] font-bold text-[var(--mute)]">{s.label}</span>
             </div>
-            <div className="num cond mt-3 text-[30px] font-[600] leading-none tracking-[-0.02em] text-[var(--ink)] sm:text-[34px]">{s.value}</div>
+            <div className="num mt-3 text-[30px] font-black leading-none tracking-[-0.02em] text-[var(--ink)] sm:text-[34px]">{s.value}</div>
             {s.note && (
-              <div className={`mt-2 text-[12.5px] ${s.tone === 'up' ? 'text-[var(--forest-2)]' : s.tone === 'down' ? 'text-[#A85033]' : 'text-[var(--mute)]'}`}>{s.note}</div>
+              <div className={`mt-2 text-[13px] font-bold ${s.tone === 'up' ? 'text-[var(--leaf)]' : s.tone === 'down' ? 'text-[#A85033]' : 'text-[var(--mute)]'}`}>{s.note}</div>
             )}
           </div>
         );
@@ -144,12 +148,12 @@ export function Stamps({ done, total, dark = false }: { done: number; total: num
 export function Pill({ children, tone = 'neutral' }: { children: React.ReactNode; tone?: 'neutral' | 'green' | 'brass' | 'blood' | 'dark' }) {
   const t = {
     neutral: 'bg-[#F1EDE6] text-[var(--ink-2)]',
-    green: 'bg-[var(--forest-tint)] text-[var(--forest)]',
-    brass: 'bg-[var(--butter-tint)] text-[#765B21]',
+    green: 'bg-[var(--leaf-tint)] text-[var(--leaf-dark)]',
+    brass: 'bg-[var(--sun-tint)] text-[#8A5E12]',
     blood: 'bg-[var(--clay-tint)] text-[#8A402B]',
     dark: 'bg-[var(--forest)] text-white',
   }[tone];
-  return <span className={`inline-flex h-6 items-center whitespace-nowrap rounded-full px-2.5 text-[12px] font-medium first-letter:uppercase ${t}`}>{children}</span>;
+  return <span className={`inline-flex h-6 items-center whitespace-nowrap rounded-full px-2.5 text-[12px] font-extrabold first-letter:uppercase ${t}`}>{children}</span>;
 }
 
 const avatarTones = [
@@ -160,7 +164,7 @@ export function Avatar({ name, size = 36, tone = 'light' }: { name: string; size
   const initials = name.split(' ').map((p) => p[0]).slice(0, 2).join('').toUpperCase();
   const [bg, fg] = tone === 'dark' ? ['#1F4A3E', '#F3EADB'] : avatarTones[[...name].reduce((a, c) => a + c.charCodeAt(0), 0) % avatarTones.length];
   return (
-    <span className="inline-flex shrink-0 items-center justify-center rounded-full font-semibold" style={{ width: size, height: size, fontSize: size * 0.36, background: bg, color: fg }}>
+    <span className="inline-flex shrink-0 items-center justify-center rounded-full font-extrabold" style={{ width: size, height: size, fontSize: size * 0.36, background: bg, color: fg }}>
       {initials}
     </span>
   );
