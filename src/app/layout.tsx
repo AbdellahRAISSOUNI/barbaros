@@ -35,13 +35,13 @@ export default function RootLayout({
           toastOptions={{
             duration: 4000,
             style: {
-              background: '#141210',
-              color: '#F3F0EA',
-              borderRadius: '3px',
+              background: '#1F4A3E',
+              color: '#F6F2EA',
+              borderRadius: '12px',
               fontSize: '14px',
             },
-            success: { iconTheme: { primary: '#5E8B6F', secondary: '#141210' } },
-            error: { iconTheme: { primary: '#BF5B53', secondary: '#141210' } },
+            success: { iconTheme: { primary: '#E9D49A', secondary: '#1F4A3E' } },
+            error: { iconTheme: { primary: '#C2643F', secondary: '#1F4A3E' } },
           }}
         />
       </body>

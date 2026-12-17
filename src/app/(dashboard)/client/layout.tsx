@@ -13,7 +13,7 @@ export default function ClientLayout({ children }: { children: React.ReactNode }
   return (
     <AuthCheck clientOnly>
       <div className="dash flex min-h-screen">
-        <div className="hidden lg:block">
+        <div className="hidden lg:block lg:bg-[#1F4A3E]">
           <ClientSidebar onCollapsedChange={setSidebarCollapsed} />
         </div>
 

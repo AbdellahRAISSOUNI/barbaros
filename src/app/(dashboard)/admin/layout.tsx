@@ -11,7 +11,7 @@ export default function AdminDashboardLayout({ children }: { children: React.Rea
   return (
     <AuthCheck adminOnly>
       <div className="dash flex min-h-screen">
-        <div className="shrink-0">
+        <div className="shrink-0 lg:bg-[#1F4A3E]">
           <AdminSidebar onCollapsedChange={setSidebarCollapsed} />
         </div>
         <div className="flex min-w-0 flex-1 flex-col">

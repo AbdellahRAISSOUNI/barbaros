@@ -2,42 +2,41 @@
 
 import Link from 'next/link';
 import { motion } from 'framer-motion';
+import { ArrowRight, Check, Gift } from 'lucide-react';
 
-export const ease = [0.2, 0.8, 0.2, 1] as const;
+export const ease = [0.22, 1, 0.36, 1] as const;
 
-/** Short, quiet entrance: a fade with a few pixels of travel. */
 export function Rise({ i = 0, className = '', children }: { i?: number; className?: string; children: React.ReactNode }) {
   return (
     <motion.div
       className={className}
-      initial={{ opacity: 0, y: 6 }}
+      initial={{ opacity: 0, y: 10 }}
       animate={{ opacity: 1, y: 0 }}
-      transition={{ duration: 0.45, ease, delay: i * 0.04 }}
+      transition={{ duration: 0.55, ease, delay: i * 0.05 }}
     >
       {children}
     </motion.div>
   );
 }
 
-/** Page title: condensed, large, with an optional meta line above and a plain sentence under it. */
 export function PageHeader({
   eyebrow, title, lede, actions,
 }: { eyebrow?: string; title: React.ReactNode; lede?: React.ReactNode; actions?: React.ReactNode }) {
   return (
-    <Rise className="mb-10 flex flex-col gap-5 lg:mb-12 lg:flex-row lg:items-end lg:justify-between">
+    <Rise className="mb-7 flex flex-col gap-5 lg:mb-9 lg:flex-row lg:items-end lg:justify-between">
       <div className="min-w-0">
-        {eyebrow && <div className="mb-2 text-[13px] text-[var(--mute)]">{eyebrow}</div>}
-        <h1 className="text-[44px] leading-[0.95] text-[var(--ink)] sm:text-[60px]">{title}</h1>
-        {lede && <p className="mt-3 max-w-xl text-[15px] leading-relaxed text-[var(--ink-2)]">{lede}</p>}
+        {eyebrow && <div className="mb-2 text-[13px] font-medium text-[var(--forest-2)]">{eyebrow}</div>}
+        <h1 className="text-[32px] leading-[1.05] text-[var(--ink)] sm:text-[40px]">{title}</h1>
+        {lede && <p className="mt-2 max-w-xl text-[15px] leading-relaxed text-[var(--ink-2)]">{lede}</p>}
       </div>
-      {actions && <div className="flex flex-wrap items-center gap-2">{actions}</div>}
+      {actions && <div className="flex flex-wrap items-center gap-2.5">{actions}</div>}
     </Rise>
   );
 }
 
 type IconT = React.ComponentType<{ className?: string; strokeWidth?: number }>;
 
-/** Square buttons. dark = ink, light = outline, brass = the red accent, ghost = text link. */
+/** dark = bottle green, light = white outline, brass = terracotta, ghost = text. */
 export function Btn({
   href, onClick, children, variant = 'dark', icon: Icon, className = '',
 }: {
@@ -45,87 +44,96 @@ export function Btn({
   icon?: IconT; className?: string;
 }) {
   const styles = {
-    dark: 'bg-[var(--ink)] text-[var(--paper)] hover:bg-[#2B2824]',
-    light: 'border border-[var(--ink)] text-[var(--ink)] hover:bg-[var(--ink)] hover:text-[var(--paper)]',
-    brass: 'bg-[var(--red)] text-white hover:bg-[#861A16]',
-    ghost: 'px-0 text-[var(--ink)] underline decoration-[var(--rule)] underline-offset-4 hover:decoration-[var(--ink)]',
+    dark: 'bg-[var(--forest)] text-white shadow-[0_1px_0_rgba(255,255,255,.12)_inset,0_6px_14px_-8px_rgba(31,74,62,.7)] hover:bg-[#183B31]',
+    light: 'border border-[var(--rule)] bg-white text-[var(--ink)] shadow-[0_1px_2px_rgba(31,38,34,.05)] hover:border-[#D6CEC0]',
+    brass: 'bg-[var(--clay)] text-white hover:bg-[#A85033]',
+    ghost: 'text-[var(--forest-2)] hover:text-[var(--forest)]',
   }[variant];
-  const cls = `inline-flex h-10 items-center gap-2 rounded-[3px] px-4 text-[14px] font-medium transition-colors ${styles} ${className}`;
+  const cls = `inline-flex h-10 items-center gap-2 rounded-[10px] px-4 text-[14px] font-medium transition ${styles} ${className}`;
   const inner = (
     <>
+      {Icon && <Icon className="h-4 w-4" strokeWidth={1.8} />}
       {children}
-      {Icon && <Icon className="h-4 w-4" strokeWidth={1.75} />}
     </>
   );
   return href ? <Link href={href} className={cls}>{inner}</Link> : <button onClick={onClick} className={cls}>{inner}</button>;
 }
 
-/** A section opened by an ink rule and a condensed heading, no box around it. */
 export function Panel({
   title, kicker, action, className = '', children, pad = true,
 }: { title?: React.ReactNode; kicker?: string; action?: { label: string; href: string }; className?: string; children: React.ReactNode; pad?: boolean }) {
   return (
-    <section className={`min-w-0 border-t border-[var(--ink)] ${className}`}>
+    <section className={`card min-w-0 ${className}`}>
       {(title || action) && (
-        <header className="flex items-baseline justify-between gap-4 pb-4 pt-3">
-          <div className="flex items-baseline gap-3">
-            {title && <h2 className="text-[22px] uppercase leading-none tracking-[0.01em] text-[var(--ink)]">{title}</h2>}
-            {kicker && <span className="text-[13px] text-[var(--mute)]">{kicker}</span>}
+        <header className="flex items-center justify-between gap-4 px-5 pb-3 pt-5 sm:px-6">
+          <div className="min-w-0">
+            {title && <h2 className="text-[18px] leading-tight text-[var(--ink)]">{title}</h2>}
+            {kicker && <div className="mt-0.5 text-[13px] text-[var(--mute)]">{kicker}</div>}
           </div>
           {action && (
-            <Link href={action.href} className="shrink-0 text-[13px] text-[var(--ink)] underline decoration-[var(--rule)] underline-offset-4 hover:decoration-[var(--ink)]">
+            <Link href={action.href} className="group inline-flex shrink-0 items-center gap-1 text-[13px] font-medium text-[var(--forest-2)] hover:text-[var(--forest)]">
               {action.label}
+              <ArrowRight className="h-3.5 w-3.5 transition group-hover:translate-x-0.5" strokeWidth={2} />
             </Link>
           )}
         </header>
       )}
-      <div className={pad ? '' : ''}>{children}</div>
+      <div className={`flex-1 ${pad ? 'flex flex-col px-5 pb-5 sm:px-6' : ''}`}>{children}</div>
     </section>
   );
 }
 
-/** Figures in a ruled row. Numbers in condensed type; notes in plain small text. */
-export function StatStrip({ items }: { items: { label: string; value: React.ReactNode; note?: React.ReactNode; tone?: 'up' | 'down' }[] }) {
+const statTints = ['var(--forest-tint)', 'var(--clay-tint)', 'var(--butter-tint)', '#E9EEF0'];
+const statInk = ['var(--forest)', '#A85033', '#977528', '#3A5751'];
+
+export function StatStrip({ items }: { items: { label: string; value: React.ReactNode; note?: React.ReactNode; tone?: 'up' | 'down'; icon?: IconT }[] }) {
   return (
-    <div className="grid grid-cols-2 border-y border-[var(--rule)] md:grid-cols-4">
-      {items.map((s, i) => (
-        <div
-          key={s.label}
-          className={`py-4 pr-4 ${i % 2 === 1 ? 'border-l border-[var(--rule)] pl-4' : ''} ${i >= 2 ? 'border-t border-[var(--rule)] md:border-t-0' : ''} ${i === 2 ? 'md:border-l md:pl-4' : ''}`}
-        >
-          <div className="text-[13px] text-[var(--mute)]">{s.label}</div>
-          <div className="num cond mt-1 text-[40px] font-[620] leading-none tracking-[-0.02em] text-[var(--ink)]">{s.value}</div>
-          {s.note && (
-            <div className={`mt-1.5 text-[12.5px] ${s.tone === 'up' ? 'text-[var(--ok)]' : s.tone === 'down' ? 'text-[var(--red)]' : 'text-[var(--mute)]'}`}>{s.note}</div>
-          )}
-        </div>
-      ))}
+    <div className="grid grid-cols-2 gap-3 md:grid-cols-4 md:gap-4">
+      {items.map((s, i) => {
+        const I = s.icon;
+        return (
+          <div key={s.label} className="card p-4 sm:p-5">
+            <div className="flex items-center gap-2.5">
+              {I && (
+                <span className="flex h-8 w-8 items-center justify-center rounded-[9px]" style={{ background: statTints[i % 4], color: statInk[i % 4] }}>
+                  <I className="h-4 w-4" strokeWidth={1.8} />
+                </span>
+              )}
+              <span className="text-[13px] text-[var(--mute)]">{s.label}</span>
+            </div>
+            <div className="num cond mt-3 text-[30px] font-[600] leading-none tracking-[-0.02em] text-[var(--ink)] sm:text-[34px]">{s.value}</div>
+            {s.note && (
+              <div className={`mt-2 text-[12.5px] ${s.tone === 'up' ? 'text-[var(--forest-2)]' : s.tone === 'down' ? 'text-[#A85033]' : 'text-[var(--mute)]'}`}>{s.note}</div>
+            )}
+          </div>
+        );
+      })}
     </div>
   );
 }
 
-/** Punch card: one square per visit, punched squares are solid ink, the reward square is red. */
+/** Punch holes on the member card: cream when punched, terracotta ring for the free one. */
 export function Stamps({ done, total, dark = false }: { done: number; total: number; dark?: boolean }) {
   return (
-    <div className="grid gap-1.5" style={{ gridTemplateColumns: `repeat(${total}, minmax(0, 1fr))` }}>
+    <div className="grid gap-2" style={{ gridTemplateColumns: `repeat(${total}, minmax(0, 1fr))` }}>
       {Array.from({ length: total }).map((_, i) => {
         const filled = i < done;
         const last = i === total - 1;
         return (
           <motion.span
             key={i}
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            transition={{ delay: 0.1 + i * 0.03, duration: 0.3 }}
-            className={`num flex aspect-square items-end justify-start p-1.5 text-[11px] leading-none ${
+            initial={{ scale: 0.7, opacity: 0 }}
+            animate={{ scale: 1, opacity: 1 }}
+            transition={{ delay: 0.25 + i * 0.04, duration: 0.4, ease }}
+            className={`num flex aspect-square items-center justify-center rounded-full text-[11px] font-semibold ${
               filled
-                ? dark ? 'bg-[var(--paper)] text-[var(--ink)]' : 'bg-[var(--ink)] text-[var(--paper)]'
+                ? dark ? 'bg-[#F3EADB] text-[var(--forest)]' : 'bg-[var(--forest)] text-white'
                 : last
-                ? 'border border-[var(--red)] text-[var(--red)]'
-                : dark ? 'border border-white/25 text-white/40' : 'border border-[var(--rule)] text-[var(--faint)]'
+                ? 'bg-[var(--clay)] text-white'
+                : dark ? 'border border-dashed border-white/30 text-white/50' : 'border border-dashed border-[var(--faint)] text-[var(--mute)]'
             }`}
           >
-            {last && !filled ? <><span className="hidden sm:inline">Free</span><span className="sm:hidden">{String(i + 1).padStart(2, '0')}</span></> : String(i + 1).padStart(2, '0')}
+            {filled ? <Check className="h-[45%] w-[45%]" strokeWidth={2.6} /> : last ? <Gift className="h-[45%] w-[45%]" strokeWidth={2} /> : i + 1}
           </motion.span>
         );
       })}
@@ -133,26 +141,26 @@ export function Stamps({ done, total, dark = false }: { done: number; total: num
   );
 }
 
-/** Status as a small dot and words, never a coloured lozenge. */
 export function Pill({ children, tone = 'neutral' }: { children: React.ReactNode; tone?: 'neutral' | 'green' | 'brass' | 'blood' | 'dark' }) {
-  const dot = { neutral: 'bg-[var(--faint)]', green: 'bg-[var(--ok)]', brass: 'bg-[var(--ink)]', blood: 'bg-[var(--red)]', dark: 'bg-[var(--ink)]' }[tone];
-  return (
-    <span className="inline-flex items-center gap-1.5 whitespace-nowrap text-[13px] text-[var(--ink-2)] first-letter:uppercase">
-      <span className={`h-[7px] w-[7px] rounded-full ${dot}`} />
-      {children}
-    </span>
-  );
+  const t = {
+    neutral: 'bg-[#F1EDE6] text-[var(--ink-2)]',
+    green: 'bg-[var(--forest-tint)] text-[var(--forest)]',
+    brass: 'bg-[var(--butter-tint)] text-[#765B21]',
+    blood: 'bg-[var(--clay-tint)] text-[#8A402B]',
+    dark: 'bg-[var(--forest)] text-white',
+  }[tone];
+  return <span className={`inline-flex h-6 items-center whitespace-nowrap rounded-full px-2.5 text-[12px] font-medium first-letter:uppercase ${t}`}>{children}</span>;
 }
 
-export function Avatar({ name, size = 32, tone = 'light' }: { name: string; size?: number; tone?: 'light' | 'dark' }) {
+const avatarTones = [
+  ['#E4EEE9', '#1F4A3E'], ['#F7E6DC', '#8A402B'], ['#F8F0D8', '#765B21'], ['#E9EEF0', '#3A5751'], ['#EDE4D3', '#5C574F'],
+];
+
+export function Avatar({ name, size = 36, tone = 'light' }: { name: string; size?: number; tone?: 'light' | 'dark' }) {
   const initials = name.split(' ').map((p) => p[0]).slice(0, 2).join('').toUpperCase();
+  const [bg, fg] = tone === 'dark' ? ['#1F4A3E', '#F3EADB'] : avatarTones[[...name].reduce((a, c) => a + c.charCodeAt(0), 0) % avatarTones.length];
   return (
-    <span
-      className={`num inline-flex shrink-0 items-center justify-center rounded-[2px] font-semibold ${
-        tone === 'dark' ? 'bg-[var(--ink)] text-[var(--paper)]' : 'bg-[#E6E1D8] text-[var(--ink-2)]'
-      }`}
-      style={{ width: size, height: size, fontSize: size * 0.36 }}
-    >
+    <span className="inline-flex shrink-0 items-center justify-center rounded-full font-semibold" style={{ width: size, height: size, fontSize: size * 0.36, background: bg, color: fg }}>
       {initials}
     </span>
   );
@@ -163,8 +171,9 @@ export const shortDate = (d: string | Date) => new Date(d).toLocaleDateString('e
 
 export function Loading({ label = 'Loading' }: { label?: string }) {
   return (
-    <div className="flex min-h-[50vh] items-center justify-center">
-      <p className="text-[13px] text-[var(--mute)]">{label}…</p>
+    <div className="flex min-h-[50vh] flex-col items-center justify-center gap-3">
+      <div className="h-7 w-7 animate-spin rounded-full border-2 border-[var(--forest-tint)] border-t-[var(--forest)]" />
+      <p className="text-[13px] text-[var(--mute)]">{label}</p>
     </div>
   );
 }
