@@ -254,7 +254,7 @@ export default function ClientDashboardPage() {
         <Rise i={1} className="">
           <div className="g-forest relative overflow-hidden rounded-[22px] p-2 sm:p-4">
             <svg className="pointer-events-none absolute inset-0 h-full w-full opacity-[0.06]" aria-hidden><defs><pattern id="tiles" width="34" height="34" patternUnits="userSpaceOnUse"><path d="M17 3a14 14 0 0 1 14 14v14H3V17A14 14 0 0 1 17 3z" fill="none" stroke="#fff" strokeWidth="1" /></pattern></defs><rect width="100%" height="100%" fill="url(#tiles)" /></svg>
-            <div className="relative overflow-hidden rounded-[14px] bg-[#FBF6EC] text-[var(--ink)] shadow-[0_1px_0_rgba(255,255,255,.6)_inset]">
+            <div className="paper-scope relative overflow-hidden rounded-[14px] bg-[#FBF6EC] text-[var(--ink)] shadow-[0_1px_0_rgba(255,255,255,.6)_inset]">
               <div className="paper-grain absolute inset-0 opacity-70" />
               <Pole h={7} />
               <div className="relative grid lg:grid-cols-[232px_1fr]">

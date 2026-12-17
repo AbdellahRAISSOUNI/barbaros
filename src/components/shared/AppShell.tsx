@@ -388,7 +388,7 @@ function PhoneTopBar({ role }: { role: Role }) {
   const here = TITLES[parts[parts.length - 1]] || (role === 'client' ? 'Home' : 'Today');
   const name = session?.user?.name || ROLE_WORD[role];
   return (
-    <header className={`sticky top-0 z-30 flex h-[52px] items-center px-4 transition-[background,box-shadow] duration-300 lg:hidden ${scrolled ? 'bg-[rgba(250,246,239,.82)] shadow-[0_0.5px_0_rgba(45,27,20,.14)] backdrop-blur-2xl backdrop-saturate-[1.8]' : 'bg-transparent'}`}>
+    <header className={`tbar sticky top-0 z-30 flex h-[52px] items-center px-4 transition-[background,box-shadow] duration-300 lg:hidden ${scrolled ? 'bg-[rgba(250,246,239,.82)] shadow-[0_0.5px_0_rgba(45,27,20,.14)] backdrop-blur-2xl backdrop-saturate-[1.8]' : 'bg-transparent'}`}>
       <div className={`flex items-center gap-2 transition-opacity duration-200 ${scrolled ? 'opacity-0' : 'opacity-100'}`}>
         <Seal size={28} ink="#8B2635" />
         <Wordmark size={16} date={false} />
@@ -444,7 +444,7 @@ function TabBar({ role }: { role: Role }) {
         )}
       </AnimatePresence>
 
-      <nav className="fixed inset-x-0 bottom-0 z-[62] border-t-[0.5px] border-[rgba(45,27,20,.16)] bg-[rgba(250,246,239,.86)] pb-[env(safe-area-inset-bottom)] backdrop-blur-2xl backdrop-saturate-[1.8] lg:hidden">
+      <nav className="tabbar fixed inset-x-0 bottom-0 z-[62] border-t-[0.5px] border-[rgba(45,27,20,.16)] bg-[rgba(250,246,239,.86)] pb-[env(safe-area-inset-bottom)] backdrop-blur-2xl backdrop-saturate-[1.8] lg:hidden">
         <div className="mx-auto flex h-[54px] max-w-[560px] items-stretch px-1">
           {nav.tabs.map((t) => {
             const active = isActive(t.href, t.exact) && !more;

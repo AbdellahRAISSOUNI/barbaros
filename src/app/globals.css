@@ -400,3 +400,45 @@ body:not(.landing-page-active) {
   .dash .panel-title { font-size: 19px !important; }
   .dash .mesh-head::before { inset: -70px -16px -30px -16px; }
 }
+
+
+/* ================= v11 choice board: three background and type pairings ================= */
+/* The carnet is always printed paper, whatever the page around it. */
+.dash .paper-scope { --ink:#2D1B14; --ink-2:#4A372E; --mute:#66564C; --faint:#857568; --rule:#E5DACB; }
+
+/* A: dark house. Deep green to black, fine grain, Bodoni Moda + Geist. */
+html[data-theme=a] .dash { --ink:#F4EBDC; --ink-2:#DCCFBB; --mute:#B6A994; --faint:#93877A; --rule:rgba(232,213,172,.14); --rule-2:rgba(232,213,172,.08); --paper:#0C1B17; --sheet:#13261F; --leaf:#86C9AA; --clay:#D9707F; --font-dash: var(--font-geist); --font-brand: var(--font-bodoni); color: var(--ink); }
+html[data-theme=a] .dash-sheet { background-color:#0C1B17; background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='160' height='160'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 1  0 0 0 0 1  0 0 0 0 1  0 0 0 .05 0'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>"), radial-gradient(900px 520px at 80% -6%, rgba(217,195,154,.16), transparent 62%), radial-gradient(700px 520px at -8% 40%, rgba(139,38,53,.14), transparent 62%), linear-gradient(180deg, #12302A 0%, #0C1B17 46%, #08110F 100%); }
+html[data-theme=a] .dash h1, html[data-theme=a] .dash h2, html[data-theme=a] .dash .panel-title, html[data-theme=a] .dash .serif-num, html[data-theme=a] .dash .brand-serif, html[data-theme=a] .dash .rail-title { font-variation-settings: "opsz" 72; font-weight: 500; letter-spacing: -0.01em; }
+html[data-theme=a] .dash h1 em { color: #E3C98F !important; }
+html[data-theme=a] .dash .group-surface, html[data-theme=a] .dash .card { background: linear-gradient(180deg, rgba(255,255,255,.065), rgba(255,255,255,.035)); box-shadow: 0 0 0 .5px rgba(232,213,172,.16), 0 1px 0 rgba(255,255,255,.05) inset, 0 24px 48px -28px rgba(0,0,0,.7); }
+html[data-theme=a] .dash .inset-rows > * + *::before { background: rgba(232,213,172,.12); }
+html[data-theme=a] .dash .btn-light { background: rgba(255,255,255,.08) !important; color: var(--ink) !important; box-shadow: 0 0 0 .5px rgba(232,213,172,.22) !important; }
+html[data-theme=a] .dash .seg { background: rgba(255,255,255,.07); }
+html[data-theme=a] .dash .seg .bg-white, html[data-theme=a] .dash .seg [class*="bg-white"] { background: rgba(255,255,255,.14) !important; }
+html[data-theme=a] .tbar.backdrop-blur-2xl, html[data-theme=a] .tabbar { background: rgba(12,27,23,.82) !important; border-color: rgba(232,213,172,.14) !important; }
+html[data-theme=a] .tbar .inline-flex.items-baseline { color: #F4EBDC !important; }
+html[data-theme=a] .tbar button, html[data-theme=a] .tbar a { color: #E8D5AC; }
+html[data-theme=a] .tabbar span { color: #B6A994; }
+html[data-theme=a] .dash .tabbar [aria-current="page"] span, html[data-theme=a] .dash .tabbar a[aria-current] * { color: #E8D5AC !important; }
+html[data-theme=a] .dash header.sticky.hidden { background: rgba(12,27,23,.72) !important; border-color: rgba(232,213,172,.12) !important; }
+html[data-theme=a] .dash header.sticky input, html[data-theme=a] .dash header.sticky button.rounded-\[12px\], html[data-theme=a] .dash header.sticky .bg-white { background: rgba(255,255,255,.06) !important; color: var(--ink) !important; border-color: rgba(232,213,172,.14) !important; }
+html[data-theme=a] .dash .mesh-head::before { opacity: .45; }
+
+/* B: warm light. Off-white with soft light and a faint champagne mesh, Newsreader + Geist. */
+html[data-theme=b] .dash { --paper:#F8F5EF; --font-dash: var(--font-geist); --font-brand: var(--font-news); }
+html[data-theme=b] .dash-sheet { background-color:#F8F5EF; background-image: radial-gradient(1000px 560px at 50% -14%, rgba(255,255,255,.95), transparent 64%), radial-gradient(760px 520px at 92% 6%, rgba(217,195,154,.26), transparent 62%), radial-gradient(700px 600px at -6% 52%, rgba(27,59,54,.07), transparent 64%), radial-gradient(600px 500px at 70% 96%, rgba(139,38,53,.06), transparent 64%); }
+html[data-theme=b] .dash h1, html[data-theme=b] .dash h2, html[data-theme=b] .dash .panel-title, html[data-theme=b] .dash .serif-num, html[data-theme=b] .dash .brand-serif, html[data-theme=b] .dash .rail-title { font-variation-settings: "opsz" 60; font-weight: 500; letter-spacing: -0.018em; }
+html[data-theme=b] .dash h1 { letter-spacing: -0.028em; }
+html[data-theme=b] .dash .group-surface, html[data-theme=b] .dash .card { background: rgba(255,255,255,.86); backdrop-filter: blur(8px); }
+
+/* C: closest to Apple. Neutral light grey, Inter for everything but the wordmark and greeting. */
+html[data-theme=c] .dash { --ink:#1D1D1F; --ink-2:#3A3A3C; --mute:#6E6E73; --faint:#8E8E93; --rule:#E5E5EA; --paper:#F5F5F7; --font-dash: var(--font-sans); }
+html[data-theme=c] .dash-sheet { background-color:#F5F5F7; background-image: radial-gradient(900px 420px at 70% -12%, rgba(255,255,255,1), transparent 66%); }
+html[data-theme=c] .dash h1, html[data-theme=c] .dash h2, html[data-theme=c] .dash .panel-title, html[data-theme=c] .dash .serif-num, html[data-theme=c] .dash .rail-title { font-family: var(--font-sans), -apple-system, system-ui, sans-serif !important; font-variation-settings: normal; font-weight: 600; letter-spacing: -0.028em; }
+html[data-theme=c] .dash .serif-num { font-weight: 600; letter-spacing: -0.035em; font-feature-settings: "tnum" 1; }
+html[data-theme=c] .dash h1 em { font-family: var(--font-brand), Georgia, serif; font-variation-settings: "SOFT" 40, "WONK" 1, "opsz" 72; font-weight: 500; letter-spacing: -0.01em; }
+html[data-theme=c] .dash .group-surface, html[data-theme=c] .dash .card { background:#FFFFFF; box-shadow: 0 0 0 .5px rgba(0,0,0,.06), 0 1px 3px rgba(0,0,0,.04), 0 14px 32px -22px rgba(0,0,0,.18); }
+html[data-theme=c] .dash .inset-rows > * + *::before { background: rgba(60,60,67,.16); }
+html[data-theme=c] .dash .mesh-head::before { opacity: .35; }
+html[data-theme=c] .tbar.backdrop-blur-2xl, html[data-theme=c] .tabbar { background: rgba(249,249,251,.86) !important; border-color: rgba(60,60,67,.18) !important; }
