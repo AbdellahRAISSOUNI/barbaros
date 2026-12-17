@@ -1,12 +1,12 @@
 import type { Metadata } from "next";
-import { Inter, Nunito } from "next/font/google";
+import { Inter, Inter_Tight } from "next/font/google";
 import "./globals.css";
 import { cn } from "@/lib/utils";
 import { AuthProvider } from "@/components/shared/AuthProvider";
 import { Toaster } from "react-hot-toast";
 
 const inter = Inter({ subsets: ["latin"], variable: "--font-sans" });
-const nunito = Nunito({ subsets: ["latin"], variable: "--font-dash" });
+const nunito = Inter_Tight({ subsets: ["latin"], variable: "--font-dash" });
 
 export const metadata: Metadata = {
   title: "Barbaros - Barber Shop Management System",

@@ -48,12 +48,12 @@ function Kpi({ label, value, unit, delta, values, color, fill, meter }: { label:
           </span>
         )}
       </div>
-      <div className="num mt-2 text-[28px] font-black leading-none tracking-[-0.01em] text-[var(--ink)] sm:text-[32px]">{value}{unit && <span className="ml-1 text-[15px] font-extrabold text-[var(--mute)]">{unit}</span>}</div>
+      <div className="num mt-2 text-[28px] font-semibold leading-none text-[var(--ink)] sm:text-[30px]">{value}{unit && <span className="ml-1 text-[13px] font-medium text-[var(--mute)]">{unit}</span>}</div>
       <div className="mt-3">{meter != null ? (
         <div className="flex h-[44px] items-end gap-[4px]">
           {Array.from({ length: 10 }).map((_, i) => (
-            <motion.span key={i} className="flex-1 rounded-[4px]" style={{ background: i < Math.round(meter / 10) ? color : 'var(--rule-2)' }}
-              initial={{ height: 6 }} animate={{ height: 14 + i * 3 }} transition={{ delay: 0.2 + i * 0.04, ease }} />
+            <motion.span key={i} className="flex-1 rounded-[3px]" style={{ background: i < Math.round(meter / 10) ? color : 'var(--rule-2)', opacity: i < Math.round(meter / 10) ? 0.35 + i * 0.07 : 1 }}
+              initial={{ height: 4 }} animate={{ height: 10 + i * 2.6 }} transition={{ delay: 0.2 + i * 0.04, ease }} />
           ))}
         </div>
       ) : <Spark values={values || []} color={color} fill={fill} />}</div>
@@ -138,18 +138,19 @@ function DayLanes({ items }: { items: any[] }) {
       <div className="relative min-w-[720px]">
         <div className="relative ml-0 h-6">
           {Array.from({ length: 12 }).map((_, i) => (
-            <span key={i} className={`num absolute text-[11.5px] font-bold text-[var(--mute)] ${i === 0 ? '' : i === 11 ? '-translate-x-full' : '-translate-x-1/2'}`} style={{ left: x(open + i * 60) }}>{9 + i}:00</span>
+            <span key={i} className={`num absolute text-[11.5px] font-medium text-[var(--faint)] ${Math.abs(open + i * 60 - nowMin) < 25 ? 'opacity-0' : ''} ${i === 0 ? '' : i === 11 ? '-translate-x-full' : '-translate-x-1/2'}`} style={{ left: x(open + i * 60) }}>{9 + i}:00</span>
           ))}
         </div>
-        <div className="relative rounded-[16px] bg-[var(--paper)]" style={{ height: rows * 68 + 16 }}>
+        <div className="relative rounded-[12px] bg-[var(--paper)]/70 ring-1 ring-[var(--rule-2)]" style={{ height: rows * 68 + 16 }}>
           {Array.from({ length: 12 }).map((_, i) => <span key={i} className="absolute inset-y-0 w-px bg-[var(--rule)]" style={{ left: x(open + i * 60) }} />)}
           <span className="absolute inset-y-0 rounded-l-[16px] bg-[repeating-linear-gradient(135deg,transparent_0_6px,rgba(0,0,0,.035)_6px_12px)]" style={{ left: 0, width: x(Math.min(Math.max(nowMin, open), close)) }} />
           {placed.map(({ b, s, lane }, i) => {
             const t = tone[b.status] || tone.confirmed;
             return (
               <motion.div key={b._id} initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.25 + i * 0.05, ease }}
-                className="absolute overflow-hidden rounded-[12px] border-2 px-2.5 py-1.5"
-                style={{ left: `calc(${x(s)} + 2px)`, width: `calc(${(len / span) * 100}% - 4px)`, top: 8 + lane * 68, height: 58, background: t.bg, borderColor: t.edge, boxShadow: `0 3px 0 ${t.edge}` }}>
+                className="absolute overflow-hidden rounded-[8px] bg-white py-1.5 pl-3 pr-2"
+                style={{ left: `calc(${x(s)} + 2px)`, width: `calc(${(len / span) * 100}% - 4px)`, top: 8 + lane * 68, height: 56, boxShadow: '0 0 0 1px rgba(23,32,28,.06), 0 1px 3px rgba(23,32,28,.08)', opacity: b.status === 'completed' ? 0.6 : 1 }}>
+                <span className="absolute inset-y-1.5 left-1 w-[3px] rounded-full" style={{ background: t.fg }} />
                 <div className="num flex items-center gap-1 text-[11.5px] font-black" style={{ color: t.fg }}>{b.preferredTime}{b.status === 'pending' && <span className="ml-auto h-2 w-2 rounded-full bg-[var(--clay)]" />}{b.status === 'completed' && <Check className="ml-auto h-3.5 w-3.5" strokeWidth={3.4} />}</div>
                 <div className={`truncate text-[13px] font-black ${b.status === 'completed' ? 'text-[var(--mute)] line-through decoration-2' : 'text-[var(--ink)]'}`}>{b.displayName.split(' ')[0]}</div>
               </motion.div>
@@ -240,7 +241,7 @@ export default function AdminDashboard() {
         <div className="grid grid-cols-2 gap-3 sm:gap-5 lg:grid-cols-4">
           <Kpi label="Revenue" value={`${(Math.round((metrics?.totalRevenue || sumRev) / 100) / 10).toFixed(1)}k`} unit="MAD" delta={metrics?.revenueGrowthPercentage ?? null} values={series.map((d) => d.revenue)} color="var(--leaf)" fill="rgba(60,140,104,.12)" />
           <Kpi label="Visits" value={metrics?.totalVisits ?? sumVis} delta={metrics?.visitGrowthPercentage ?? null} values={series.map((d) => d.visits)} color="var(--forest)" fill="rgba(31,74,62,.1)" />
-          <Kpi label="Came back" value={metrics ? metrics.clientRetentionRate : '—'} unit="%" meter={metrics?.clientRetentionRate ?? 0} color="var(--clay)" fill="rgba(212,106,63,.12)" />
+          <Kpi label="Came back" value={metrics ? metrics.clientRetentionRate : '—'} unit="%" meter={metrics?.clientRetentionRate ?? 0} color="var(--forest)" fill="rgba(212,106,63,.12)" />
           <Kpi label="Average ticket" value={metrics?.averageVisitValue ?? Math.round(sumRev / Math.max(sumVis, 1))} unit="MAD" values={series.map((d) => Math.round(d.revenue / Math.max(d.visits, 1)))} color="var(--sun-dark)" fill="rgba(242,179,61,.16)" />
         </div>
       </Rise>
@@ -254,7 +255,7 @@ export default function AdminDashboard() {
                 <DayLanes items={today} />
                 <div className="mt-4 flex flex-wrap gap-x-5 gap-y-2 text-[12.5px] font-bold text-[var(--mute)]">
                   {(['confirmed', 'pending', 'contacted', 'completed'] as const).map((k) => (
-                    <span key={k} className="inline-flex items-center gap-1.5"><i className="h-3 w-3 rounded-[4px] border-2" style={{ background: tone[k].bg, borderColor: tone[k].edge }} />{tone[k].word} · {today.filter((b) => b.status === k).length}</span>
+                    <span key={k} className="inline-flex items-center gap-1.5"><i className="h-3 w-3 rounded-full" style={{ background: tone[k].fg }} />{tone[k].word} · {today.filter((b) => b.status === k).length}</span>
                   ))}
                 </div>
               </>

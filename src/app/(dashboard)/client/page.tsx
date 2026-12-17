@@ -5,7 +5,7 @@ import { useSession } from 'next-auth/react';
 import Link from 'next/link';
 import Image from 'next/image';
 import { motion } from 'framer-motion';
-import { CalendarPlus, Clock, QrCode, ArrowRight, Check, Lock, Repeat, User2, Ticket, CalendarDays } from 'lucide-react';
+import { CalendarPlus, Clock, QrCode, ArrowRight, Check, Lock, Repeat, User2, Ticket, CalendarDays, Gift } from 'lucide-react';
 import { Rise, PageHeader, Btn, Panel, Pill, Avatar, mad, ease } from '@/components/dash/ui';
 import { GiftArt, BadgeArt, Storefront, ServiceGlyph, glyphFor, ScissorsArt, RazorArt, TowelArt, CouponArt } from '@/components/dash/art';
 
@@ -112,7 +112,7 @@ function Rhythm({ visits }: { visits: any[] }) {
               return (
                 <motion.span key={w} title={v ? `${dayFmt(day)} · ${svcNames(v)}` : undefined}
                   initial={{ opacity: 0, scale: 0.6 }} animate={{ opacity: 1, scale: 1 }} transition={{ delay: 0.15 + w * 0.012, duration: 0.3 }}
-                  className={`aspect-square rounded-[5px] ${v ? (v.rewardRedeemed ? 'bg-[var(--sun)] shadow-[inset_0_-2px_0_var(--sun-dark)]' : 'bg-[var(--leaf)] shadow-[inset_0_-2px_0_var(--leaf-dark)]') : future ? 'bg-transparent' : 'bg-[var(--rule-2)]'} ${isToday ? 'ring-2 ring-[var(--clay)] ring-offset-1' : ''}`} />
+                  className={`aspect-square rounded-[3px] ${v ? (v.rewardRedeemed ? 'bg-[var(--sun)]' : 'bg-[var(--leaf)]') : future ? 'bg-transparent' : 'bg-[var(--rule-2)]'} ${isToday ? 'ring-2 ring-[var(--clay)] ring-offset-1' : ''}`} />
               );
             })}
           </div>
@@ -284,14 +284,13 @@ export default function ClientDashboardPage() {
                   <span className="rounded-full bg-white/10 px-3 py-1 text-[12px] font-black uppercase tracking-[0.08em] text-[var(--sun)]">Card {(loyalty?.rewardsRedeemed ?? 0) + 1}</span>
                   <span className="text-[13px] font-bold text-white/60">Goal: {reward}</span>
                 </div>
-                <h2 className="mt-3 max-w-[560px] text-[28px] font-black leading-[1.05] tracking-[-0.01em] text-white sm:text-[40px]">
+                <h2 className="mt-3 max-w-[560px] text-[28px] font-semibold leading-[1.08] text-white sm:text-[38px]">
                   {left > 0 ? <><span className="text-[var(--sun)]">{left} {left === 1 ? 'visit' : 'visits'}</span> to a {reward.toLowerCase().replace(/^free /, 'free ')}</> : <>{reward} unlocked</>}
                 </h2>
 
                 <div className="mt-5 flex items-center gap-3">
-                  <div className="relative h-[18px] flex-1 overflow-hidden rounded-full bg-black/20 shadow-[inset_0_2px_0_rgba(0,0,0,.18)]">
-                    <motion.div className="absolute inset-y-0 left-0 rounded-full bg-[var(--sun)] shadow-[inset_0_-3px_0_var(--sun-dark)]" initial={{ width: 0 }} animate={{ width: `${pct}%` }} transition={{ duration: 1.1, ease, delay: 0.2 }}>
-                      <span className="absolute inset-x-2.5 top-[4px] h-[4px] rounded-full bg-white/50" />
+                  <div className="relative h-[6px] flex-1 overflow-hidden rounded-full bg-white/12">
+                    <motion.div className="absolute inset-y-0 left-0 rounded-full bg-[var(--sun)]" initial={{ width: 0 }} animate={{ width: `${pct}%` }} transition={{ duration: 1.1, ease, delay: 0.2 }}>
                     </motion.div>
                   </div>
                   <span className="num shrink-0 text-[18px] font-black">{pct}%</span>
@@ -313,16 +312,14 @@ export default function ClientDashboardPage() {
 
               {/* the shop */}
               <div className="relative hidden items-end justify-center overflow-hidden lg:flex">
-                <div className="absolute bottom-0 left-1/2 h-[260px] w-[340px] -translate-x-1/2 rounded-t-[170px] bg-[var(--forest-dark)]/55" />
-                <div className="absolute bottom-[150px] left-1/2 h-[150px] w-[150px] -translate-x-1/2 rounded-full bg-[var(--sun)] opacity-20 blur-[30px]" />
-                <motion.div initial={{ y: 24, opacity: 0 }} animate={{ y: 0, opacity: 1 }} transition={{ duration: 0.8, ease, delay: 0.2 }} className="relative w-[320px] pb-0">
-                  <Storefront className="w-full" />
-                </motion.div>
-                <motion.div initial={{ rotate: -14, scale: 0.6, opacity: 0 }} animate={{ rotate: -7, scale: 1, opacity: 1 }} transition={{ type: 'spring', stiffness: 260, damping: 16, delay: 0.7 }}
-                  className="absolute right-6 top-7 rounded-[14px] bg-[var(--paper)] px-3.5 py-2.5 text-[var(--ink)] shadow-[0_4px_0_rgba(0,0,0,.25)]">
-                  <div className="text-[10.5px] font-black uppercase tracking-[0.1em] text-[var(--clay)]">Stop {goal}</div>
-                  <div className="text-[14px] font-black leading-tight">{reward}</div>
-                  <span className="absolute -left-[7px] top-1/2 h-3.5 w-3.5 -translate-y-1/2 rounded-full bg-[var(--forest)]" />
+                <motion.div initial={{ y: 24, opacity: 0 }} animate={{ y: 0, opacity: 1 }} transition={{ duration: 0.9, ease, delay: 0.15 }}
+                  className="relative mb-0 h-[300px] w-[300px] overflow-hidden rounded-t-[150px] ring-1 ring-white/10">
+                  <img src="/images/barber-chair.jpg" alt="" className="absolute inset-0 h-full w-full object-cover" />
+                  <div className="absolute inset-0 bg-gradient-to-t from-[var(--forest-dark)] via-[var(--forest-dark)]/20 to-transparent" />
+                  <div className="absolute inset-x-4 bottom-4 rounded-[12px] bg-white/10 px-3.5 py-3 text-white ring-1 ring-white/15 backdrop-blur-md">
+                    <div className="text-[11.5px] text-white/60">Stop {goal} reward</div>
+                    <div className="mt-0.5 flex items-center justify-between gap-2 text-[15px] font-medium">{reward}<Gift className="h-4 w-4 text-[var(--sun)]" /></div>
+                  </div>
                 </motion.div>
               </div>
             </div>

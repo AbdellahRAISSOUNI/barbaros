@@ -13,7 +13,7 @@ export default function BarberLayout({ children }: { children: React.ReactNode }
   return (
     <AuthCheck barberOnly>
       <div className="dash flex min-h-screen">
-        <div className="hidden lg:block lg:bg-[#1F4A3E]">
+        <div className="hidden lg:block lg:bg-[#132A23]">
           <BarberSidebar onCollapsedChange={setSidebarCollapsed} />
         </div>
 

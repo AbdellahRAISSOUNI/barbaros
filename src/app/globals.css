@@ -249,3 +249,44 @@ body:not(.landing-page-active) {
 .dash .grid:not([class*="grid-cols-"]) { grid-template-columns: minmax(0, 1fr); }
 @media (max-width: 639px) { .dash .grid[class*="lg:grid-cols-"]:not([class*=" grid-cols-"]):not([class^="grid-cols-"]) { grid-template-columns: minmax(0, 1fr); } }
 .dash main { min-width: 0; }
+
+
+/* ================================================================
+   v6 craft layer: Inter Tight, hairline surfaces, quiet weights,
+   finer icons, calmer colour. Loaded last so it wins.
+   ================================================================ */
+.dash {
+  --ink: #17201C; --ink-2: #3D4641; --mute: #6F7671; --faint: #A3A8A3;
+  --rule: #E7E3DB; --rule-2: #F0EDE7; --paper: #F6F4EF; --sheet: #FFFFFF;
+  --forest: #1D4338; --forest-2: #285445; --forest-dark: #12291F; --forest-tint: #E8F0EC;
+  --leaf: #2F7357; --leaf-dark: #235842; --leaf-tint: #E7F2EC;
+  --clay: #C8653E; --clay-dark: #A14F2E; --clay-tint: #F8EAE2;
+  --sun: #DDA445; --sun-dark: #A97A22; --sun-tint: #FAF1DD;
+  --shadow: 0 0 0 1px rgba(23,32,28,.05), 0 1px 2px rgba(23,32,28,.04), 0 4px 12px -4px rgba(23,32,28,.06);
+  font-family: var(--font-dash), ui-sans-serif, system-ui, sans-serif;
+  font-feature-settings: "cv11", "ss01", "ss03";
+  letter-spacing: 0;
+  color: var(--ink);
+}
+.dash h1, .dash h2, .dash h3, .dash .display { font-weight: 600; letter-spacing: -0.012em; }
+.dash h1 { letter-spacing: -0.02em; }
+/* Quieter weights: the old 800/900 everywhere read as a toy. */
+.dash .font-black { font-weight: 640; }
+.dash .font-extrabold { font-weight: 600; }
+.dash .font-bold { font-weight: 560; }
+.dash .font-semibold { font-weight: 500; }
+.dash .num { letter-spacing: -0.012em; }
+.dash .uppercase { letter-spacing: 0.045em !important; font-weight: 560; }
+/* Hairline surfaces with soft layered shadows instead of 2px borders and solid edges. */
+.dash .card { border: 0; border-radius: 14px; box-shadow: var(--shadow); }
+.dash .tile { border: 0; border-radius: 14px; box-shadow: var(--shadow); }
+.dash .border-2 { border-width: 1px; }
+.dash .border-\[3px\] { border-width: 1.5px; }
+.dash .chunky { box-shadow: inset 0 1px 0 rgba(255,255,255,.14), 0 1px 2px rgba(23,32,28,.12), 0 0 0 1px rgba(23,32,28,.06); transition: transform .12s ease, box-shadow .15s ease, background-color .15s ease; }
+.dash .chunky:hover { filter: none; transform: translateY(-1px); box-shadow: inset 0 1px 0 rgba(255,255,255,.14), 0 4px 10px -4px rgba(23,32,28,.25), 0 0 0 1px rgba(23,32,28,.06); }
+.dash .chunky:active { transform: translateY(0) scale(.985); box-shadow: inset 0 1px 0 rgba(255,255,255,.1), 0 0 0 1px rgba(23,32,28,.08); }
+.dash .btn-light { box-shadow: 0 0 0 1px rgba(23,32,28,.1), 0 1px 2px rgba(23,32,28,.06) !important; }
+/* Finer icons everywhere. */
+.dash svg.lucide { stroke-width: 1.75; }
+.dash [class*="shadow-[0_4px_0"], .dash [class*="shadow-[0_3px_0"], .dash [class*="shadow-[0_5px_0"], .dash [class*="shadow-[0_6px_0"] { box-shadow: 0 1px 2px rgba(23,32,28,.08), 0 0 0 1px rgba(23,32,28,.05) !important; }
+.dash main { font-size: 14px; }
