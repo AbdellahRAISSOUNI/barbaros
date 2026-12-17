@@ -274,9 +274,8 @@ export default function ClientDashboardPage() {
         }
       />
 
-      <div className="grid gap-5 lg:grid-cols-12 lg:gap-6">
-        {/* ---------- Hero: the carnet, a paper loyalty card stamped at every sitting ---------- */}
-        <Rise i={1} className="lg:col-span-12">
+      <div className="mb-6">
+        <Rise i={1} className="">
           <div className="relative overflow-hidden rounded-[22px] bg-[var(--forest)] p-3 shadow-[0_24px_48px_-28px_rgba(16,37,31,.7)] sm:p-4">
             <svg className="pointer-events-none absolute inset-0 h-full w-full opacity-[0.06]" aria-hidden><defs><pattern id="tiles" width="34" height="34" patternUnits="userSpaceOnUse"><path d="M17 3a14 14 0 0 1 14 14v14H3V17A14 14 0 0 1 17 3z" fill="none" stroke="#fff" strokeWidth="1" /></pattern></defs><rect width="100%" height="100%" fill="url(#tiles)" /></svg>
             <div className="relative overflow-hidden rounded-[14px] bg-[#FBF6EC] text-[var(--ink)] shadow-[0_1px_0_rgba(255,255,255,.6)_inset]">
@@ -353,9 +352,58 @@ export default function ClientDashboardPage() {
             </div>
           </div>
         </Rise>
-
-        {/* ---------- Next visit, photo-led ---------- */}
-        <Rise i={2} className="lg:col-span-5">
+      </div>
+      <div className="grid gap-6 xl:grid-cols-[minmax(0,1fr)_360px]">
+        <div className="min-w-0 space-y-6">
+        <Rise i={4} className="">
+          <Panel title="On the house" kicker={eligible.length ? `${eligible.length} ready to use · show your card at the chair` : 'Collect stops to unlock these'} action={{ label: 'Change goal', href: '/client/rewards' }}>
+            <div className="-mx-5 flex snap-x gap-3.5 overflow-x-auto px-5 pb-2 sm:mx-0 sm:grid sm:grid-cols-2 sm:overflow-visible sm:px-0">
+              {allRewards.map((r: any, i: number) => {
+                const isReady = eligible.some((e: any) => e._id === r._id);
+                const isGoal = loyalty?.selectedReward?._id === r._id;
+                return <RewardCard key={r._id} r={r} i={i} selected={isGoal} progress={done} state={isReady ? 'ready' : isGoal ? 'progress' : 'locked'} />;
+              })}
+            </div>
+          </Panel>
+        </Rise>
+        <Rise i={5} className="">
+          <Panel title="The ledger" action={{ label: 'Full history', href: '/client/history' }} className="h-full">
+            {insights.sorted.length ? (
+              <ol className="relative">
+                <span className="absolute bottom-7 left-[27px] top-7 w-px bg-[rgba(45,27,20,.12)]" />
+                {insights.sorted.slice(0, 5).map((v, i) => (
+                  <motion.li key={v._id} initial={{ opacity: 0, x: -8 }} animate={{ opacity: 1, x: 0 }} transition={{ delay: 0.35 + i * 0.06, ease }} className="relative flex items-center gap-4 py-3">
+                    <span className={`relative z-10 flex h-[56px] w-[56px] shrink-0 flex-col items-center justify-center rounded-full ${v.rewardRedeemed ? 'bg-[var(--sun-tint)] text-[var(--sun-dark)] ring-1 ring-[var(--sun)]' : 'bg-[#FFFCF7] text-[var(--ink)] ring-1 ring-[rgba(45,27,20,.12)]'} shadow-[0_6px_14px_-8px_rgba(45,27,20,.35)]`}>
+                      <span className="serif-num text-[21px] leading-none">{new Date(v.visitDate).getDate()}</span>
+                      <span className="text-[9.5px] font-semibold uppercase tracking-[0.14em] opacity-70">{new Date(v.visitDate).toLocaleDateString('en-GB', { month: 'short' })}</span>
+                    </span>
+                    <div className="min-w-0 flex-1">
+                      <div className="brand-serif truncate text-[17px] text-[var(--ink)]">{svcNames(v)}</div>
+                      <div className="mt-0.5 flex items-center gap-1.5 truncate text-[13px] font-bold text-[var(--mute)]">
+                        <Avatar name={v.barber || 'B'} size={18} /> {v.barber?.split(' ')[0]} · {dayFmt(v.visitDate)}{svcMinutes(v) ? <> · <Clock className="h-3 w-3" strokeWidth={2.8} />{svcMinutes(v)} min</> : null}
+                      </div>
+                    </div>
+                    <div className="shrink-0 text-right">
+                      {v.rewardRedeemed ? (
+                        <span className="inline-flex items-center rounded-full bg-[var(--sun-tint)] px-2.5 py-1 text-[12px] font-black text-[var(--sun-dark)]">Reward used</span>
+                      ) : (
+                        <>
+                          <div className="serif-num text-[18px] text-[var(--ink)]">{mad(v.totalPrice)}</div>
+                          <div className="mt-0.5 inline-flex items-center gap-1 text-[11px] font-medium text-[var(--clay)]"><Stamp size={14} turn={-8} /> stamped</div>
+                        </>
+                      )}
+                    </div>
+                  </motion.li>
+                ))}
+              </ol>
+            ) : (
+              <p className="py-6 text-[14.5px] font-semibold text-[var(--mute)]">Your visits will show here after your first cut.</p>
+            )}
+          </Panel>
+        </Rise>
+        </div>
+        <aside className="min-w-0 space-y-6">
+        <Rise i={2} className="">
           <div className="card flex h-full flex-col overflow-hidden p-0">
             {next ? (
               <>
@@ -401,9 +449,7 @@ export default function ClientDashboardPage() {
             )}
           </div>
         </Rise>
-
-        {/* ---------- Rhythm ---------- */}
-        <Rise i={3} className="lg:col-span-7">
+        <Rise i={3} className="">
           <Panel title="Your sittings" kicker="Every visit in the last four months" className="h-full">
             {insights.sorted.length > 1 ? (
               <>
@@ -413,7 +459,7 @@ export default function ClientDashboardPage() {
                   <span className="inline-flex items-center gap-1.5"><i className="h-3 w-3 rounded-[3px] bg-[var(--sun)]" />Reward used</span>
                   <span className="inline-flex items-center gap-1.5"><i className="h-3 w-3 rounded-[3px] ring-2 ring-[var(--clay)]" />Today</span>
                 </div>
-                <div className="mt-5 grid grid-cols-2 gap-3 md:grid-cols-4">
+                <div className="mt-5 grid grid-cols-2 gap-2.5">
                   {[
                     { k: 'You come in', v: insights.gap ? `every ${insights.gap} days` : '—', tone: 'leaf' },
                     { k: 'Next cut due', v: insights.due ? short(insights.due) : '—', tone: 'clay' },
@@ -435,59 +481,7 @@ export default function ClientDashboardPage() {
             )}
           </Panel>
         </Rise>
-
-        {/* ---------- Rewards rail ---------- */}
-        <Rise i={4} className="lg:col-span-12">
-          <Panel title="On the house" kicker={eligible.length ? `${eligible.length} ready to use · show your card at the chair` : 'Collect stops to unlock these'} action={{ label: 'Change goal', href: '/client/rewards' }}>
-            <div className="-mx-5 flex snap-x gap-3.5 overflow-x-auto px-5 pb-2 sm:mx-0 sm:grid sm:grid-cols-2 sm:overflow-visible sm:px-0 lg:grid-cols-4">
-              {allRewards.map((r: any, i: number) => {
-                const isReady = eligible.some((e: any) => e._id === r._id);
-                const isGoal = loyalty?.selectedReward?._id === r._id;
-                return <RewardCard key={r._id} r={r} i={i} selected={isGoal} progress={done} state={isReady ? 'ready' : isGoal ? 'progress' : 'locked'} />;
-              })}
-            </div>
-          </Panel>
-        </Rise>
-
-        {/* ---------- Visits timeline ---------- */}
-        <Rise i={5} className="lg:col-span-7">
-          <Panel title="The ledger" action={{ label: 'Full history', href: '/client/history' }} className="h-full">
-            {insights.sorted.length ? (
-              <ol className="relative">
-                <span className="absolute bottom-7 left-[27px] top-7 w-px bg-[rgba(45,27,20,.12)]" />
-                {insights.sorted.slice(0, 5).map((v, i) => (
-                  <motion.li key={v._id} initial={{ opacity: 0, x: -8 }} animate={{ opacity: 1, x: 0 }} transition={{ delay: 0.35 + i * 0.06, ease }} className="relative flex items-center gap-4 py-3">
-                    <span className={`relative z-10 flex h-[56px] w-[56px] shrink-0 flex-col items-center justify-center rounded-full ${v.rewardRedeemed ? 'bg-[var(--sun-tint)] text-[var(--sun-dark)] ring-1 ring-[var(--sun)]' : 'bg-[#FFFCF7] text-[var(--ink)] ring-1 ring-[rgba(45,27,20,.12)]'} shadow-[0_6px_14px_-8px_rgba(45,27,20,.35)]`}>
-                      <span className="serif-num text-[21px] leading-none">{new Date(v.visitDate).getDate()}</span>
-                      <span className="text-[9.5px] font-semibold uppercase tracking-[0.14em] opacity-70">{new Date(v.visitDate).toLocaleDateString('en-GB', { month: 'short' })}</span>
-                    </span>
-                    <div className="min-w-0 flex-1">
-                      <div className="brand-serif truncate text-[17px] text-[var(--ink)]">{svcNames(v)}</div>
-                      <div className="mt-0.5 flex items-center gap-1.5 truncate text-[13px] font-bold text-[var(--mute)]">
-                        <Avatar name={v.barber || 'B'} size={18} /> {v.barber?.split(' ')[0]} · {dayFmt(v.visitDate)}{svcMinutes(v) ? <> · <Clock className="h-3 w-3" strokeWidth={2.8} />{svcMinutes(v)} min</> : null}
-                      </div>
-                    </div>
-                    <div className="shrink-0 text-right">
-                      {v.rewardRedeemed ? (
-                        <span className="inline-flex items-center rounded-full bg-[var(--sun-tint)] px-2.5 py-1 text-[12px] font-black text-[var(--sun-dark)]">Reward used</span>
-                      ) : (
-                        <>
-                          <div className="serif-num text-[18px] text-[var(--ink)]">{mad(v.totalPrice)}</div>
-                          <div className="mt-0.5 inline-flex items-center gap-1 text-[11px] font-medium text-[var(--clay)]"><Stamp size={14} turn={-8} /> stamped</div>
-                        </>
-                      )}
-                    </div>
-                  </motion.li>
-                ))}
-              </ol>
-            ) : (
-              <p className="py-6 text-[14.5px] font-semibold text-[var(--mute)]">Your visits will show here after your first cut.</p>
-            )}
-          </Panel>
-        </Rise>
-
-        {/* ---------- Badges ---------- */}
-        <Rise i={6} className="lg:col-span-5">
+        <Rise i={6} className="">
           <Panel title="Chair ranks" kicker={`${BADGES.filter((b) => total >= b.n).length} of ${BADGES.length} earned`} className="h-full">
             <div className="grid grid-cols-5 gap-1">
               {BADGES.map((b) => {
@@ -520,6 +514,7 @@ export default function ClientDashboardPage() {
             <Link href="/client/history" className="mt-4 inline-flex items-center gap-1 text-[13px] font-medium text-[var(--mute)] hover:text-[var(--ink)]">How chair ranks work <ArrowRight className="h-3.5 w-3.5" strokeWidth={2} /></Link>
           </Panel>
         </Rise>
+        </aside>
       </div>
     </div>
   );

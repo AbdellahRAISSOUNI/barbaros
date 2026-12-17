@@ -247,9 +247,8 @@ export default function AdminDashboard() {
         </div>
       </Rise>
 
-      <div className="mt-5 grid gap-5 lg:mt-6 lg:grid-cols-12 lg:gap-6">
-        {/* The day, laid out by time */}
-        <Rise i={3} className="lg:col-span-12">
+      <div className="mt-6">
+        <Rise i={3} className="">
           <Panel title="The chairs today" kicker="Every sitting by the hour, doors open 9:00 to 20:00" action={{ label: 'Calendar', href: '/admin/reservations' }} className="h-full">
             {today.length ? (
               <>
@@ -265,10 +264,76 @@ export default function AdminDashboard() {
             )}
           </Panel>
         </Rise>
-
-        {/* Today, over a photo of the shop's tools */}
-        <Rise i={2} className="lg:col-span-4">
-          <div className="relative flex h-full min-h-[360px] flex-col overflow-hidden rounded-[18px] bg-[var(--forest)] text-white shadow-[0_24px_48px_-28px_rgba(16,37,31,.7)]">
+      </div>
+      <div className="mt-6 grid gap-6 xl:grid-cols-[minmax(0,1fr)_360px]">
+        <div className="min-w-0 space-y-6">
+        <Rise i={5} className="">
+          <div className="card h-full p-6 sm:p-7">
+            <div className="flex flex-wrap items-start justify-between gap-3">
+              <div>
+                <h3 className="panel-title text-[21px] text-[var(--ink)]">The last thirty days</h3>
+                <div className="serif-num mt-2 text-[44px] leading-none text-[var(--ink)]">{metric === 'revenue' ? mad(sumRev) : `${sumVis} visits`}</div>
+              </div>
+              <div className="relative grid grid-cols-2 rounded-full bg-[rgba(45,27,20,.06)] p-1">
+                {(['revenue', 'visits'] as const).map((m) => (
+                  <button key={m} onClick={() => setMetric(m)} className={`relative z-10 h-9 rounded-full px-5 text-[13.5px] font-medium capitalize transition-colors ${metric === m ? 'text-[var(--forest)]' : 'text-[var(--mute)]'}`}>
+                    {metric === m && <motion.span layoutId="seg" className="absolute inset-0 -z-10 rounded-full bg-white shadow-[0_1px_2px_rgba(45,27,20,.12),0_4px_10px_-4px_rgba(45,27,20,.2)]" transition={{ type: 'spring', stiffness: 500, damping: 36 }} />}
+                    {m}
+                  </button>
+                ))}
+              </div>
+            </div>
+            <div className="mt-6"><Bars data={series} metric={metric} /></div>
+            <div className="mt-4 flex gap-5 text-[12.5px] font-bold text-[var(--mute)]">
+              <span className="inline-flex items-center gap-1.5"><i className="h-3 w-3 rounded-[4px] bg-[#DCCDB4]" />Weekday</span>
+              <span className="inline-flex items-center gap-1.5"><i className="h-3 w-3 rounded-[4px] bg-[var(--leaf)]" />Weekend</span>
+              <span className="inline-flex items-center gap-1.5"><i className="h-3 w-3 rounded-[4px] bg-[var(--clay)]" />Today</span>
+            </div>
+          </div>
+        </Rise>
+        <Rise i={6} className="">
+          <Panel title="The bench this month" action={{ label: 'Ranking', href: '/admin/leaderboard' }} className="h-full">
+            <div className="relative flex items-end justify-center gap-3 overflow-hidden rounded-[18px] bg-[radial-gradient(120%_90%_at_50%_0%,#F5ECDA,#FBF6EE_60%,#FFFDF9)] px-3 pt-6 ring-1 ring-[rgba(45,27,20,.05)]">
+              <Seal size={300} ink="#C9A66A" className="pointer-events-none absolute -top-24 left-1/2 -translate-x-1/2 opacity-[0.10]" />
+              {podium.map((b) => {
+                const place = (board.indexOf(b) + 1) as 1 | 2 | 3;
+                const h = { 1: 132, 2: 104, 3: 88 }[place];
+                const bg = { 1: ['linear-gradient(180deg,#E2CC9C,#C9A66A)', '#B8955A', '#3A2614'], 2: ['linear-gradient(180deg,#2E5A4D,#1B3B36)', '#10251F', '#F3E7CF'], 3: ['linear-gradient(180deg,#A3384A,#7A1F2D)', '#5E1622', '#F8EAD8'] }[place];
+                return (
+                  <div key={b._id} className="flex w-full max-w-[124px] flex-col items-center">
+                    
+                    <div className="relative">
+                      <span className="block rounded-full p-[3px]" style={{ background: bg[1] }}><Avatar name={b.name} size={place === 1 ? 58 : 46} /></span>
+                      <span className="absolute -bottom-3 left-1/2 -translate-x-1/2"><Medal n={place} tone={place === 1 ? 'champagne' : place === 2 ? 'green' : 'oxblood'} size={30} /></span>
+                    </div>
+                    <div className="brand-serif mt-5 w-full truncate text-center text-[18px] text-[var(--ink)]">{b.name.split(' ')[0]}</div>
+                    <div className="text-[12px] text-[var(--mute)]">{b.clientRetentionRate}% come back</div>
+                    <motion.div className="mt-2 flex w-full flex-col items-center overflow-hidden rounded-t-[16px] pt-3" style={{ background: bg[0], boxShadow: `inset 0 1px 0 rgba(255,255,255,.35), inset 0 -4px 0 ${bg[1]}`, color: bg[2] }}
+                      initial={{ height: 0 }} animate={{ height: h }} transition={{ duration: 0.7, ease, delay: 0.3 + place * 0.08 }}>
+                      <span className="serif-num text-[30px] leading-none">{b.totalVisits}</span>
+                      <span className="eyebrow-fine mt-1 opacity-75">sittings</span>
+                    </motion.div>
+                  </div>
+                );
+              })}
+            </div>
+            <ol className="mt-3 divide-y divide-[rgba(45,27,20,.08)]">
+              {board.slice(3, 6).map((b, i) => (
+                <li key={b._id} className="flex items-center gap-3 py-2.5">
+                  <span className="serif-num w-6 text-center text-[17px] italic text-[var(--faint)]">{i + 4}</span>
+                  <Avatar name={b.name} size={32} />
+                  <span className="brand-serif min-w-0 flex-1 truncate text-[16px] text-[var(--ink)]">{b.name}</span>
+                  <span className="hidden text-[12.5px] font-bold text-[var(--mute)] sm:inline">{b.clientRetentionRate}% back</span>
+                  <span className="serif-num w-12 text-right text-[18px] text-[var(--ink)]">{b.totalVisits}</span>
+                </li>
+              ))}
+            </ol>
+          </Panel>
+        </Rise>
+        </div>
+        <aside className="min-w-0 space-y-6">
+        <Rise i={2} className="">
+          <div className="relative flex h-full min-h-[420px] flex-col overflow-hidden rounded-[18px] bg-[var(--forest)] text-white shadow-[0_24px_48px_-28px_rgba(16,37,31,.7)]">
             <Pole h={5} className="relative z-10" />
             <Image src="/images/barber-tools.jpg" alt="" fill sizes="(min-width:1024px) 400px, 100vw" className="object-cover opacity-30 mix-blend-luminosity" />
             <div className="absolute inset-0 bg-gradient-to-b from-[var(--forest)]/70 via-[var(--forest)]/85 to-[var(--forest)]" />
@@ -316,39 +381,11 @@ export default function AdminDashboard() {
             </div>
           </div>
         </Rise>
-
-        {/* Revenue / visits with a switch */}
-        <Rise i={5} className="lg:col-span-8">
-          <div className="card h-full p-6 sm:p-7">
-            <div className="flex flex-wrap items-start justify-between gap-3">
-              <div>
-                <h3 className="panel-title text-[21px] text-[var(--ink)]">The last thirty days</h3>
-                <div className="serif-num mt-2 text-[44px] leading-none text-[var(--ink)]">{metric === 'revenue' ? mad(sumRev) : `${sumVis} visits`}</div>
-              </div>
-              <div className="relative grid grid-cols-2 rounded-full bg-[rgba(45,27,20,.06)] p-1">
-                {(['revenue', 'visits'] as const).map((m) => (
-                  <button key={m} onClick={() => setMetric(m)} className={`relative z-10 h-9 rounded-full px-5 text-[13.5px] font-medium capitalize transition-colors ${metric === m ? 'text-[var(--forest)]' : 'text-[var(--mute)]'}`}>
-                    {metric === m && <motion.span layoutId="seg" className="absolute inset-0 -z-10 rounded-full bg-white shadow-[0_1px_2px_rgba(45,27,20,.12),0_4px_10px_-4px_rgba(45,27,20,.2)]" transition={{ type: 'spring', stiffness: 500, damping: 36 }} />}
-                    {m}
-                  </button>
-                ))}
-              </div>
-            </div>
-            <div className="mt-6"><Bars data={series} metric={metric} /></div>
-            <div className="mt-4 flex gap-5 text-[12.5px] font-bold text-[var(--mute)]">
-              <span className="inline-flex items-center gap-1.5"><i className="h-3 w-3 rounded-[4px] bg-[#DCCDB4]" />Weekday</span>
-              <span className="inline-flex items-center gap-1.5"><i className="h-3 w-3 rounded-[4px] bg-[var(--leaf)]" />Weekend</span>
-              <span className="inline-flex items-center gap-1.5"><i className="h-3 w-3 rounded-[4px] bg-[var(--clay)]" />Today</span>
-            </div>
-          </div>
-        </Rise>
-
-        {/* Requests inbox */}
-        <Rise i={4} className="lg:col-span-6">
+        <Rise i={4} className="">
           <Panel title="At the door" kicker="Requests waiting for your word" className="h-full">
             <ul className="space-y-3">
               <AnimatePresence initial={false}>
-                {requests.slice(0, 3).map((b) => {
+                {requests.slice(0, 2).map((b) => {
                   const h = handled[b._id];
                   return (
                     <motion.li key={b._id} layout initial={{ opacity: 0, y: 6 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, height: 0 }}
@@ -385,50 +422,10 @@ export default function AdminDashboard() {
             </ul>
           </Panel>
         </Rise>
-
-        {/* Team podium */}
-        <Rise i={6} className="lg:col-span-6">
-          <Panel title="The bench this month" action={{ label: 'Ranking', href: '/admin/leaderboard' }} className="h-full">
-            <div className="relative flex items-end justify-center gap-3 overflow-hidden rounded-[18px] bg-[radial-gradient(120%_90%_at_50%_0%,#F5ECDA,#FBF6EE_60%,#FFFDF9)] px-3 pt-6 ring-1 ring-[rgba(45,27,20,.05)]">
-              <Seal size={300} ink="#C9A66A" className="pointer-events-none absolute -top-24 left-1/2 -translate-x-1/2 opacity-[0.10]" />
-              {podium.map((b) => {
-                const place = (board.indexOf(b) + 1) as 1 | 2 | 3;
-                const h = { 1: 132, 2: 104, 3: 88 }[place];
-                const bg = { 1: ['linear-gradient(180deg,#E2CC9C,#C9A66A)', '#B8955A', '#3A2614'], 2: ['linear-gradient(180deg,#2E5A4D,#1B3B36)', '#10251F', '#F3E7CF'], 3: ['linear-gradient(180deg,#A3384A,#7A1F2D)', '#5E1622', '#F8EAD8'] }[place];
-                return (
-                  <div key={b._id} className="flex w-full max-w-[124px] flex-col items-center">
-                    
-                    <div className="relative">
-                      <span className="block rounded-full p-[3px]" style={{ background: bg[1] }}><Avatar name={b.name} size={place === 1 ? 58 : 46} /></span>
-                      <span className="absolute -bottom-3 left-1/2 -translate-x-1/2"><Medal n={place} tone={place === 1 ? 'champagne' : place === 2 ? 'green' : 'oxblood'} size={30} /></span>
-                    </div>
-                    <div className="brand-serif mt-5 w-full truncate text-center text-[18px] text-[var(--ink)]">{b.name.split(' ')[0]}</div>
-                    <div className="text-[12px] text-[var(--mute)]">{b.clientRetentionRate}% come back</div>
-                    <motion.div className="mt-2 flex w-full flex-col items-center overflow-hidden rounded-t-[16px] pt-3" style={{ background: bg[0], boxShadow: `inset 0 1px 0 rgba(255,255,255,.35), inset 0 -4px 0 ${bg[1]}`, color: bg[2] }}
-                      initial={{ height: 0 }} animate={{ height: h }} transition={{ duration: 0.7, ease, delay: 0.3 + place * 0.08 }}>
-                      <span className="serif-num text-[30px] leading-none">{b.totalVisits}</span>
-                      <span className="eyebrow-fine mt-1 opacity-75">sittings</span>
-                    </motion.div>
-                  </div>
-                );
-              })}
-            </div>
-            <ol className="mt-3 divide-y divide-[rgba(45,27,20,.08)]">
-              {board.slice(3, 6).map((b, i) => (
-                <li key={b._id} className="flex items-center gap-3 py-2.5">
-                  <span className="serif-num w-6 text-center text-[17px] italic text-[var(--faint)]">{i + 4}</span>
-                  <Avatar name={b.name} size={32} />
-                  <span className="brand-serif min-w-0 flex-1 truncate text-[16px] text-[var(--ink)]">{b.name}</span>
-                  <span className="hidden text-[12.5px] font-bold text-[var(--mute)] sm:inline">{b.clientRetentionRate}% back</span>
-                  <span className="serif-num w-12 text-right text-[18px] text-[var(--ink)]">{b.totalVisits}</span>
-                </li>
-              ))}
-            </ol>
-          </Panel>
-        </Rise>
-
-        {/* Service mix */}
-        <Rise i={7} className="lg:col-span-12">
+        </aside>
+      </div>
+      <div className="mt-6">
+        <Rise i={7} className="">
           <Panel title="What's asked for" kicker="Share of sittings this month" action={{ label: 'Edit services', href: '/admin/services' }} className="h-full">
             <div className="flex h-3 overflow-hidden rounded-full">
               {services.slice(0, 5).map((s, i) => (
