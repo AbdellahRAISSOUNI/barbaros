@@ -65,3 +65,43 @@ export function Stamp({ size = 54, turn = -8, color = BRAND.oxblood, label }: { 
     </span>
   );
 }
+
+/* A struck medallion in the house style: scalloped rim, fine rings, Fraunces numeral. */
+export function Medal({ n, tone = 'green', locked = false, size = 56, label }: { n: number | string; tone?: 'green' | 'oxblood' | 'champagne' | 'walnut'; locked?: boolean; size?: number; label?: string }) {
+  const id = useId().replace(/:/g, '');
+  const pal = {
+    green: ['#2E5A4D', '#1B3B36', '#F3E7CF'],
+    oxblood: ['#A3384A', '#7A1F2D', '#F8EAD8'],
+    champagne: ['#E2CC9C', '#B8955A', '#3A2614'],
+    walnut: ['#5A4030', '#2D1B14', '#EBD9B8'],
+  }[tone];
+  const [hi, lo, ink] = locked ? ['#EEE6D9', '#DCCFBD', '#A69684'] : pal;
+  const pts = Array.from({ length: 48 }, (_, i) => {
+    const a = (i / 48) * Math.PI * 2, r = i % 2 ? 46 : 49;
+    return `${50 + r * Math.cos(a)},${50 + r * Math.sin(a)}`;
+  }).join(' ');
+  return (
+    <svg width={size} height={size} viewBox="0 0 100 100" aria-label={label} className="drop-shadow-[0_6px_10px_rgba(45,27,20,.18)]">
+      <defs>
+        <radialGradient id={`m${id}`} cx="35%" cy="28%" r="80%"><stop offset="0" stopColor={hi} /><stop offset="1" stopColor={lo} /></radialGradient>
+        <linearGradient id={`s${id}`} x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor="#fff" stopOpacity=".45" /><stop offset=".5" stopColor="#fff" stopOpacity="0" /></linearGradient>
+      </defs>
+      <polygon points={pts} fill={`url(#m${id})`} />
+      <circle cx="50" cy="50" r="38" fill="none" stroke={ink} strokeOpacity=".55" strokeWidth="1.2" />
+      <circle cx="50" cy="50" r="34" fill="none" stroke={ink} strokeOpacity=".3" strokeWidth=".8" strokeDasharray="1.6 2.4" />
+      <text x="50" y="61" textAnchor="middle" fill={ink} fontSize={String(n).length > 2 ? 26 : 32} fontStyle="italic" fontFamily="var(--font-brand), serif" fontWeight="500">{n}</text>
+      <ellipse cx="50" cy="30" rx="34" ry="20" fill={`url(#s${id})`} />
+    </svg>
+  );
+}
+
+/* A short section rule with the seal dot, used under eyebrows. */
+export function Flourish({ className = '' }: { className?: string }) {
+  return (
+    <svg viewBox="0 0 120 8" className={`h-2 w-[84px] ${className}`} aria-hidden>
+      <path d="M0 4h50M70 4h50" stroke="currentColor" strokeWidth="1" />
+      <circle cx="60" cy="4" r="3" fill="none" stroke="currentColor" strokeWidth="1" />
+      <circle cx="60" cy="4" r="1" fill="currentColor" />
+    </svg>
+  );
+}

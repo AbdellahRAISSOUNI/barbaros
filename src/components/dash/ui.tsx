@@ -69,10 +69,10 @@ export function Panel({
   return (
     <section className={`card min-w-0 ${className}`}>
       {(title || action) && (
-        <header className="flex items-center justify-between gap-4 px-5 pb-3 pt-5 sm:px-6">
+        <header className="flex items-end justify-between gap-4 px-5 pb-4 pt-6 sm:px-7">
           <div className="min-w-0">
-            {title && <h2 className="text-[16px] leading-tight text-[var(--ink)]">{title}</h2>}
-            {kicker && <div className="mt-1 text-[13px] text-[var(--mute)]">{kicker}</div>}
+            {title && <h2 className="panel-title text-[21px] leading-tight text-[var(--ink)]">{title}</h2>}
+            {kicker && <div className="mt-1 text-[13.5px] text-[var(--mute)]">{kicker}</div>}
           </div>
           {action && (
             <Link href={action.href} className="group inline-flex shrink-0 items-center gap-1 text-[13px] font-medium text-[var(--mute)] hover:text-[var(--ink)]">

@@ -7,7 +7,7 @@ import Image from 'next/image';
 import { motion } from 'framer-motion';
 import { CalendarPlus, Clock, QrCode, ArrowRight, Check, Lock, Repeat, User2, Ticket, CalendarDays, Gift } from 'lucide-react';
 import { Rise, PageHeader, Btn, Panel, Pill, Avatar, mad, ease } from '@/components/dash/ui';
-import { Seal, Stamp, Pole } from '@/components/dash/brand';
+import { Seal, Stamp, Pole, Medal, Flourish } from '@/components/dash/brand';
 import { GiftArt, BadgeArt, Storefront, ServiceGlyph, glyphFor, ScissorsArt, RazorArt, TowelArt, CouponArt } from '@/components/dash/art';
 
 interface LoyaltyStatus {
@@ -126,43 +126,45 @@ function Rhythm({ visits }: { visits: any[] }) {
 /* ---------- reward card with state ---------- */
 
 function RewardCard({ r, i, state, progress, selected }: { r: any; i: number; state: 'ready' | 'progress' | 'locked'; progress: number; selected: boolean }) {
-  const Art = (/ritual/i.test(r.name) ? GiftArt : /%|off/i.test(r.name) ? CouponArt : /beard|shave/i.test(r.name) ? RazorArt : /cut/i.test(r.name) ? ScissorsArt : TowelArt) as any;
-  const pct = Math.min(100, Math.round((progress / r.visitsRequired) * 100));
-  const C = 2 * Math.PI * 17;
+  const tone = state === 'ready' ? 'var(--clay)' : state === 'progress' ? 'var(--forest)' : 'var(--faint)';
   return (
-    <div className={`relative flex w-[232px] shrink-0 snap-start flex-col overflow-hidden rounded-[20px] border-2 bg-white sm:w-auto ${state === 'ready' ? 'border-[var(--sun)] shadow-[0_4px_0_var(--sun-dark)]' : 'border-[var(--rule)] shadow-[0_4px_0_var(--rule)]'}`}>
-      <div className={`relative flex h-[120px] items-center justify-center ${state === 'ready' ? 'bg-[var(--sun-tint)]' : state === 'progress' ? 'bg-[var(--leaf-tint)]' : 'bg-[var(--rule-2)]'}`}>
-        <div className={state === 'locked' ? 'opacity-35 grayscale' : ''}><Art size={78} /></div>
-        <span className="absolute left-3 top-3 rounded-full bg-white px-2.5 py-1 text-[11px] font-black uppercase tracking-wide text-[var(--ink-2)] shadow-[0_2px_0_var(--rule)]">{r.visitsRequired} visits</span>
-        {selected && <span className="absolute right-3 top-3 inline-flex items-center gap-1 rounded-full bg-[var(--forest)] px-2.5 py-1 text-[11px] font-black uppercase tracking-wide text-white"><Ticket className="h-3 w-3" strokeWidth={3} />Your goal</span>}
+    <motion.div initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.25 + i * 0.07, ease }}
+      className={`voucher relative flex w-[250px] shrink-0 snap-start flex-col overflow-hidden rounded-[18px] sm:w-auto ${state === 'locked' ? 'opacity-[.72]' : ''}`}>
+      <Pole h={4} className={state === 'locked' ? 'opacity-30 grayscale' : ''} />
+      <div className="relative flex items-start justify-between px-5 pt-5">
+        <div>
+          <div className="eyebrow-fine text-[var(--mute)]">After</div>
+          <div className="serif-num mt-1 text-[54px] leading-[.9]" style={{ color: tone }}>{r.visitsRequired}</div>
+          <div className="eyebrow-fine mt-1 text-[var(--mute)]">sittings</div>
+        </div>
+        <Seal size={58} ink={state === 'locked' ? '#CDBFAE' : state === 'ready' ? '#8B2635' : '#1B3B36'} className={state === 'ready' ? '' : 'opacity-60'} />
+        {selected && <span className="absolute right-4 top-[86px] rounded-full bg-[var(--forest)] px-2.5 py-1 text-[10.5px] font-semibold uppercase tracking-[0.14em] text-[#F3E7CF]">Your goal</span>}
       </div>
-      <div className="flex flex-1 flex-col p-4">
-        <div className="text-[16px] font-black leading-tight text-[var(--ink)]">{r.name}</div>
-        <div className="mt-1 line-clamp-2 text-[13px] font-semibold leading-snug text-[var(--mute)]">{r.description}</div>
-        <div className="mt-auto pt-4">
-          {state === 'ready' && <Btn href="/client/qrcode" variant="sun" size="sm" className="w-full">Use at the chair</Btn>}
+      <div className="relative mx-0 mt-5 h-3">
+        <span className="absolute -left-2.5 top-1/2 h-5 w-5 -translate-y-1/2 rounded-full bg-[var(--paper)] shadow-[inset_-1px_0_0_rgba(45,27,20,.08)]" />
+        <span className="absolute -right-2.5 top-1/2 h-5 w-5 -translate-y-1/2 rounded-full bg-[var(--paper)] shadow-[inset_1px_0_0_rgba(45,27,20,.08)]" />
+        <span className="absolute left-4 right-4 top-1/2 border-t border-dashed border-[rgba(45,27,20,.18)]" />
+      </div>
+      <div className="flex flex-1 flex-col px-5 pb-5 pt-3">
+        <div className="brand-serif text-[20px] leading-tight text-[var(--ink)]">{r.name}</div>
+        <div className="mt-1 line-clamp-2 text-[13px] leading-snug text-[var(--mute)]">{r.description}</div>
+        <div className="mt-auto pt-5">
+          {state === 'ready' && <Btn href="/client/qrcode" variant="leaf" size="sm" className="w-full">Use at the chair</Btn>}
           {state === 'progress' && (
-            <div className="flex items-center gap-3">
-              <svg width="44" height="44" viewBox="0 0 44 44" className="-rotate-90">
-                <circle cx="22" cy="22" r="17" fill="none" stroke="var(--rule-2)" strokeWidth="6" />
-                <motion.circle cx="22" cy="22" r="17" fill="none" stroke="var(--leaf)" strokeWidth="6" strokeLinecap="round" strokeDasharray={C}
-                  initial={{ strokeDashoffset: C }} animate={{ strokeDashoffset: C * (1 - pct / 100) }} transition={{ duration: 1.1, ease, delay: 0.3 }} />
-              </svg>
-              <div>
-                <div className="num text-[15px] font-black text-[var(--ink)]">{progress}<span className="text-[var(--mute)]">/{r.visitsRequired}</span></div>
-                <div className="text-[12.5px] font-bold text-[var(--leaf-dark)]">{r.visitsRequired - progress} to go</div>
+            <div>
+              <div className="flex gap-[5px]">
+                {Array.from({ length: r.visitsRequired }).map((_, k) => (
+                  <motion.span key={k} initial={{ scale: 0 }} animate={{ scale: 1 }} transition={{ delay: 0.5 + k * 0.04, type: 'spring', stiffness: 400, damping: 18 }}
+                    className={`h-2.5 flex-1 rounded-full ${k < progress ? 'bg-[var(--forest)]' : 'bg-[rgba(45,27,20,.08)]'}`} />
+                ))}
               </div>
+              <div className="mt-2 flex justify-between text-[12.5px]"><span className="text-[var(--mute)]">{progress} of {r.visitsRequired}</span><span className="font-medium text-[var(--forest)]">{r.visitsRequired - progress} to go</span></div>
             </div>
           )}
-          {state === 'locked' && (
-            <div className="flex items-center gap-2.5 text-[13px] font-bold text-[var(--mute)]">
-              <span className="flex h-9 w-9 items-center justify-center rounded-full bg-[var(--rule-2)]"><Lock className="h-4 w-4" strokeWidth={2.6} /></span>
-              Pick it after your current goal
-            </div>
-          )}
+          {state === 'locked' && <div className="flex items-center gap-2 text-[12.5px] text-[var(--mute)]"><Lock className="h-3.5 w-3.5" strokeWidth={1.8} />Opens after your current goal</div>}
         </div>
       </div>
-    </div>
+    </motion.div>
   );
 }
 /* ---------- loading skeleton ---------- */
@@ -357,33 +359,33 @@ export default function ClientDashboardPage() {
           <div className="card flex h-full flex-col overflow-hidden p-0">
             {next ? (
               <>
-                <div className="relative h-[168px] sm:h-[188px]">
+                <div className="relative h-[196px] sm:h-[220px]">
                   <Image src="/images/barber-chair.jpg" alt="" fill sizes="(min-width:1024px) 480px, 100vw" className="object-cover" priority />
                   <div className="absolute inset-0 bg-gradient-to-t from-[#143229] via-[#143229]/35 to-transparent" />
-                  <div className="absolute left-4 top-4 flex h-[64px] w-[58px] flex-col items-center justify-center rounded-[14px] bg-[var(--paper)] shadow-[0_4px_0_rgba(0,0,0,.3)]">
+                  <div className="absolute left-4 top-4 flex h-[64px] w-[58px] flex-col items-center justify-center rounded-[14px] bg-[#FFFCF7]/95 shadow-[0_10px_24px_-10px_rgba(0,0,0,.6)] backdrop-blur">
                     <span className="text-[11px] font-black uppercase tracking-wide text-[var(--clay)]">{new Date(next.preferredDate).toLocaleDateString('en-GB', { month: 'short' })}</span>
-                    <span className="num text-[26px] font-black leading-none text-[var(--ink)]">{new Date(next.preferredDate).getDate()}</span>
+                    <span className="serif-num text-[28px] leading-none text-[var(--ink)]">{new Date(next.preferredDate).getDate()}</span>
                   </div>
                   <div className="absolute right-4 top-4">{next.status === 'confirmed' ? <Pill tone="green"><Check className="mr-1 h-3.5 w-3.5" strokeWidth={3} /> Confirmed</Pill> : <Pill tone="brass">Awaiting the shop</Pill>}</div>
                   <div className="absolute bottom-4 left-5 right-5 text-white">
                     <div className="text-[12px] font-semibold uppercase tracking-[0.16em] text-white/70">Your next sitting</div>
-                    <div className="mt-0.5 text-[24px] font-black leading-tight">{new Date(next.preferredDate).toLocaleDateString('en-GB', { weekday: 'long' })} at {next.preferredTime}</div>
+                    <div className="brand-serif mt-1 text-[30px] leading-tight">{new Date(next.preferredDate).toLocaleDateString('en-GB', { weekday: 'long' })} at {next.preferredTime}</div>
                   </div>
                 </div>
-                <dl className="divide-y-2 divide-[var(--rule-2)] px-5">
+                <dl className="divide-y divide-[rgba(45,27,20,.08)] px-6">
                   {[
                     { icon: Repeat, k: 'Your usual', v: insights.fav ? insights.fav[0] : '—' },
                     { icon: User2, k: 'Last time with', v: insights.barber ? insights.barber[0] : '—', avatar: insights.barber?.[0] },
                     { icon: Ticket, k: 'On your card', v: <>Stop {Math.min(done + 1, goal)} of {goal}</> },
                   ].map((r) => (
                     <div key={r.k} className="flex items-center gap-3 py-3">
-                      <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-[11px] bg-[var(--leaf-tint)] text-[var(--leaf-dark)]"><r.icon className="h-[17px] w-[17px]" strokeWidth={2.5} /></span>
-                      <dt className="flex-1 text-[14px] font-bold text-[var(--mute)]">{r.k}</dt>
-                      <dd className="flex items-center gap-2 text-right text-[14.5px] font-black text-[var(--ink)]">{r.avatar && <Avatar name={r.avatar} size={24} />}{r.v}</dd>
+                      <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full ring-1 ring-[rgba(27,59,54,.18)] text-[var(--forest)]"><r.icon className="h-4 w-4" strokeWidth={1.6} /></span>
+                      <dt className="flex-1 text-[14px] text-[var(--mute)]">{r.k}</dt>
+                      <dd className="brand-serif flex items-center gap-2 text-right text-[17px] text-[var(--ink)]">{r.avatar && <Avatar name={r.avatar} size={24} />}{r.v}</dd>
                     </div>
                   ))}
                 </dl>
-                <div className="mt-auto grid grid-cols-[auto_1fr_1fr] gap-2.5 p-5 pt-3">
+                <div className="mt-auto grid grid-cols-[auto_1fr_1fr] gap-2.5 p-6 pt-3">
                   <Btn href="/client/reservations" variant="light" size="md" icon={CalendarDays} className="!px-3.5"><span className="sr-only">Add to calendar</span></Btn>
                   <Btn href="/client/reservations" variant="light">Reschedule</Btn>
                   <Btn href="/client/qrcode" variant="leaf" icon={QrCode}>Check in</Btn>
@@ -418,9 +420,9 @@ export default function ClientDashboardPage() {
                     { k: 'Usual chair', v: insights.barber ? insights.barber[0].split(' ')[0] : '—', tone: 'forest' },
                     { k: 'Per visit', v: insights.spend ? mad(insights.spend) : '—', tone: 'sun' },
                   ].map((s) => (
-                    <div key={s.k} className="rounded-[16px] bg-[var(--paper)] p-3.5">
-                      <div className="text-[11.5px] font-extrabold uppercase tracking-[0.06em] text-[var(--mute)]">{s.k}</div>
-                      <div className={`mt-1 text-[18px] font-black leading-tight ${s.tone === 'clay' ? 'text-[var(--clay-dark)]' : s.tone === 'leaf' ? 'text-[var(--leaf-dark)]' : s.tone === 'sun' ? 'text-[var(--sun-dark)]' : 'text-[var(--forest)]'}`}>{s.v}</div>
+                    <div key={s.k} className="rounded-[14px] bg-[linear-gradient(180deg,#F7F0E4,#F3EADC)] p-4 ring-1 ring-[rgba(45,27,20,.05)]">
+                      <div className="eyebrow-fine text-[var(--mute)]">{s.k}</div>
+                      <div className={`serif-num mt-1.5 whitespace-nowrap text-[21px] leading-tight ${s.tone === 'clay' ? 'text-[var(--clay-dark)]' : s.tone === 'leaf' ? 'text-[var(--leaf-dark)]' : s.tone === 'sun' ? 'text-[var(--sun-dark)]' : 'text-[var(--forest)]'}`}>{s.v}</div>
                     </div>
                   ))}
                 </div>
@@ -452,14 +454,15 @@ export default function ClientDashboardPage() {
           <Panel title="The ledger" action={{ label: 'Full history', href: '/client/history' }} className="h-full">
             {insights.sorted.length ? (
               <ol className="relative">
-                <span className="absolute bottom-6 left-[21px] top-6 w-[2px] bg-[var(--rule-2)]" />
+                <span className="absolute bottom-7 left-[27px] top-7 w-px bg-[rgba(45,27,20,.12)]" />
                 {insights.sorted.slice(0, 5).map((v, i) => (
-                  <motion.li key={v._id} initial={{ opacity: 0, x: -8 }} animate={{ opacity: 1, x: 0 }} transition={{ delay: 0.35 + i * 0.06, ease }} className="relative flex items-center gap-4 py-2.5">
-                    <span className={`relative z-10 flex h-[44px] w-[44px] shrink-0 items-center justify-center rounded-[14px] ${v.rewardRedeemed ? 'bg-[var(--sun)] shadow-[0_3px_0_var(--sun-dark)]' : 'bg-[var(--leaf)] shadow-[0_3px_0_var(--leaf-dark)]'}`}>
-                      <ServiceGlyph kind={glyphFor(svcNames(v))} size={20} />
+                  <motion.li key={v._id} initial={{ opacity: 0, x: -8 }} animate={{ opacity: 1, x: 0 }} transition={{ delay: 0.35 + i * 0.06, ease }} className="relative flex items-center gap-4 py-3">
+                    <span className={`relative z-10 flex h-[56px] w-[56px] shrink-0 flex-col items-center justify-center rounded-full ${v.rewardRedeemed ? 'bg-[var(--sun-tint)] text-[var(--sun-dark)] ring-1 ring-[var(--sun)]' : 'bg-[#FFFCF7] text-[var(--ink)] ring-1 ring-[rgba(45,27,20,.12)]'} shadow-[0_6px_14px_-8px_rgba(45,27,20,.35)]`}>
+                      <span className="serif-num text-[21px] leading-none">{new Date(v.visitDate).getDate()}</span>
+                      <span className="text-[9.5px] font-semibold uppercase tracking-[0.14em] opacity-70">{new Date(v.visitDate).toLocaleDateString('en-GB', { month: 'short' })}</span>
                     </span>
                     <div className="min-w-0 flex-1">
-                      <div className="truncate text-[15.5px] font-black text-[var(--ink)]">{svcNames(v)}</div>
+                      <div className="brand-serif truncate text-[17px] text-[var(--ink)]">{svcNames(v)}</div>
                       <div className="mt-0.5 flex items-center gap-1.5 truncate text-[13px] font-bold text-[var(--mute)]">
                         <Avatar name={v.barber || 'B'} size={18} /> {v.barber?.split(' ')[0]} · {dayFmt(v.visitDate)}{svcMinutes(v) ? <> · <Clock className="h-3 w-3" strokeWidth={2.8} />{svcMinutes(v)} min</> : null}
                       </div>
@@ -469,8 +472,8 @@ export default function ClientDashboardPage() {
                         <span className="inline-flex items-center rounded-full bg-[var(--sun-tint)] px-2.5 py-1 text-[12px] font-black text-[var(--sun-dark)]">Reward used</span>
                       ) : (
                         <>
-                          <div className="num text-[15px] font-black text-[var(--ink)]">{mad(v.totalPrice)}</div>
-                          <div className="text-[11.5px] font-black text-[var(--leaf)]">+1 stop</div>
+                          <div className="serif-num text-[18px] text-[var(--ink)]">{mad(v.totalPrice)}</div>
+                          <div className="mt-0.5 inline-flex items-center gap-1 text-[11px] font-medium text-[var(--clay)]"><Stamp size={14} turn={-8} /> stamped</div>
                         </>
                       )}
                     </div>
@@ -492,30 +495,29 @@ export default function ClientDashboardPage() {
                 return (
                   <div key={b.n} className="flex flex-col items-center text-center">
                     <div className="relative">
-                      <BadgeArt n={b.n} tone={b.tone} locked={!got} size={56} />
-                      {!got && <span className="absolute -bottom-0.5 -right-0.5 flex h-5 w-5 items-center justify-center rounded-full border-2 border-white bg-[var(--rule)]"><Lock className="h-2.5 w-2.5 text-[var(--mute)]" strokeWidth={3} /></span>}
+                      <Medal n={b.n} tone={(['green', 'champagne', 'oxblood', 'walnut', 'champagne'] as const)[BADGES.indexOf(b)]} locked={!got} size={62} />
                     </div>
-                    <div className={`mt-1.5 text-[11.5px] font-extrabold leading-tight ${got ? 'text-[var(--ink)]' : 'text-[var(--mute)]'}`}>{b.name}</div>
+                    <div className={`brand-serif mt-2 text-[13.5px] leading-tight ${got ? 'text-[var(--ink)]' : 'text-[var(--faint)]'}`}>{b.name}</div>
                   </div>
                 );
               })}
             </div>
             {nextBadge && (
-              <div className="mt-5 flex items-center gap-3.5 rounded-[16px] bg-[var(--paper)] p-3.5">
-                <BadgeArt n={nextBadge.n} tone={nextBadge.tone} size={44} />
+              <div className="mt-6 flex items-center gap-4 rounded-[16px] bg-[linear-gradient(180deg,#F7F0E4,#F2E9DA)] p-4 ring-1 ring-[rgba(45,27,20,.06)]">
+                <Medal n={nextBadge.n} tone="walnut" size={48} />
                 <div className="min-w-0 flex-1">
                   <div className="flex items-baseline justify-between text-[14px] font-black">
-                    <span className="text-[var(--ink)]">{nextBadge.name}</span>
-                    <span className="num text-[13px] text-[var(--mute)]">{total}/{nextBadge.n}</span>
+                    <span className="brand-serif text-[17px] font-normal text-[var(--ink)]">Next: {nextBadge.name}</span>
+                    <span className="serif-num text-[15px] font-normal text-[var(--mute)]">{total}/{nextBadge.n}</span>
                   </div>
-                  <div className="mt-2 h-3 overflow-hidden rounded-full bg-white shadow-[inset_0_0_0_2px_var(--rule-2)]">
-                    <motion.div className="h-full rounded-full bg-[var(--clay)]" initial={{ width: 0 }} animate={{ width: `${Math.round((total / nextBadge.n) * 100)}%` }} transition={{ duration: 1, ease, delay: 0.4 }} />
+                  <div className="mt-2.5 h-1.5 overflow-hidden rounded-full bg-[rgba(45,27,20,.08)]">
+                    <motion.div className="h-full rounded-full bg-[linear-gradient(90deg,var(--clay),#B4485A)]" initial={{ width: 0 }} animate={{ width: `${Math.round((total / nextBadge.n) * 100)}%` }} transition={{ duration: 1, ease, delay: 0.4 }} />
                   </div>
                   <div className="mt-1.5 text-[12.5px] font-bold text-[var(--mute)]">{nextBadge.n - total} more visits</div>
                 </div>
               </div>
             )}
-            <Link href="/client/history" className="mt-4 inline-flex items-center gap-1 text-[13px] font-black uppercase tracking-wide text-[var(--leaf)] hover:text-[var(--leaf-dark)]">How badges work <ArrowRight className="h-4 w-4" strokeWidth={2.6} /></Link>
+            <Link href="/client/history" className="mt-4 inline-flex items-center gap-1 text-[13px] font-medium text-[var(--mute)] hover:text-[var(--ink)]">How chair ranks work <ArrowRight className="h-3.5 w-3.5" strokeWidth={2} /></Link>
           </Panel>
         </Rise>
       </div>

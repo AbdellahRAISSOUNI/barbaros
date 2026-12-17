@@ -4,7 +4,7 @@ import { useEffect, useMemo, useState } from 'react';
 import Image from 'next/image';
 import { motion, AnimatePresence } from 'framer-motion';
 import { ScanLine, MessageCircle, Phone, Check, ArrowUpRight, ArrowDownRight, Quote, UserRound, Clock3 } from 'lucide-react';
-import { Seal, Pole } from '@/components/dash/brand';
+import { Seal, Pole, Medal } from '@/components/dash/brand';
 import { Rise, PageHeader, Btn, Panel, Avatar, mad, ease } from '@/components/dash/ui';
 import { MedalArt, ServiceGlyph, glyphFor } from '@/components/dash/art';
 
@@ -40,16 +40,16 @@ function Spark({ values, color, fill }: { values: number[]; color: string; fill:
 function Kpi({ label, value, unit, delta, values, color, fill, meter }: { label: string; value: React.ReactNode; unit?: string; delta?: number | null; values?: number[]; color: string; fill: string; meter?: number }) {
   const up = (delta ?? 0) >= 0;
   return (
-    <div className="card flex flex-col p-4 sm:p-5">
+    <div className="card flex flex-col p-5 sm:p-6">
       <div className="flex items-center justify-between gap-2">
-        <span className="text-[12px] font-extrabold uppercase tracking-[0.07em] text-[var(--mute)]">{label}</span>
+        <span className="eyebrow-fine text-[var(--mute)]">{label}</span>
         {delta != null && (
           <span className={`inline-flex items-center gap-0.5 rounded-full px-2 py-0.5 text-[12px] font-black ${up ? 'bg-[var(--leaf-tint)] text-[var(--leaf-dark)]' : 'bg-[var(--clay-tint)] text-[var(--clay-dark)]'}`}>
             {up ? <ArrowUpRight className="h-3.5 w-3.5" strokeWidth={3} /> : <ArrowDownRight className="h-3.5 w-3.5" strokeWidth={3} />}{Math.abs(delta)}%
           </span>
         )}
       </div>
-      <div className="serif-num mt-2 text-[32px] leading-none text-[var(--ink)] sm:text-[36px]">{value}{unit && <span className="ml-1 text-[13px] font-medium text-[var(--mute)]">{unit}</span>}</div>
+      <div className="serif-num mt-3 text-[36px] leading-none text-[var(--ink)] sm:text-[42px]">{value}{unit && <span className="ml-1 text-[13px] font-medium text-[var(--mute)]">{unit}</span>}</div>
       <div className="mt-3">{meter != null ? (
         <div className="flex h-[44px] items-end gap-[4px]">
           {Array.from({ length: 10 }).map((_, i) => (
@@ -92,7 +92,7 @@ function Bars({ data, metric }: { data: Point[]; metric: 'revenue' | 'visits' })
                 <motion.div
                   key={metric}
                   className="w-full rounded-t-[6px] rounded-b-[2px]"
-                  style={{ background: today ? 'var(--clay)' : weekend ? 'var(--leaf)' : '#B9D6C6', boxShadow: today ? 'inset 0 -3px 0 var(--clay-dark)' : weekend ? 'inset 0 -3px 0 var(--leaf-dark)' : 'none' }}
+                  style={{ background: today ? 'var(--clay)' : weekend ? 'var(--leaf)' : '#DCCDB4', boxShadow: 'inset 0 1px 0 rgba(255,255,255,.35)' }}
                   initial={{ height: 0 }} animate={{ height: `${(d[metric] / top) * 100}%` }} transition={{ duration: 0.6, ease, delay: 0.05 + i * 0.01 }}
                   title={`${fmtDay(d.date)}: ${metric === 'revenue' ? mad(d.revenue) : d.visits + ' visits'}`}
                 />
@@ -275,19 +275,19 @@ export default function AdminDashboard() {
             <Seal size={240} ink="#D9C39A" className="pointer-events-none absolute -bottom-20 -right-20 opacity-[0.09]" />
             <div className="relative flex flex-1 flex-col p-5 sm:p-6">
               <div className="flex items-center justify-between">
-                <span className="text-[12px] font-semibold uppercase tracking-[0.16em] text-[var(--sun)]">The shop today</span>
+                <span className="flex items-center gap-2.5"><Seal size={30} ink="#D9C39A" /><span className="brand-serif text-[20px] italic text-[#F3E7CF]">The shop today</span></span>
                 <span className="inline-flex items-center gap-1.5 rounded-full bg-white/12 px-2.5 py-1 text-[12px] font-black"><span className="h-2 w-2 rounded-full bg-[#7BE0A8] shadow-[0_0_0_3px_rgba(123,224,168,.25)]" />Open</span>
               </div>
               <div className="mt-4 flex items-center gap-5">
                 <div className="relative">
                   <Ring p={ringPct / 100} />
                   <div className="absolute inset-0 flex flex-col items-center justify-center">
-                    <span className="num text-[28px] font-black leading-none">{ringPct}%</span>
+                    <span className="serif-num text-[34px] leading-none">{ringPct}%</span>
                     <span className="mt-0.5 text-[11px] font-bold text-white/60">of a usual day</span>
                   </div>
                 </div>
                 <div className="min-w-0">
-                  <div className="num text-[30px] font-black leading-none">{mad(todayRev)}</div>
+                  <div className="serif-num text-[38px] leading-none text-[#F3E7CF]">{mad(todayRev)}</div>
                   <div className="mt-1.5 text-[13px] font-semibold leading-snug text-white/65">A usual day brings {mad(avgDay)}</div>
                 </div>
               </div>
@@ -295,10 +295,10 @@ export default function AdminDashboard() {
                 <div className="mt-6 flex items-center gap-3 rounded-[16px] bg-white/[0.08] p-3 ring-1 ring-white/10">
                   <Avatar name={nextUp.displayName} size={38} />
                   <div className="min-w-0 flex-1">
-                    <div className="text-[11px] font-black uppercase tracking-[0.08em] text-white/55">Next in the chair</div>
-                    <div className="truncate text-[15px] font-black">{nextUp.displayName}</div>
+                    <div className="eyebrow-fine text-white/55">Next in the chair</div>
+                    <div className="brand-serif truncate text-[18px]">{nextUp.displayName}</div>
                   </div>
-                  <span className="num rounded-[10px] bg-[var(--paper)] px-2.5 py-1.5 text-[15px] font-black text-[var(--forest)]">{nextUp.preferredTime}</span>
+                  <span className="serif-num rounded-[10px] bg-[#F3E7CF] px-3 py-1.5 text-[18px] text-[var(--forest)] shadow-[0_6px_14px_-6px_rgba(0,0,0,.5)]">{nextUp.preferredTime}</span>
                 </div>
               )}
               <div className="mt-auto grid grid-cols-3 gap-2 pt-4">
@@ -307,9 +307,9 @@ export default function AdminDashboard() {
                   { n: doneToday, k: 'done' },
                   { n: requests.length, k: 'to answer', hot: true },
                 ].map((t) => (
-                  <div key={t.k} className={`rounded-[14px] p-3 ${t.hot ? 'bg-[var(--sun)] text-[#4A3307] shadow-[0_4px_0_var(--sun-dark)]' : 'bg-white/10'}`}>
-                    <div className="num text-[24px] font-black leading-none">{t.n}</div>
-                    <div className={`mt-1 text-[12px] font-extrabold ${t.hot ? '' : 'text-white/65'}`}>{t.k}</div>
+                  <div key={t.k} className={`rounded-[14px] p-3.5 ${t.hot ? 'bg-[linear-gradient(180deg,#E2CC9C,#C9A66A)] text-[#3A2614] shadow-[0_10px_20px_-10px_rgba(0,0,0,.6),inset_0_1px_0_rgba(255,255,255,.5)]' : 'bg-white/[0.07] ring-1 ring-white/10'}`}>
+                    <div className="serif-num text-[30px] leading-none">{t.n}</div>
+                    <div className={`mt-1.5 text-[12px] ${t.hot ? 'font-medium' : 'text-white/60'}`}>{t.k}</div>
                   </div>
                 ))}
               </div>
@@ -319,16 +319,16 @@ export default function AdminDashboard() {
 
         {/* Revenue / visits with a switch */}
         <Rise i={5} className="lg:col-span-8">
-          <div className="card h-full p-5 sm:p-6">
+          <div className="card h-full p-6 sm:p-7">
             <div className="flex flex-wrap items-start justify-between gap-3">
               <div>
-                <h3 className="text-[19px] text-[var(--ink)]">Last 30 days</h3>
-                <div className="num mt-1 text-[30px] font-black leading-none text-[var(--ink)]">{metric === 'revenue' ? mad(sumRev) : `${sumVis} visits`}</div>
+                <h3 className="panel-title text-[21px] text-[var(--ink)]">The last thirty days</h3>
+                <div className="serif-num mt-2 text-[44px] leading-none text-[var(--ink)]">{metric === 'revenue' ? mad(sumRev) : `${sumVis} visits`}</div>
               </div>
-              <div className="relative grid grid-cols-2 rounded-[14px] bg-[var(--rule-2)] p-1">
+              <div className="relative grid grid-cols-2 rounded-full bg-[rgba(45,27,20,.06)] p-1">
                 {(['revenue', 'visits'] as const).map((m) => (
-                  <button key={m} onClick={() => setMetric(m)} className={`relative z-10 h-9 rounded-[11px] px-4 text-[13.5px] font-black capitalize transition-colors ${metric === m ? 'text-[var(--forest)]' : 'text-[var(--mute)]'}`}>
-                    {metric === m && <motion.span layoutId="seg" className="absolute inset-0 -z-10 rounded-[11px] bg-white shadow-[0_2px_0_var(--rule)]" transition={{ type: 'spring', stiffness: 500, damping: 36 }} />}
+                  <button key={m} onClick={() => setMetric(m)} className={`relative z-10 h-9 rounded-full px-5 text-[13.5px] font-medium capitalize transition-colors ${metric === m ? 'text-[var(--forest)]' : 'text-[var(--mute)]'}`}>
+                    {metric === m && <motion.span layoutId="seg" className="absolute inset-0 -z-10 rounded-full bg-white shadow-[0_1px_2px_rgba(45,27,20,.12),0_4px_10px_-4px_rgba(45,27,20,.2)]" transition={{ type: 'spring', stiffness: 500, damping: 36 }} />}
                     {m}
                   </button>
                 ))}
@@ -336,7 +336,7 @@ export default function AdminDashboard() {
             </div>
             <div className="mt-6"><Bars data={series} metric={metric} /></div>
             <div className="mt-4 flex gap-5 text-[12.5px] font-bold text-[var(--mute)]">
-              <span className="inline-flex items-center gap-1.5"><i className="h-3 w-3 rounded-[4px] bg-[#B9D6C6]" />Weekday</span>
+              <span className="inline-flex items-center gap-1.5"><i className="h-3 w-3 rounded-[4px] bg-[#DCCDB4]" />Weekday</span>
               <span className="inline-flex items-center gap-1.5"><i className="h-3 w-3 rounded-[4px] bg-[var(--leaf)]" />Weekend</span>
               <span className="inline-flex items-center gap-1.5"><i className="h-3 w-3 rounded-[4px] bg-[var(--clay)]" />Today</span>
             </div>
@@ -352,18 +352,19 @@ export default function AdminDashboard() {
                   const h = handled[b._id];
                   return (
                     <motion.li key={b._id} layout initial={{ opacity: 0, y: 6 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, height: 0 }}
-                      className={`rounded-[18px] border-2 p-3.5 transition-colors ${h === 'ok' ? 'border-[var(--leaf)] bg-[var(--leaf-tint)]' : 'border-[var(--rule)] bg-white'}`}>
+                      className={`relative overflow-hidden rounded-[16px] p-4 transition-colors ${h === 'ok' ? 'bg-[var(--leaf-tint)] ring-1 ring-[var(--leaf)]' : 'bg-[linear-gradient(180deg,#FFFFFF,#FCF8F1)] ring-1 ring-[rgba(45,27,20,.08)] shadow-[0_8px_18px_-14px_rgba(45,27,20,.4)]'}`}>
+                      <span className={`absolute inset-y-0 left-0 w-[3px] ${b.source === 'guest' ? 'bg-[var(--sun)]' : 'bg-[var(--forest)]'}`} />
                       <div className="flex items-center gap-3">
                         <Avatar name={b.displayName} size={40} />
                         <div className="min-w-0 flex-1">
                           <div className="flex items-center gap-2">
-                            <span className="truncate text-[15px] font-black text-[var(--ink)]">{b.displayName}</span>
+                            <span className="brand-serif truncate text-[18px] text-[var(--ink)]">{b.displayName}</span>
                             <span className={`shrink-0 rounded-full px-2 py-0.5 text-[10.5px] font-black uppercase tracking-wide ${b.source === 'guest' ? 'bg-[var(--rule-2)] text-[var(--mute)]' : 'bg-[var(--leaf-tint)] text-[var(--leaf-dark)]'}`}>{b.source === 'guest' ? 'Guest' : 'Member'}</span>
                           </div>
                           <div className="num mt-0.5 text-[13px] font-bold text-[var(--mute)]">{b.preferredDate === todayIso ? 'Today' : new Date(b.preferredDate).toLocaleDateString('en-GB', { weekday: 'short', day: 'numeric', month: 'short' })} at {b.preferredTime}</div>
                         </div>
                       </div>
-                      {b.notes && <div className="mt-2.5 flex gap-2 rounded-[12px] bg-[var(--paper)] px-3 py-2 text-[13.5px] font-semibold leading-snug text-[var(--ink-2)]"><Quote className="mt-0.5 h-3.5 w-3.5 shrink-0 text-[var(--clay)]" strokeWidth={3} />{b.notes}</div>}
+                      {b.notes && <div className="brand-serif mt-3 border-l border-[rgba(139,38,53,.35)] pl-3 text-[15px] italic leading-snug text-[var(--ink-2)]">&ldquo;{b.notes}&rdquo;</div>}
                       <div className="mt-3 grid grid-cols-2 gap-2">
                         {h === 'ok' ? (
                           <div className="col-span-2 flex h-9 items-center justify-center gap-1.5 text-[13.5px] font-black text-[var(--leaf-dark)]"><Check className="h-4 w-4" strokeWidth={3.2} />Confirmed, they'll get a message</div>
@@ -388,37 +389,38 @@ export default function AdminDashboard() {
         {/* Team podium */}
         <Rise i={6} className="lg:col-span-6">
           <Panel title="The bench this month" action={{ label: 'Ranking', href: '/admin/leaderboard' }} className="h-full">
-            <div className="relative flex items-end justify-center gap-3 rounded-[18px] bg-[linear-gradient(180deg,var(--paper),#fff)] px-3 pt-4">
+            <div className="relative flex items-end justify-center gap-3 overflow-hidden rounded-[18px] bg-[radial-gradient(120%_90%_at_50%_0%,#F5ECDA,#FBF6EE_60%,#FFFDF9)] px-3 pt-6 ring-1 ring-[rgba(45,27,20,.05)]">
+              <Seal size={300} ink="#C9A66A" className="pointer-events-none absolute -top-24 left-1/2 -translate-x-1/2 opacity-[0.10]" />
               {podium.map((b) => {
                 const place = (board.indexOf(b) + 1) as 1 | 2 | 3;
-                const h = { 1: 104, 2: 76, 3: 58 }[place];
-                const bg = { 1: ['var(--sun)', 'var(--sun-dark)', '#4A3307'], 2: ['var(--leaf-tint)', '#BFD8CB', 'var(--leaf-dark)'], 3: ['var(--clay-tint)', '#EBC3AE', 'var(--clay-dark)'] }[place];
+                const h = { 1: 132, 2: 104, 3: 88 }[place];
+                const bg = { 1: ['linear-gradient(180deg,#E2CC9C,#C9A66A)', '#B8955A', '#3A2614'], 2: ['linear-gradient(180deg,#2E5A4D,#1B3B36)', '#10251F', '#F3E7CF'], 3: ['linear-gradient(180deg,#A3384A,#7A1F2D)', '#5E1622', '#F8EAD8'] }[place];
                 return (
                   <div key={b._id} className="flex w-full max-w-[124px] flex-col items-center">
-                    {place === 1 && <svg width="34" height="20" viewBox="0 0 34 20" className="mb-1"><path d="M3 18L1 4l9 7 7-10 7 10 9-7-2 14z" fill="var(--sun)" stroke="var(--sun-dark)" strokeWidth="2" strokeLinejoin="round" /></svg>}
+                    
                     <div className="relative">
                       <span className="block rounded-full p-[3px]" style={{ background: bg[1] }}><Avatar name={b.name} size={place === 1 ? 58 : 46} /></span>
-                      <span className="absolute -bottom-2.5 left-1/2 -translate-x-1/2"><MedalArt place={place} size={28} /></span>
+                      <span className="absolute -bottom-3 left-1/2 -translate-x-1/2"><Medal n={place} tone={place === 1 ? 'champagne' : place === 2 ? 'green' : 'oxblood'} size={30} /></span>
                     </div>
-                    <div className="mt-4 w-full truncate text-center text-[14.5px] font-black text-[var(--ink)]">{b.name.split(' ')[0]}</div>
-                    <div className="text-[12px] font-bold text-[var(--mute)]">{b.clientRetentionRate}% come back</div>
-                    <motion.div className="mt-2 flex w-full flex-col items-center overflow-hidden rounded-t-[16px] pt-3" style={{ background: bg[0], boxShadow: `inset 0 -5px 0 ${bg[1]}`, color: bg[2] }}
+                    <div className="brand-serif mt-5 w-full truncate text-center text-[18px] text-[var(--ink)]">{b.name.split(' ')[0]}</div>
+                    <div className="text-[12px] text-[var(--mute)]">{b.clientRetentionRate}% come back</div>
+                    <motion.div className="mt-2 flex w-full flex-col items-center overflow-hidden rounded-t-[16px] pt-3" style={{ background: bg[0], boxShadow: `inset 0 1px 0 rgba(255,255,255,.35), inset 0 -4px 0 ${bg[1]}`, color: bg[2] }}
                       initial={{ height: 0 }} animate={{ height: h }} transition={{ duration: 0.7, ease, delay: 0.3 + place * 0.08 }}>
-                      <span className="num text-[24px] font-black leading-none">{b.totalVisits}</span>
-                      <span className="text-[11px] font-black uppercase tracking-wide">visits</span>
+                      <span className="serif-num text-[30px] leading-none">{b.totalVisits}</span>
+                      <span className="eyebrow-fine mt-1 opacity-75">sittings</span>
                     </motion.div>
                   </div>
                 );
               })}
             </div>
-            <ol className="mt-3 divide-y-2 divide-[var(--rule-2)]">
+            <ol className="mt-3 divide-y divide-[rgba(45,27,20,.08)]">
               {board.slice(3, 6).map((b, i) => (
                 <li key={b._id} className="flex items-center gap-3 py-2.5">
-                  <span className="num w-5 text-center text-[14px] font-black text-[var(--faint)]">{i + 4}</span>
+                  <span className="serif-num w-6 text-center text-[17px] italic text-[var(--faint)]">{i + 4}</span>
                   <Avatar name={b.name} size={32} />
-                  <span className="min-w-0 flex-1 truncate text-[14.5px] font-extrabold text-[var(--ink)]">{b.name}</span>
+                  <span className="brand-serif min-w-0 flex-1 truncate text-[16px] text-[var(--ink)]">{b.name}</span>
                   <span className="hidden text-[12.5px] font-bold text-[var(--mute)] sm:inline">{b.clientRetentionRate}% back</span>
-                  <span className="num w-10 text-right text-[14.5px] font-black text-[var(--ink)]">{b.totalVisits}</span>
+                  <span className="serif-num w-12 text-right text-[18px] text-[var(--ink)]">{b.totalVisits}</span>
                 </li>
               ))}
             </ol>
@@ -428,7 +430,7 @@ export default function AdminDashboard() {
         {/* Service mix */}
         <Rise i={7} className="lg:col-span-12">
           <Panel title="What's asked for" kicker="Share of sittings this month" action={{ label: 'Edit services', href: '/admin/services' }} className="h-full">
-            <div className="flex h-5 overflow-hidden rounded-full">
+            <div className="flex h-3 overflow-hidden rounded-full">
               {services.slice(0, 5).map((s, i) => (
                 <motion.div key={s.name} className="h-full first:rounded-l-full last:rounded-r-full" style={{ background: svcColors[i], marginRight: 3 }}
                   initial={{ width: 0 }} animate={{ width: `${(s.bookings / svcTotal) * 100}%` }} transition={{ duration: 0.8, ease, delay: 0.3 + i * 0.06 }} />
@@ -436,14 +438,14 @@ export default function AdminDashboard() {
             </div>
             <ul className="mt-5 grid gap-x-6 gap-y-2 sm:grid-cols-2 lg:grid-cols-5 lg:gap-x-4">
               {services.slice(0, 5).map((s, i) => (
-                <li key={s.name} className="flex items-center gap-3 py-1 lg:flex-col lg:items-start lg:gap-0">
+                <li key={s.name} className="flex items-center gap-3 py-1 lg:flex-col lg:items-start lg:gap-0 lg:border-l lg:border-[rgba(45,27,20,.08)] lg:pl-4 lg:first:border-0 lg:first:pl-0">
                   <div className="flex items-center gap-3 lg:w-full lg:justify-between">
-                    <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-[12px]" style={{ background: svcColors[i], boxShadow: '0 3px 0 rgba(0,0,0,.18)' }}><ServiceGlyph kind={glyphFor(s.name)} size={18} /></span>
-                    <span className="num hidden text-[22px] font-black text-[var(--ink)] lg:block">{Math.round((s.bookings / svcTotal) * 100)}%</span>
+                    <span className="h-3 w-3 shrink-0 rounded-full ring-4 ring-white" style={{ background: svcColors[i], boxShadow: '0 0 0 5px rgba(45,27,20,.06)' }} />
+                    <span className="serif-num hidden text-[40px] leading-none text-[var(--ink)] lg:block">{Math.round((s.bookings / svcTotal) * 100)}%</span>
                   </div>
                   <div className="min-w-0 flex-1 lg:mt-3">
-                    <div className="truncate text-[15px] font-black text-[var(--ink)]">{s.name}</div>
-                    <div className="num text-[12.5px] font-bold text-[var(--mute)]">{s.bookings} bookings · {mad(s.revenue)}</div>
+                    <div className="brand-serif truncate text-[18px] text-[var(--ink)]">{s.name}</div>
+                    <div className="num mt-0.5 text-[12.5px] text-[var(--mute)]">{s.bookings} bookings · {mad(s.revenue)}</div>
                   </div>
                   <span className="num text-[16px] font-black text-[var(--ink)] lg:hidden">{Math.round((s.bookings / svcTotal) * 100)}%</span>
                 </li>

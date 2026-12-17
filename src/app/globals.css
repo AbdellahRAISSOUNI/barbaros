@@ -316,3 +316,13 @@ body:not(.landing-page-active) {
 .stamp svg { mix-blend-mode: multiply; opacity: .92; }
 .perf { background-image: radial-gradient(circle, var(--rule) 1.4px, transparent 1.6px); background-size: 1px 9px; background-repeat: repeat-y; }
 .paper-grain { background-image: radial-gradient(rgba(45,27,20,.05) 1px, transparent 1px); background-size: 4px 4px; }
+
+/* ---------- v8 polish layer: materials, depth, rhythm ---------- */
+.dash { background-color: var(--paper); background-image: radial-gradient(1200px 600px at 70% -10%, rgba(201,166,106,.10), transparent 60%), radial-gradient(900px 500px at -10% 30%, rgba(27,59,54,.05), transparent 60%); }
+.dash .card { background: linear-gradient(180deg, #FFFDF9, #FFFAF3); border-radius: 20px; box-shadow: 0 0 0 1px rgba(45,27,20,.06), 0 1px 0 rgba(255,255,255,.9) inset, 0 1px 2px rgba(45,27,20,.04), 0 12px 32px -16px rgba(45,27,20,.18); }
+.dash .panel-title { font-family: var(--font-brand); font-variation-settings: "SOFT" 40, "WONK" 1, "opsz" 36; font-weight: 500; letter-spacing: -0.01em; }
+.dash .eyebrow-fine { font-size: 10.5px; letter-spacing: .22em; text-transform: uppercase; font-weight: 600; }
+.dash .serif-num { font-family: var(--font-brand); font-variation-settings: "opsz" 72, "SOFT" 20; font-weight: 450; letter-spacing: -0.02em; font-feature-settings: "lnum" 1, "tnum" 1; }
+.dash .voucher { background: linear-gradient(180deg,#FFFCF6,#FBF4E8); box-shadow: 0 0 0 1px rgba(45,27,20,.08), 0 18px 30px -22px rgba(45,27,20,.45), inset 0 1px 0 #fff; }
+.dash .voucher-perf { background-image: radial-gradient(circle at 6px 50%, var(--paper) 5px, transparent 5.5px); background-size: 12px 12px; background-repeat: repeat-x; }
+.dash .ink-rule { height: 1px; background: linear-gradient(90deg, transparent, rgba(45,27,20,.14) 12%, rgba(45,27,20,.14) 88%, transparent); }
