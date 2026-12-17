@@ -265,7 +265,7 @@ export default function ClientDashboardPage() {
                   <Seal size={60} className="shrink-0 sm:hidden" /><Seal size={92} className="hidden shrink-0 sm:block lg:hidden" />
                   <Seal size={132} className="hidden shrink-0 lg:block" spin />
                   <div className="min-w-0">
-                    <div className="text-[10.5px] font-semibold uppercase tracking-[0.2em] text-[var(--clay)]">Carnet N°{String((loyalty?.rewardsRedeemed ?? 0) + 1).padStart(2, '0')}</div>
+                    <div className="text-[10.5px] font-semibold uppercase tracking-[0.2em] text-[var(--clay)]">Carnet N° 1001</div>
                     <div className="brand-serif mt-0.5 text-[19px] italic leading-tight sm:text-[22px]">{session.user?.name || 'Member'}</div>
                     <div className="mt-1 text-[12.5px] text-[var(--mute)]">In the chair since {since || 'this year'}</div>
                   </div>

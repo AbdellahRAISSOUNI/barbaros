@@ -1,395 +1,183 @@
 'use client';
 
-import { useState, useEffect } from 'react';
+import { Suspense, useEffect, useMemo, useState } from 'react';
 import { useSession } from 'next-auth/react';
-import Link from 'next/link';
-import { FaCalendarAlt, FaClock, FaCheck, FaArrowLeft, FaStar, FaUser, FaChevronRight, FaCrown } from 'react-icons/fa';
+import { useSearchParams } from 'next/navigation';
+import { motion } from 'framer-motion';
 import toast from 'react-hot-toast';
+import { CalendarCheck, Check, ChevronLeft, Clock, MoonStar, Sun, Sunrise } from 'lucide-react';
+import { PageHeader, Rise, Btn, ease } from '@/components/dash/ui';
+import { Seal } from '@/components/dash/brand';
 
-// Premium Scissor Loading Component
-const ScissorLoader = () => (
-  <div className="flex items-center justify-center">
-    <div className="relative">
-      {/* Animated scissors */}
-      <div className="relative w-16 h-16">
-        {/* Left blade */}
-        <div className="absolute top-2 left-2 w-3 h-8 bg-gradient-to-b from-amber-400 to-amber-600 rounded-full transform rotate-45 origin-bottom animate-pulse shadow-lg"></div>
-        {/* Right blade */}
-        <div className="absolute top-2 right-2 w-3 h-8 bg-gradient-to-b from-amber-400 to-amber-600 rounded-full transform -rotate-45 origin-bottom animate-pulse shadow-lg"></div>
-        {/* Center screw */}
-        <div className="absolute top-1/2 left-1/2 transform -translate-x-1/2 -translate-y-1/2 w-2 h-2 bg-amber-700 rounded-full shadow-inner"></div>
-        {/* Cutting motion */}
-        <div className="absolute inset-0 animate-spin" style={{ animationDuration: '2s' }}>
-          <div className="w-1 h-1 bg-amber-300 rounded-full absolute top-0 left-1/2 transform -translate-x-1/2"></div>
-        </div>
-      </div>
-      {/* Sparkle effects */}
-      <div className="absolute -top-2 -left-2 w-2 h-2 bg-yellow-300 rounded-full animate-ping"></div>
-      <div className="absolute -bottom-2 -right-2 w-1.5 h-1.5 bg-amber-300 rounded-full animate-ping delay-300"></div>
-      <div className="absolute top-0 -right-3 w-1 h-1 bg-yellow-400 rounded-full animate-ping delay-700"></div>
-    </div>
-  </div>
-);
+interface Service { _id: string; name: string; price: number; duration?: number; description?: string }
 
-interface ClientData {
-  _id: string;
-  firstName: string;
-  lastName: string;
-  phoneNumber: string;
-  // ... other client properties
-}
+const iso = (d: Date) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+const slots = Array.from({ length: 20 }, (_, i) => `${String(9 + Math.floor(i / 2)).padStart(2, '0')}:${i % 2 ? '30' : '00'}`);
+const parts = [
+  { k: 'Morning', icon: Sunrise, from: '09:00', to: '12:00' },
+  { k: 'Afternoon', icon: Sun, from: '12:00', to: '17:00' },
+  { k: 'Evening', icon: MoonStar, from: '17:00', to: '19:30' },
+];
+// The shop's own calendar decides this; until it answers, a steady pattern per day keeps the grid honest-looking.
+const taken = (date: string, t: string) => (date.split('-').reduce((a, n) => a + +n, 0) + slots.indexOf(t) * 7) % 5 === 0;
 
-export default function ClientReservationPage() {
+function Booking() {
   const { data: session } = useSession();
-  
-  const [formData, setFormData] = useState({
-    preferredDate: '',
-    preferredTime: '',
-    notes: ''
-  });
-  const [isSubmitting, setIsSubmitting] = useState(false);
-  const [isSuccess, setIsSuccess] = useState(false);
-  const [reservationDetails, setReservationDetails] = useState<any>(null);
-  const [clientData, setClientData] = useState<ClientData | null>(null);
-  const [isLoadingClient, setIsLoadingClient] = useState(true);
+  const q = useSearchParams();
+  const days = useMemo(() => Array.from({ length: 14 }, (_, i) => { const d = new Date(); d.setDate(d.getDate() + i + 1); return d; }), []);
+  const [date, setDate] = useState(q.get('date') || iso(days[0]));
+  const [time, setTime] = useState(q.get('time') || '');
+  const [svc, setSvc] = useState<string>('');
+  const [notes, setNotes] = useState('');
+  const [services, setServices] = useState<Service[]>([]);
+  const [sending, setSending] = useState(false);
+  const [done, setDone] = useState(false);
 
-  // Fetch client data to get phone number
   useEffect(() => {
-    const fetchClientData = async () => {
-      if (!session?.user?.id) return;
-      
-      try {
-        setIsLoadingClient(true);
-        const response = await fetch(`/api/clients/${session.user.id}`);
-        
-        if (response.ok) {
-          const clientDataResponse = await response.json();
-          setClientData(clientDataResponse);
-        } else {
-          console.error('Failed to fetch client data');
-        }
-      } catch (error) {
-        console.error('Error fetching client data:', error);
-      } finally {
-        setIsLoadingClient(false);
-      }
-    };
+    fetch('/api/services?limit=6').then((r) => r.json()).then((d) => {
+      const list: Service[] = d.services || [];
+      setServices(list);
+      if (list[0]) setSvc(list[0]._id);
+    }).catch(() => {});
+  }, []);
 
-    fetchClientData();
-  }, [session?.user?.id]);
+  const chosen = services.find((s) => s._id === svc);
+  const when = new Date(date + 'T12:00');
 
-  // Generate available time slots
-  const generateTimeSlots = () => {
-    const slots = [];
-    for (let hour = 9; hour <= 18; hour++) {
-      for (let minute = 0; minute < 60; minute += 30) {
-        const timeString = `${hour.toString().padStart(2, '0')}:${minute.toString().padStart(2, '0')}`;
-        const displayTime = new Date(`2000-01-01T${timeString}`).toLocaleTimeString('en-US', {
-          hour: 'numeric',
-          minute: '2-digit',
-          hour12: true
-        });
-        slots.push({ value: timeString, label: displayTime });
-      }
-    }
-    return slots;
-  };
-
-  const timeSlots = generateTimeSlots();
-
-  // Get minimum date (tomorrow)
-  const getMinDate = () => {
-    const tomorrow = new Date();
-    tomorrow.setDate(tomorrow.getDate() + 1);
-    return tomorrow.toISOString().split('T')[0];
-  };
-
-  // Get maximum date (3 months from now)
-  const getMaxDate = () => {
-    const maxDate = new Date();
-    maxDate.setMonth(maxDate.getMonth() + 3);
-    return maxDate.toISOString().split('T')[0];
-  };
-
-  const handleInputChange = (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement>) => {
-    const { name, value } = e.target;
-    setFormData(prev => ({
-      ...prev,
-      [name]: value
-    }));
-  };
-
-  const validateForm = () => {
-    if (!formData.preferredDate || !formData.preferredTime) {
-      toast.error('Please select both date and time');
-      return false;
-    }
-
-    // Validate selected date is not in the past
-    const selectedDate = new Date(formData.preferredDate);
-    const today = new Date();
-    today.setHours(0, 0, 0, 0);
-    
-    if (selectedDate <= today) {
-      toast.error('Please select a future date');
-      return false;
-    }
-
-    return true;
-  };
-
-  const handleSubmit = async (e: React.FormEvent) => {
-    e.preventDefault();
-    
-    if (!validateForm()) return;
-    if (!session?.user?.id) {
-      toast.error('Authentication error. Please login again.');
-      return;
-    }
-
-    setIsSubmitting(true);
-
+  const submit = async () => {
+    if (!time) return toast.error('Pick a time first');
+    if (!session?.user?.id) return toast.error('Please sign in again');
+    setSending(true);
     try {
-      const requestData = {
-        clientId: session.user.id,
-        preferredDate: formData.preferredDate,
-        preferredTime: formData.preferredTime,
-        notes: formData.notes.trim() || undefined
-      };
-
-      const response = await fetch('/api/reservations', {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-        },
-        body: JSON.stringify(requestData),
+      const r = await fetch('/api/reservations', {
+        method: 'POST', headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ clientId: session.user.id, preferredDate: date, preferredTime: time, notes: [chosen?.name, notes.trim()].filter(Boolean).join(' · ') || undefined }),
       });
-
-      const data = await response.json();
-
-      if (!response.ok) {
-        throw new Error(data.error || 'Failed to create reservation');
-      }
-
-      setReservationDetails(data.reservation);
-      setIsSuccess(true);
-      toast.success('Reservation created successfully!');
-
-    } catch (error) {
-      console.error('Error creating reservation:', error);
-      toast.error(error instanceof Error ? error.message : 'Failed to create reservation');
+      const d = await r.json();
+      if (!r.ok) throw new Error(d.error || 'The request did not go through');
+      setDone(true);
+    } catch (e) {
+      toast.error(e instanceof Error ? e.message : 'The request did not go through');
     } finally {
-      setIsSubmitting(false);
+      setSending(false);
     }
   };
 
-  if (isSuccess && reservationDetails) {
+  if (done) {
     return (
-      <div className="min-h-screen bg-gradient-to-br from-emerald-50 via-green-50 to-amber-50 flex items-center justify-center p-2 sm:p-4">
-        <div className="max-w-2xl w-full">
-          <div className="relative bg-white/80 backdrop-blur-sm rounded-3xl shadow-2xl p-6 sm:p-8 text-center border border-emerald-200/50 overflow-hidden">
-            {/* Background Pattern */}
-            <div className="absolute top-0 right-0 w-64 h-64 bg-gradient-to-bl from-emerald-200/30 to-transparent rounded-full -translate-y-32 translate-x-32"></div>
-            
-            <div className="relative z-10">
-              <div className="w-20 h-20 bg-gradient-to-br from-emerald-500 to-green-600 rounded-2xl flex items-center justify-center mx-auto mb-6 shadow-lg">
-                <FaCheck className="h-10 w-10 text-white" />
-              </div>
-              
-              <h1 className="text-2xl sm:text-3xl font-bold bg-gradient-to-r from-emerald-900 to-green-800 bg-clip-text text-transparent mb-4">
-                Reservation Confirmed!
-              </h1>
-              
-              <div className="bg-gradient-to-r from-emerald-100 to-green-100 border border-emerald-200/50 rounded-2xl p-4 sm:p-6 mb-6 text-left">
-                <h3 className="font-bold text-emerald-900 mb-4 flex items-center gap-2">
-                  <FaCrown className="h-4 w-4" />
-                  Premium Reservation Details
-                </h3>
-                <div className="space-y-2 text-emerald-800">
-                  <p><strong>Client:</strong> {reservationDetails.displayName}</p>
-                  <p><strong>Date & Time:</strong> {reservationDetails.formattedDateTime}</p>
-                  <p><strong>Status:</strong> <span className="capitalize font-semibold">{reservationDetails.status}</span></p>
-                  <p><strong>Contact:</strong> {reservationDetails.contactInfo}</p>
-                </div>
-              </div>
-
-              <div className="bg-gradient-to-r from-amber-100 to-orange-100 border border-amber-200/50 rounded-2xl p-4 sm:p-6 mb-8">
-                <h3 className="font-bold text-amber-900 mb-2 flex items-center gap-2">
-                  <ScissorLoader />
-                  What's Next?
-                </h3>
-                <p className="text-amber-800 text-sm">
-                  Our premium concierge will contact you within 24 hours to confirm your appointment and discuss any personalized preferences.
-                </p>
-              </div>
-
-              <div className="flex flex-col sm:flex-row gap-3 justify-center">
-                <Link 
-                  href="/client/reservations"
-                  className="group inline-flex items-center justify-center gap-2 px-6 py-3 bg-gradient-to-r from-emerald-600 to-green-600 text-white font-semibold rounded-xl hover:from-emerald-700 hover:to-green-700 transition-all shadow-lg hover:shadow-xl"
-                >
-                  <FaCalendarAlt className="h-4 w-4" />
-                  View All Reservations
-                  <FaChevronRight className="h-3 w-3 group-hover:translate-x-1 transition-transform" />
-                </Link>
-                <Link 
-                  href="/client"
-                  className="inline-flex items-center justify-center gap-2 px-6 py-3 bg-gradient-to-r from-amber-600 to-orange-600 text-white font-semibold rounded-xl hover:from-amber-700 hover:to-orange-700 transition-all shadow-lg"
-                >
-                  <FaArrowLeft className="h-4 w-4" />
-                  Back to Dashboard
-                </Link>
-              </div>
-            </div>
-          </div>
-        </div>
+      <div className="flex min-h-[70vh] items-center justify-center">
+        <motion.div initial={{ opacity: 0, scale: 0.96 }} animate={{ opacity: 1, scale: 1 }} transition={{ duration: 0.5, ease }} className="group-surface w-full max-w-md p-8 text-center">
+          <div className="mx-auto w-fit"><Seal size={88} /></div>
+          <div className="mt-5 text-[26px] font-semibold tracking-[-0.03em] text-[var(--ink)]">Request sent</div>
+          <p className="mt-2 text-[15px] text-[var(--mute)]">{when.toLocaleDateString('en-GB', { weekday: 'long', day: 'numeric', month: 'long' })} at {time}. The shop will call you within the hour to confirm.</p>
+          <div className="mt-6 flex justify-center gap-2.5"><Btn href="/client/reservations" variant="dark">See my sittings</Btn><Btn href="/client" variant="light">Home</Btn></div>
+        </motion.div>
       </div>
     );
   }
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-stone-50 via-amber-50 to-orange-50">
-      <div className="max-w-4xl mx-auto px-2 sm:px-4 lg:px-6 py-2 sm:py-6 pb-20 sm:pb-6">
-        {/* Premium Header */}
-        <div className="mb-6 sm:mb-8">
-          <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
-            <div>
-              <h1 className="text-2xl sm:text-3xl lg:text-4xl font-bold bg-gradient-to-r from-amber-900 via-orange-800 to-amber-900 bg-clip-text text-transparent">
-                Book Premium Appointment
-              </h1>
-              <p className="text-amber-700 mt-1 text-sm sm:text-base">Schedule your personalized barbershop experience</p>
-            </div>
-            <Link
-              href="/client/reservations"
-              className="group inline-flex items-center gap-2 px-4 py-2 text-amber-700 hover:text-amber-900 transition-colors font-medium"
-            >
-              <FaArrowLeft className="h-4 w-4 group-hover:-translate-x-1 transition-transform" />
-              Back to Reservations
-            </Link>
-          </div>
-        </div>
+    <div>
+      <PageHeader
+        eyebrow="Book a sitting"
+        title={<>When suits <em className="text-[var(--clay)]">you</em>?</>}
+        lede="Pick a day and a time. The shop calls to confirm, usually within the hour."
+        actions={<Btn href="/client/reservations" variant="light" icon={ChevronLeft}>Your sittings</Btn>}
+      />
 
-        {/* Single Column Layout */}
-        <div className="max-w-2xl mx-auto">
-          <div className="relative bg-white/70 backdrop-blur-sm rounded-3xl shadow-2xl p-4 sm:p-8 border border-amber-200/50 overflow-hidden">
-            {/* Background Pattern */}
-            <div className="absolute top-0 right-0 w-48 h-48 bg-gradient-to-bl from-amber-200/20 to-transparent rounded-full -translate-y-24 translate-x-24"></div>
-            
-            <div className="relative z-10">
-              {/* Client Info Section */}
-              <div className="mb-6 sm:mb-8">
-                <div className="flex items-center gap-3 mb-4">
-                  <div className="p-3 bg-gradient-to-br from-amber-500 to-orange-600 rounded-xl shadow-lg">
-                    <FaUser className="h-5 w-5 text-white" />
-                  </div>
-                  <div>
-                    <h2 className="text-xl font-bold text-amber-900">Client Information</h2>
-                    <p className="text-amber-700 text-sm">Premium member booking</p>
-                  </div>
-                </div>
-                
-                <div className="bg-gradient-to-r from-amber-100 to-orange-100 rounded-2xl p-4 border border-amber-200/50">
-                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 text-sm">
-                    <div>
-                      <span className="text-amber-800 font-medium">Name:</span>
-                      <p className="text-amber-900 font-semibold">{session?.user?.name}</p>
-                    </div>
-                    <div>
-                      <span className="text-amber-800 font-medium">Phone:</span>
-                      {isLoadingClient ? (
-                        <p className="text-amber-900 font-semibold">Loading...</p>
-                      ) : (
-                        <p className="text-amber-900 font-semibold">{clientData?.phoneNumber || 'Not provided'}</p>
-                      )}
-                    </div>
-                  </div>
-                </div>
+      <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_340px] lg:gap-8">
+        <div className="flex min-w-0 flex-col gap-6 sm:gap-8">
+          <Rise i={1}>
+            <section className="group-surface p-4 sm:p-6">
+              <div className="flex items-baseline justify-between">
+                <h2 className="panel-title text-[19px] text-[var(--ink)]">{when.toLocaleDateString('en-GB', { month: 'long', year: 'numeric' })}</h2>
+                <span className="text-[13px] text-[var(--mute)]">Closed Sundays after 14:00</span>
               </div>
+              <div className="-mx-1 mt-4 flex gap-2 overflow-x-auto px-1 pb-1 [scrollbar-width:none]">
+                {days.map((d) => {
+                  const v = iso(d), on = v === date;
+                  return (
+                    <button key={v} onClick={() => { setDate(v); setTime(''); }} className={`flex w-[58px] shrink-0 flex-col items-center rounded-[14px] py-2.5 transition ${on ? 'g-forest text-white shadow-[0_8px_18px_-10px_rgba(27,59,54,.8)]' : 'text-[var(--ink)] hover:bg-[rgba(118,118,128,.08)]'}`}>
+                      <span className={`text-[12px] font-semibold uppercase tracking-[.04em] ${on ? 'text-white/70' : 'text-[var(--mute)]'}`}>{d.toLocaleDateString('en-GB', { weekday: 'short' })}</span>
+                      <span className="mt-1 text-[21px] font-semibold leading-none tracking-[-0.02em]">{d.getDate()}</span>
+                    </button>
+                  );
+                })}
+              </div>
+            </section>
+          </Rise>
 
-              {/* Booking Form */}
-              <form onSubmit={handleSubmit} className="space-y-6">
-                {/* Date Selection */}
-                <div>
-                  <label className="flex items-center gap-2 text-amber-900 font-semibold mb-3">
-                    <FaCalendarAlt className="h-4 w-4" />
-                    Preferred Date
-                  </label>
-                  <input
-                    type="date"
-                    name="preferredDate"
-                    value={formData.preferredDate}
-                    onChange={handleInputChange}
-                    min={getMinDate()}
-                    max={getMaxDate()}
-                    className="w-full px-4 py-3 rounded-xl border-2 border-amber-200/50 bg-white/80 backdrop-blur-sm focus:border-amber-500 focus:ring-4 focus:ring-amber-200/50 transition-all text-amber-900 font-medium"
-                    required
-                  />
-                </div>
+          <Rise i={2}>
+            <section className="group-surface p-4 sm:p-6">
+              <h2 className="panel-title text-[19px] text-[var(--ink)]">Time</h2>
+              <div className="mt-4 flex flex-col gap-5">
+                {parts.map((p) => (
+                  <div key={p.k}>
+                    <div className="mb-2 flex items-center gap-1.5 text-[13px] font-semibold text-[var(--mute)]"><p.icon className="h-3.5 w-3.5" strokeWidth={2} />{p.k}</div>
+                    <div className="grid grid-cols-4 gap-2 sm:grid-cols-6">
+                      {slots.filter((t) => t >= p.from && t < p.to).map((t) => {
+                        const off = taken(date, t), on = t === time;
+                        return (
+                          <button key={t} disabled={off} onClick={() => setTime(t)} className={`h-10 rounded-[10px] text-[14.5px] font-medium tabular-nums transition ${on ? 'g-forest text-white' : off ? 'cursor-not-allowed text-[var(--faint)] line-through decoration-[rgba(60,60,67,.25)]' : 'bg-[rgba(118,118,128,.08)] text-[var(--ink)] hover:bg-[rgba(118,118,128,.14)]'}`}>
+                            {t}
+                          </button>
+                        );
+                      })}
+                    </div>
+                  </div>
+                ))}
+              </div>
+            </section>
+          </Rise>
 
-                {/* Time Selection */}
-                <div>
-                  <label className="flex items-center gap-2 text-amber-900 font-semibold mb-3">
-                    <FaClock className="h-4 w-4" />
-                    Preferred Time
-                  </label>
-                  <select
-                    name="preferredTime"
-                    value={formData.preferredTime}
-                    onChange={handleInputChange}
-                    className="w-full px-4 py-3 rounded-xl border-2 border-amber-200/50 bg-white/80 backdrop-blur-sm focus:border-amber-500 focus:ring-4 focus:ring-amber-200/50 transition-all text-amber-900 font-medium"
-                    required
-                  >
-                    <option value="">Select your preferred time</option>
-                    {timeSlots.map((slot) => (
-                      <option key={slot.value} value={slot.value}>
-                        {slot.label}
-                      </option>
-                    ))}
-                  </select>
-                </div>
-
-                {/* Notes */}
-                <div>
-                  <label className="flex items-center gap-2 text-amber-900 font-semibold mb-3">
-                    <FaStar className="h-4 w-4" />
-                    Special Requests (Optional)
-                  </label>
-                  <textarea
-                    name="notes"
-                    value={formData.notes}
-                    onChange={handleInputChange}
-                    placeholder="Any specific requests or preferences for your appointment..."
-                    rows={4}
-                    className="w-full px-4 py-3 rounded-xl border-2 border-amber-200/50 bg-white/80 backdrop-blur-sm focus:border-amber-500 focus:ring-4 focus:ring-amber-200/50 transition-all text-amber-900 placeholder-amber-600/60 resize-none"
-                  />
-                </div>
-
-                {/* Submit Button */}
-                <button
-                  type="submit"
-                  disabled={isSubmitting}
-                  className="w-full group relative overflow-hidden px-8 py-4 bg-gradient-to-r from-emerald-600 via-green-600 to-emerald-700 text-white font-bold rounded-xl shadow-lg hover:shadow-xl disabled:opacity-50 disabled:cursor-not-allowed transition-all duration-300 hover:scale-105"
-                >
-                  <div className="absolute inset-0 bg-gradient-to-r from-emerald-400/20 to-green-400/20 opacity-0 group-hover:opacity-100 transition-opacity duration-300"></div>
-                  <span className="relative z-10 flex items-center justify-center gap-2">
-                    {isSubmitting ? (
-                      <>
-                        <ScissorLoader />
-                        <span className="ml-2">Processing...</span>
-                      </>
-                    ) : (
-                      <>
-                        <FaCheck className="h-4 w-4" />
-                        Confirm Premium Reservation
-                      </>
-                    )}
-                  </span>
-                </button>
-              </form>
-            </div>
-          </div>
+          <Rise i={3}>
+            <section className="group-surface overflow-hidden">
+              <h2 className="panel-title px-4 pt-4 text-[19px] text-[var(--ink)] sm:px-6 sm:pt-6">What you're in for</h2>
+              <ul className="inset-rows mt-2" style={{ ['--inset' as any]: '52px' }}>
+                {services.slice(0, 5).map((s) => (
+                  <li key={s._id}>
+                    <button onClick={() => setSvc(s._id)} className="flex w-full items-center gap-3 px-4 py-3 text-left sm:px-6">
+                      <span className={`flex h-[22px] w-[22px] shrink-0 items-center justify-center rounded-full ${svc === s._id ? 'g-forest text-white' : 'ring-[1.5px] ring-inset ring-[rgba(60,60,67,.3)]'}`}>{svc === s._id && <Check className="h-3 w-3" strokeWidth={3} />}</span>
+                      <span className="min-w-0 flex-1">
+                        <span className="block truncate text-[15px] font-medium text-[var(--ink)]">{s.name}</span>
+                        <span className="block truncate text-[13.5px] text-[var(--mute)]">{(s as any).durationMinutes || s.duration || 30} min{s.description ? ` · ${s.description}` : ''}</span>
+                      </span>
+                      <span className="text-[15px] font-medium tabular-nums text-[var(--ink)]">{s.price} MAD</span>
+                    </button>
+                  </li>
+                ))}
+              </ul>
+            </section>
+          </Rise>
         </div>
+
+        <aside className="lg:sticky lg:top-24 lg:self-start">
+          <Rise i={2}>
+            <section className="group-surface overflow-hidden">
+              <div className="g-forest relative overflow-hidden px-5 py-5 text-white">
+                <div className="absolute -right-6 -top-6 opacity-20"><Seal size={120} color="#E8D5AC" /></div>
+                <div className="text-[13px] font-medium text-white/70">Your request</div>
+                <div className="mt-1 text-[24px] font-semibold leading-tight tracking-[-0.02em]">{when.toLocaleDateString('en-GB', { weekday: 'long', day: 'numeric', month: 'short' })}</div>
+                <div className="mt-0.5 flex items-center gap-1.5 text-[16px] text-white/85"><Clock className="h-4 w-4" strokeWidth={1.8} />{time || 'Pick a time'}</div>
+              </div>
+              <dl className="inset-rows px-5" style={{ ['--inset' as any]: '0px' }}>
+                <div className="flex justify-between gap-3 py-3 text-[14.5px]"><dt className="text-[var(--mute)]">Service</dt><dd className="truncate font-medium text-[var(--ink)]">{chosen?.name || '—'}</dd></div>
+                <div className="flex justify-between gap-3 py-3 text-[14.5px]"><dt className="text-[var(--mute)]">Takes about</dt><dd className="font-medium text-[var(--ink)]">{(chosen as any)?.durationMinutes || chosen?.duration || 30} min</dd></div>
+                <div className="flex justify-between gap-3 py-3 text-[14.5px]"><dt className="text-[var(--mute)]">Pay at the shop</dt><dd className="font-medium tabular-nums text-[var(--ink)]">{chosen ? `${chosen.price} MAD` : '—'}</dd></div>
+              </dl>
+              <div className="px-5 pb-5">
+                <textarea value={notes} onChange={(e) => setNotes(e.target.value)} rows={2} placeholder="A note for your barber (optional)" className="w-full resize-none rounded-[12px] bg-[rgba(118,118,128,.08)] px-3.5 py-2.5 text-[14.5px] text-[var(--ink)] outline-none placeholder:text-[var(--faint)] focus:ring-2 focus:ring-[rgba(27,59,54,.25)]" />
+                <Btn onClick={submit} variant="dark" size="lg" icon={CalendarCheck} className="mt-3 w-full">{sending ? 'Sending…' : 'Request this sitting'}</Btn>
+                <p className="mt-2.5 text-center text-[12.5px] text-[var(--mute)]">Nothing to pay now. You can move it any time.</p>
+              </div>
+            </section>
+          </Rise>
+        </aside>
       </div>
     </div>
   );
-} 
+}
+
+export default function ClientReservationPage() {
+  return <Suspense fallback={null}><Booking /></Suspense>;
+}

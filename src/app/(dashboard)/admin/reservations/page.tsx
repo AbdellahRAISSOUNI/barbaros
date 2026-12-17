@@ -234,18 +234,18 @@ export default function AdminReservationsPage() {
         animate={{ opacity: 1, y: 0 }}
         exit={{ opacity: 0 }}
         transition={{ duration: 0.5, ease }}
-        className={`group relative flex flex-col gap-4 border-b border-[#EFE9DE] px-6 py-5 last:border-0 sm:flex-row sm:items-center sm:gap-6 ${isNew ? 'bg-[#FBF6EC]' : 'hover:bg-[#FBF9F5]'}`}
+        className={`group relative flex flex-col gap-4 border-b border-[#EFE9DE] px-6 py-5 last:border-0 sm:flex-row sm:items-center sm:gap-6 ${isNew ? 'bg-[#FBF6EC]' : 'hover:bg-white'}`}
       >
         {isNew && <span className="absolute left-0 top-5 bottom-5 w-[2px] rounded-full bg-[#B08D57]" />}
         <div className="flex items-center gap-4 sm:w-[300px] sm:shrink-0">
           <div className="w-12 shrink-0 text-center">
-            <div className="num font-display text-[26px] leading-none text-[#1C1512]">{isNaN(d.getTime()) ? '-' : d.getDate()}</div>
+            <div className="num font-semibold tracking-[-0.02em] text-[26px] leading-none text-[var(--ink)]">{isNaN(d.getTime()) ? '-' : d.getDate()}</div>
             <div className="mt-1 text-[10.5px] uppercase tracking-[.18em] text-[#857B6E]">{isNaN(d.getTime()) ? '' : d.toLocaleDateString('en-GB', { month: 'short' })}</div>
           </div>
           <div className="min-w-0">
             <div className="flex items-center gap-2">
-              <span className="truncate text-[15px] font-medium text-[#1C1512]">{reservation.displayName}</span>
-              {isNew && <span className="text-[10px] uppercase tracking-[.2em] text-[#B08D57]">New</span>}
+              <span className="truncate text-[15px] font-medium text-[var(--ink)]">{reservation.displayName}</span>
+              {isNew && <span className="text-[10px] uppercase tracking-[.2em] text-[var(--mute)]">New</span>}
             </div>
             <div className="num mt-1 flex items-center gap-1.5 text-[12.5px] text-[#857B6E]">
               <Clock className="h-3.5 w-3.5" strokeWidth={1.7} /> {reservation.preferredTime}
@@ -254,7 +254,7 @@ export default function AdminReservationsPage() {
           </div>
         </div>
         <div className="min-w-0 flex-1 space-y-1.5">
-          <div className="num flex items-center gap-1.5 text-[13px] text-[#4E4740]"><Phone className="h-3.5 w-3.5 text-[#ADA394]" strokeWidth={1.7} /> {reservation.contactInfo}</div>
+          <div className="num flex items-center gap-1.5 text-[13px] text-[var(--ink-2)]"><Phone className="h-3.5 w-3.5 text-[#ADA394]" strokeWidth={1.7} /> {reservation.contactInfo}</div>
           {reservation.notes && <p className="truncate text-[13px] italic text-[#857B6E]">&ldquo;{reservation.notes}&rdquo;</p>}
         </div>
         <div className="flex flex-wrap items-center gap-2">
@@ -262,7 +262,7 @@ export default function AdminReservationsPage() {
           {next && (
             <button
               onClick={() => updateReservationStatus(reservation._id, 'update_status', next.to)}
-              className="inline-flex h-9 items-center gap-1.5 rounded-full bg-[#1C1512] px-4 text-[12.5px] font-medium text-[#F7F4EE] transition hover:bg-[#2D221C]"
+              className="inline-flex h-9 items-center gap-1.5 rounded-full bg-[var(--forest)] px-4 text-[12.5px] font-medium text-[#F7F4EE] transition hover:bg-[var(--forest-dark)]"
             >
               <next.icon className="h-3.5 w-3.5" strokeWidth={2} /> {next.label}
             </button>
@@ -277,7 +277,7 @@ export default function AdminReservationsPage() {
           )}
           <button
             onClick={() => { setSelectedReservation(reservation); setShowDetailsModal(true); }}
-            className="flex h-9 w-9 items-center justify-center rounded-full text-[#857B6E] ring-1 ring-[#E9E2D6] transition hover:text-[#1C1512]"
+            className="flex h-9 w-9 items-center justify-center rounded-full text-[#857B6E] ring-1 ring-[rgba(60,60,67,.14)] transition hover:text-[var(--ink)]"
             title="Details"
           >
             <MoreHorizontal className="h-4 w-4" strokeWidth={1.8} />
@@ -302,7 +302,7 @@ export default function AdminReservationsPage() {
       <div>
         <PageHeader
           eyebrow="Today"
-          title={<>Bookings, <span className="text-[#B08D57]">in order.</span></>}
+          title={<>Bookings, <em className="text-[var(--clay)]">in order.</em></>}
           lede="Requests from the site and the app land here. Call, confirm, then mark them done after the visit."
           actions={stats && stats.overview.unread > 0 ? (
             <Btn variant="light" icon={Bell} onClick={fixUnreadReservations}>{stats.overview.unread} new requests</Btn>
@@ -328,7 +328,7 @@ export default function AdminReservationsPage() {
               {tabs.map((t) => (
                 <button key={t.key} onClick={() => setSelectedStatus(t.key)} className="relative h-8 whitespace-nowrap rounded-full px-3.5 text-[12.5px] font-medium">
                   {selectedStatus === t.key && <motion.span layoutId="res-tab" className="absolute inset-0 rounded-full bg-white shadow-[0_1px_2px_rgba(28,21,18,.08)]" transition={{ type: 'spring', stiffness: 420, damping: 34 }} />}
-                  <span className={`relative ${selectedStatus === t.key ? 'text-[#1C1512]' : 'text-[#857B6E]'}`}>
+                  <span className={`relative ${selectedStatus === t.key ? 'text-[var(--ink)]' : 'text-[#857B6E]'}`}>
                     {t.label}{t.n !== undefined && <span className="num ml-1.5 text-[#ADA394]">{t.n}</span>}
                   </span>
                 </button>
@@ -339,7 +339,7 @@ export default function AdminReservationsPage() {
             <select
               value={selectedSource}
               onChange={(e) => setSelectedSource(e.target.value)}
-              className="h-10 rounded-full bg-white px-4 text-[13px] text-[#1C1512] ring-1 ring-[#E9E2D6] outline-none"
+              className="h-10 rounded-full bg-white px-4 text-[13px] text-[var(--ink)] ring-1 ring-[rgba(60,60,67,.14)] outline-none"
             >
               <option value="all">All sources</option>
               <option value="guest">Guests</option>
@@ -347,11 +347,11 @@ export default function AdminReservationsPage() {
             </select>
             <button
               onClick={() => setShowUnreadOnly(!showUnreadOnly)}
-              className={`h-10 rounded-full px-4 text-[13px] ring-1 transition ${showUnreadOnly ? 'bg-[#1C1512] text-[#F7F4EE] ring-[#1C1512]' : 'bg-white text-[#4E4740] ring-[#E9E2D6]'}`}
+              className={`h-10 rounded-full px-4 text-[13px] ring-1 transition ${showUnreadOnly ? 'bg-[var(--forest)] text-[#F7F4EE] ring-[var(--forest)]' : 'bg-white text-[var(--ink-2)] ring-[rgba(60,60,67,.14)]'}`}
             >
               Unread
             </button>
-            <label className="flex h-10 w-full items-center gap-2 rounded-full bg-white px-4 ring-1 ring-[#E9E2D6] lg:w-60">
+            <label className="flex h-10 w-full items-center gap-2 rounded-full bg-white px-4 ring-1 ring-[rgba(60,60,67,.14)] lg:w-60">
               <Search className="h-4 w-4 text-[#ADA394]" strokeWidth={1.7} />
               <input value={searchTerm} onChange={(e) => setSearchTerm(e.target.value)} placeholder="Name, phone or date" className="w-full bg-transparent text-[13px] outline-none placeholder:text-[#ADA394]" />
             </label>
@@ -367,7 +367,7 @@ export default function AdminReservationsPage() {
             </ul>
           ) : (
             <div className="px-6 py-16 text-center">
-              <div className="font-display text-[22px] text-[#1C1512]">Nothing here.</div>
+              <div className="font-semibold tracking-[-0.02em] text-[22px] text-[var(--ink)]">Nothing here.</div>
               <p className="mt-1 text-[13.5px] text-[#857B6E]">No bookings match these filters.</p>
             </div>
           )}

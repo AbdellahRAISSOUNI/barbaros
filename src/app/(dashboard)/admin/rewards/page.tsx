@@ -1,504 +1,138 @@
 'use client';
 
-import { useState, useEffect, useCallback } from 'react';
-import { FaGift, FaPlus, FaSearch, FaFilter, FaChartBar, FaChevronDown, FaChevronUp } from 'react-icons/fa';
-import { HiAdjustmentsHorizontal, HiMagnifyingGlass, HiXMark } from 'react-icons/hi2';
+import { useEffect, useState } from 'react';
+import { motion } from 'framer-motion';
 import { toast } from 'react-hot-toast';
-import { motion, AnimatePresence } from 'framer-motion';
+import { Pencil, Plus } from 'lucide-react';
+import { PageHeader, Rise, Panel, StatStrip, Btn, Loading, ease } from '@/components/dash/ui';
+import { Medal, Seal } from '@/components/dash/brand';
 import RewardForm from '@/components/admin/rewards/RewardForm';
-import RewardsTable from '@/components/admin/rewards/RewardsTable';
-import RewardDetailsModal from '@/components/admin/rewards/RewardDetailsModal';
-import LoadingAnimation from '@/components/ui/LoadingAnimation';
 import { AdminModal } from '@/components/ui/AdminModal';
 
-interface Service {
-  _id: string;
-  name: string;
-  category?: {
-    name: string;
-  };
-  price: number;
-}
+interface Reward { _id: string; name: string; description: string; visitsRequired: number; rewardType: 'free' | 'discount'; discountPercentage?: number; isActive: boolean; redemptionCount?: number; applicableServices?: { name: string }[] }
 
-interface Reward {
-  _id: string;
-  name: string;
-  description: string;
-  visitsRequired: number;
-  rewardType: 'free' | 'discount';
-  discountPercentage?: number;
-  applicableServices: Service[];
-  maxRedemptions?: number;
-  validForDays?: number;
-  isActive: boolean;
-  createdAt: string;
-  updatedAt: string;
-}
+const tones = ['green', 'oxblood', 'champagne', 'walnut'] as const;
 
-interface RewardStatistics {
-  totalRewards: number;
-  activeRewards: number;
-  inactiveRewards: number;
-  freeRewards: number;
-  discountRewards: number;
-  popularRewards: any[];
+function Switch({ on, onChange, label }: { on: boolean; onChange: (v: boolean) => void; label: string }) {
+  return (
+    <button type="button" role="switch" aria-checked={on} aria-label={label} onClick={() => onChange(!on)}
+      className={`relative h-[31px] w-[51px] shrink-0 rounded-full transition-colors duration-200 ${on ? 'bg-[#2F6E5D]' : 'bg-[rgba(120,120,128,.24)]'}`}>
+      <span className={`absolute left-0 top-[2px] h-[27px] w-[27px] rounded-full bg-white shadow-[0_3px_8px_rgba(0,0,0,.15),0_1px_1px_rgba(0,0,0,.16)] transition-transform duration-200 ${on ? 'translate-x-[22px]' : 'translate-x-[2px]'}`} />
+    </button>
+  );
 }
 
 export default function RewardsPage() {
-  const [rewards, setRewards] = useState<Reward[]>([]);
-  const [statistics, setStatistics] = useState<RewardStatistics | null>(null);
-  const [pagination, setPagination] = useState({
-    total: 0,
-    page: 1,
-    limit: 10,
-    pages: 0
-  });
-  const [searchTerm, setSearchTerm] = useState('');
-  const [filterType, setFilterType] = useState('');
-  const [filterStatus, setFilterStatus] = useState('');
-  const [isLoading, setIsLoading] = useState(true);
-  const [showForm, setShowForm] = useState(false);
-  const [editingReward, setEditingReward] = useState<Reward | null>(null);
-  const [viewingReward, setViewingReward] = useState<Reward | null>(null);
-  const [formLoading, setFormLoading] = useState(false);
-  const [showFilters, setShowFilters] = useState(false);
-  const [searchLoading, setSearchLoading] = useState(false);
+  const [list, setList] = useState<Reward[]>([]);
+  const [loading, setLoading] = useState(true);
+  const [editing, setEditing] = useState<Reward | null>(null);
+  const [form, setForm] = useState(false);
+  const [busy, setBusy] = useState(false);
 
-  // Debounced search function
-  const debounce = useCallback((func: Function, delay: number) => {
-    let timeoutId: NodeJS.Timeout;
-    return (...args: any[]) => {
-      clearTimeout(timeoutId);
-      timeoutId = setTimeout(() => func.apply(null, args), delay);
-    };
-  }, []);
+  const load = () => fetch('/api/rewards?limit=50').then((r) => r.json()).then((d) => setList(d.rewards || [])).catch(() => toast.error('Could not load the rewards')).finally(() => setLoading(false));
+  useEffect(() => { load(); }, []);
 
-  // Fetch rewards with real-time updates
-  const fetchRewards = useCallback(async (page = 1, search = '', rewardType = '', isActive = '', isRealTime = false) => {
+  const save = async (data: Partial<Reward>) => {
+    setBusy(true);
     try {
-      if (!isRealTime) setIsLoading(true);
-      else setSearchLoading(true);
-      
-      const params = new URLSearchParams({
-        page: page.toString(),
-        limit: pagination.limit.toString(),
-        search,
-        ...(rewardType && { rewardType }),
-        ...(isActive && { isActive })
-      });
-
-      const response = await fetch(`/api/rewards?${params}`);
-      const data = await response.json();
-
-      if (data.success) {
-        setRewards(data.rewards || []);
-        setPagination(data.pagination);
-      } else {
-        toast.error(data.message || 'Failed to fetch rewards');
-      }
-    } catch (error) {
-      console.error('Error fetching rewards:', error);
-      toast.error('Failed to fetch rewards');
-    } finally {
-      if (!isRealTime) setIsLoading(false);
-      else setSearchLoading(false);
-    }
-  }, [pagination.limit]);
-
-  // Debounced search
-  const debouncedFetch = useCallback(
-    debounce((search: string, type: string, status: string) => {
-      fetchRewards(1, search, type, status, true);
-      setPagination(prev => ({ ...prev, page: 1 }));
-    }, 300),
-    [fetchRewards]
-  );
-
-  // Fetch statistics
-  const fetchStatistics = async () => {
+      const r = await fetch(editing ? `/api/rewards/${editing._id}` : '/api/rewards', { method: editing ? 'PUT' : 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(data) });
+      if (!(await r.json()).success) throw new Error();
+      toast.success(editing ? 'Reward updated' : 'Reward added');
+      setForm(false); setEditing(null); load();
+    } catch { toast.error('Could not save the reward'); } finally { setBusy(false); }
+  };
+  const toggle = async (x: Reward, on: boolean) => {
+    setList((l) => l.map((r) => (r._id === x._id ? { ...r, isActive: on } : r)));
     try {
-      const response = await fetch('/api/rewards/statistics');
-      const data = await response.json();
-
-      if (data.success) {
-        setStatistics(data.statistics);
-      }
-    } catch (error) {
-      console.error('Error fetching statistics:', error);
-    }
+      const r = await fetch(`/api/rewards/${x._id}`, { method: 'PATCH', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ action: 'toggle' }) });
+      if (!(await r.json()).success) throw new Error();
+    } catch { setList((l) => l.map((r) => (r._id === x._id ? { ...r, isActive: !on } : r))); toast.error('Could not change the reward'); }
   };
 
-  useEffect(() => {
-    fetchRewards();
-    fetchStatistics();
-  }, []);
+  if (loading) return <Loading label="Opening the rewards drawer" />;
 
-  // Real-time search effect
-  useEffect(() => {
-    debouncedFetch(searchTerm, filterType, filterStatus);
-  }, [searchTerm, filterType, filterStatus, debouncedFetch]);
-
-  // Handle page change
-  const handlePageChange = (page: number) => {
-    fetchRewards(page, searchTerm, filterType, filterStatus);
-  };
-
-  // Handle create reward
-  const handleCreateReward = async (rewardData: any) => {
-    try {
-      setFormLoading(true);
-      const response = await fetch('/api/rewards', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(rewardData)
-      });
-
-      const data = await response.json();
-
-      if (data.success) {
-        toast.success('Reward created successfully!');
-        setShowForm(false);
-        fetchRewards(pagination.page, searchTerm, filterType, filterStatus);
-        fetchStatistics();
-      } else {
-        toast.error(data.message || 'Failed to create reward');
-      }
-    } catch (error) {
-      console.error('Error creating reward:', error);
-      toast.error('Failed to create reward');
-    } finally {
-      setFormLoading(false);
-    }
-  };
-
-  // Handle update reward
-  const handleUpdateReward = async (rewardData: any) => {
-    if (!editingReward) return;
-
-    try {
-      setFormLoading(true);
-      const response = await fetch(`/api/rewards/${editingReward._id}`, {
-        method: 'PUT',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(rewardData)
-      });
-
-      const data = await response.json();
-
-      if (data.success) {
-        toast.success('Reward updated successfully!');
-        setEditingReward(null);
-        setShowForm(false);
-        fetchRewards(pagination.page, searchTerm, filterType, filterStatus);
-        fetchStatistics();
-      } else {
-        toast.error(data.message || 'Failed to update reward');
-      }
-    } catch (error) {
-      console.error('Error updating reward:', error);
-      toast.error('Failed to update reward');
-    } finally {
-      setFormLoading(false);
-    }
-  };
-
-  // Handle delete reward
-  const handleDeleteReward = async (rewardId: string) => {
-    try {
-      const response = await fetch(`/api/rewards/${rewardId}`, {
-        method: 'DELETE'
-      });
-
-      const data = await response.json();
-
-      if (data.success) {
-        toast.success('Reward deleted successfully!');
-        fetchRewards(pagination.page, searchTerm, filterType, filterStatus);
-        fetchStatistics();
-      } else {
-        toast.error(data.message || 'Failed to delete reward');
-      }
-    } catch (error) {
-      console.error('Error deleting reward:', error);
-      toast.error('Failed to delete reward');
-    }
-  };
-
-  const handleToggleStatus = async (rewardId: string) => {
-    try {
-      const response = await fetch(`/api/rewards/${rewardId}`, {
-        method: 'PATCH',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ action: 'toggle' })
-      });
-
-      const data = await response.json();
-
-      if (data.success) {
-        toast.success(`Reward ${data.reward.isActive ? 'activated' : 'deactivated'} successfully!`);
-        fetchRewards(pagination.page, searchTerm, filterType, filterStatus);
-        fetchStatistics();
-      } else {
-        toast.error(data.message || 'Failed to update reward status');
-      }
-    } catch (error) {
-      console.error('Error toggling reward status:', error);
-      toast.error('Failed to update reward status');
-    }
-  };
-
-  const handleEdit = (reward: Reward) => {
-    setEditingReward(reward);
-    setShowForm(true);
-  };
-
-  const handleCancelForm = () => {
-    setEditingReward(null);
-    setShowForm(false);
-  };
-
-  const handleViewDetails = (reward: Reward) => {
-    setViewingReward(reward);
-  };
-
-  const clearFilters = () => {
-    setSearchTerm('');
-    setFilterType('');
-    setFilterStatus('');
-  };
-
-  const hasActiveFilters = searchTerm || filterType || filterStatus;
-
-  if (isLoading) {
-    return (
-      <div className="min-h-screen bg-gradient-to-br from-stone-50 via-amber-50 to-orange-50 flex justify-center items-center">
-        <div className="text-center">
-          <LoadingAnimation size="lg" className="mb-4" />
-          <p className="text-amber-800 font-medium">Loading rewards...</p>
-        </div>
-      </div>
-    );
-  }
+  const sorted = [...list].sort((a, b) => a.visitsRequired - b.visitsRequired);
+  const max = Math.max(10, ...sorted.map((r) => r.visitsRequired));
+  const given = list.reduce((a, r) => a + (r.redemptionCount || 0), 0);
+  const fav = [...list].sort((a, b) => (b.redemptionCount || 0) - (a.redemptionCount || 0))[0];
+  const what = (r: Reward) => (r.rewardType === 'discount' ? `${r.discountPercentage}% off` : 'On the house');
 
   return (
-    <div className="min-h-screen bg-gray-50">
-      <div className="max-w-7xl mx-auto px-4 py-6">
-        {/* Header */}
-        <div className="bg-white rounded-xl shadow-sm border border-gray-200 p-6 mb-6">
-          <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
-            <div className="flex items-center gap-3">
-              <div className="p-2 bg-gradient-to-r from-purple-500 to-purple-600 rounded-xl">
-                <FaGift className="w-6 h-6 text-white" />
-              </div>
-              <div>
-                <h1 className="text-2xl sm:text-3xl font-bold text-gray-900">Rewards Management</h1>
-                <p className="text-gray-600 text-sm sm:text-base">Create and manage loyalty rewards for your clients</p>
-              </div>
-            </div>
-            <button
-              onClick={() => setShowForm(true)}
-              className="flex items-center justify-center gap-2 px-4 py-2 bg-gradient-to-r from-purple-600 to-purple-700 text-white rounded-xl hover:from-purple-700 hover:to-purple-800 transition-all shadow-md hover:shadow-lg font-medium"
-            >
-              <FaPlus className="w-4 h-4" />
-              <span className="hidden sm:inline">Create Reward</span>
-              <span className="sm:hidden">Create</span>
-            </button>
-          </div>
-        </div>
+    <div>
+      <PageHeader
+        eyebrow="Loyalty"
+        title={<>What members <em className="text-[var(--clay)]">earn</em>.</>}
+        lede="Each stamp on a carnet moves a member up this ladder. Set what waits at each step."
+        actions={<Btn icon={Plus} onClick={() => { setEditing(null); setForm(true); }}>Add a reward</Btn>}
+      />
 
-        {/* Statistics */}
-        {statistics && (
-          <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-6 mb-6">
-            <div className="bg-white rounded-xl shadow-sm border border-gray-200 p-4 sm:p-6">
-              <div className="flex items-center gap-3">
-                <div className="p-2 sm:p-3 bg-blue-100 rounded-lg">
-                  <FaGift className="w-4 h-4 sm:w-6 sm:h-6 text-blue-600" />
-                </div>
-                <div>
-                  <p className="text-xs sm:text-sm text-gray-600">Total</p>
-                  <p className="text-lg sm:text-2xl font-bold text-gray-900">{statistics.totalRewards}</p>
-                </div>
-              </div>
-            </div>
+      <Rise i={1}><StatStrip items={[
+        { label: 'Rewards', value: list.filter((r) => r.isActive).length, note: list.every((r) => r.isActive) ? 'all showing to members' : `${list.length} in total` },
+        { label: 'Handed over', value: given, note: 'this year', tone: 'up' },
+        { label: 'Most claimed', value: fav ? fav.redemptionCount : 0, note: fav?.name || '' },
+        { label: 'First reward', value: sorted[0]?.visitsRequired ?? 0, note: 'sittings in' },
+      ]} /></Rise>
 
-            <div className="bg-white rounded-xl shadow-sm border border-gray-200 p-4 sm:p-6">
-              <div className="flex items-center gap-3">
-                <div className="p-2 sm:p-3 bg-green-100 rounded-lg">
-                  <FaChartBar className="w-4 h-4 sm:w-6 sm:h-6 text-green-600" />
-                </div>
-                <div>
-                  <p className="text-xs sm:text-sm text-gray-600">Active</p>
-                  <p className="text-lg sm:text-2xl font-bold text-gray-900">{statistics.activeRewards}</p>
-                </div>
-              </div>
-            </div>
-
-            <div className="bg-white rounded-xl shadow-sm border border-gray-200 p-4 sm:p-6">
-              <div className="flex items-center gap-3">
-                <div className="p-2 sm:p-3 bg-purple-100 rounded-lg">
-                  <FaGift className="w-4 h-4 sm:w-6 sm:h-6 text-purple-600" />
-                </div>
-                <div>
-                  <p className="text-xs sm:text-sm text-gray-600">Free</p>
-                  <p className="text-lg sm:text-2xl font-bold text-gray-900">{statistics.freeRewards}</p>
-                </div>
-              </div>
-            </div>
-
-            <div className="bg-white rounded-xl shadow-sm border border-gray-200 p-4 sm:p-6">
-              <div className="flex items-center gap-3">
-                <div className="p-2 sm:p-3 bg-orange-100 rounded-lg">
-                  <FaGift className="w-4 h-4 sm:w-6 sm:h-6 text-orange-600" />
-                </div>
-                <div>
-                  <p className="text-xs sm:text-sm text-gray-600">Discount</p>
-                  <p className="text-lg sm:text-2xl font-bold text-gray-900">{statistics.discountRewards}</p>
-                </div>
-              </div>
+      <Rise i={2} className="mt-7 sm:mt-9">
+        <section className="g-forest sheen relative overflow-hidden rounded-[24px] px-5 pb-7 pt-6 text-white sm:px-8 sm:pb-9 sm:pt-7">
+          <Seal size={220} color="rgba(232,213,172,.09)" className="pointer-events-none absolute -right-12 -top-16" />
+          <div className="relative flex items-end justify-between gap-4">
+            <div>
+              <div className="text-[12px] font-semibold uppercase tracking-[.08em] text-[#E8D5AC]">The ladder</div>
+              <div className="mt-1 text-[22px] font-semibold tracking-[-0.02em] sm:text-[26px]">From first sitting to the full ritual</div>
             </div>
           </div>
-        )}
-
-        {/* Search Bar and Filter Toggle */}
-        <div className="bg-white rounded-xl shadow-sm border border-gray-200 mb-6">
-          <div className="p-4 sm:p-6">
-            <div className="flex flex-col sm:flex-row gap-4">
-              {/* Search */}
-              <div className="flex-1">
-                <div className="relative">
-                  <HiMagnifyingGlass className="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400 w-5 h-5" />
-                  <input
-                    type="text"
-                    value={searchTerm}
-                    onChange={(e) => setSearchTerm(e.target.value)}
-                    placeholder="Search rewards by name or description..."
-                    className="w-full pl-10 pr-4 py-3 border border-gray-300 rounded-xl focus:ring-2 focus:ring-purple-500 focus:border-transparent text-gray-900 placeholder-gray-500 transition-all"
-                  />
-                  {searchLoading && (
-                    <div className="absolute right-3 top-1/2 transform -translate-y-1/2">
-                      <div className="animate-spin rounded-full h-4 w-4 border-b-2 border-purple-600"></div>
-                    </div>
-                  )}
-                </div>
-              </div>
-
-              {/* Filter Toggle Button */}
-              <div className="flex gap-3">
-                <button
-                  onClick={() => setShowFilters(!showFilters)}
-                  className={`flex items-center gap-2 px-4 py-3 border rounded-xl transition-all font-medium ${
-                    showFilters || hasActiveFilters
-                      ? 'border-purple-300 bg-purple-50 text-purple-700'
-                      : 'border-gray-300 bg-white text-gray-700 hover:bg-gray-50'
-                  }`}
-                >
-                  <HiAdjustmentsHorizontal className="w-5 h-5" />
-                  <span className="hidden sm:inline">Filters</span>
-                  {hasActiveFilters && (
-                    <span className="bg-purple-600 text-white text-xs rounded-full w-5 h-5 flex items-center justify-center">
-                      {[searchTerm, filterType, filterStatus].filter(Boolean).length}
-                    </span>
-                  )}
-                  {showFilters ? <FaChevronUp className="w-3 h-3" /> : <FaChevronDown className="w-3 h-3" />}
-                </button>
-
-                {hasActiveFilters && (
-                  <button
-                    onClick={clearFilters}
-                    className="flex items-center gap-2 px-4 py-3 border border-gray-300 rounded-xl text-gray-700 hover:bg-gray-50 transition-all"
-                  >
-                    <HiXMark className="w-4 h-4" />
-                    <span className="hidden sm:inline">Clear</span>
-                  </button>
-                )}
-              </div>
-            </div>
-
-            {/* Collapsible Filters */}
-            <AnimatePresence>
-              {showFilters && (
-                <motion.div
-                  initial={{ height: 0, opacity: 0 }}
-                  animate={{ height: 'auto', opacity: 1 }}
-                  exit={{ height: 0, opacity: 0 }}
-                  transition={{ duration: 0.2 }}
-                  className="overflow-hidden"
-                >
-                  <div className="border-t border-gray-200 pt-4 mt-4">
-                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                      <div>
-                        <label className="block text-sm font-medium text-gray-700 mb-2">
-                          Reward Type
-                        </label>
-                        <select
-                          value={filterType}
-                          onChange={(e) => setFilterType(e.target.value)}
-                          className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-purple-500 focus:border-transparent text-gray-900"
-                        >
-                          <option value="">All Types</option>
-                          <option value="free">Free Rewards</option>
-                          <option value="discount">Discount Rewards</option>
-                        </select>
-                      </div>
-
-                      <div>
-                        <label className="block text-sm font-medium text-gray-700 mb-2">
-                          Status
-                        </label>
-                        <select
-                          value={filterStatus}
-                          onChange={(e) => setFilterStatus(e.target.value)}
-                          className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-purple-500 focus:border-transparent text-gray-900"
-                        >
-                          <option value="">All Status</option>
-                          <option value="true">Active</option>
-                          <option value="false">Inactive</option>
-                        </select>
-                      </div>
-                    </div>
+          <div className="relative mt-20 sm:mt-20">
+            <div className="h-[3px] rounded-full bg-white/15" />
+            <motion.div className="absolute left-0 top-0 h-[3px] rounded-full bg-[linear-gradient(90deg,#E8D5AC,#C9A66A)]" initial={{ width: 0 }} animate={{ width: '100%' }} transition={{ duration: 1.4, ease, delay: 0.2 }} />
+            {sorted.map((r, i) => {
+              const x = (r.visitsRequired / max) * 100;
+              return (
+                <motion.div key={r._id} className="absolute top-[1.5px] -translate-x-1/2 -translate-y-1/2" style={{ left: `${x}%` }} initial={{ opacity: 0, scale: 0.6 }} animate={{ opacity: 1, scale: 1 }} transition={{ duration: 0.5, ease, delay: 0.4 + i * 0.12 }}>
+                  <div className={`grid h-9 w-9 place-items-center rounded-full text-[14px] font-semibold shadow-[0_6px_16px_rgba(0,0,0,.25)] ${r.isActive ? 'bg-[#F5ECD9] text-[#1B3B36]' : 'bg-white/20 text-white/70'}`}>{r.visitsRequired}</div>
+                  <div className={`absolute w-[104px] text-[12.5px] leading-snug sm:w-[150px] sm:text-[13.5px] ${i % 2 ? 'bottom-11' : 'top-11'} ${x > 88 ? 'right-0 text-right' : 'left-1/2 -translate-x-1/2 text-center'}`}>
+                    <div className="font-semibold text-white">{r.name}</div>
+                    <div className="hidden text-white/55 sm:block">{what(r)}</div>
                   </div>
                 </motion.div>
-              )}
-            </AnimatePresence>
+              );
+            })}
           </div>
-        </div>
+          <div className="h-12 sm:h-14" />
+        </section>
+      </Rise>
 
-        {/* Rewards Table */}
-        <RewardsTable
-          rewards={rewards}
-          pagination={pagination}
-          onPageChange={handlePageChange}
-          onEdit={handleEdit}
-          onDelete={handleDeleteReward}
-          onToggleStatus={handleToggleStatus}
-          onView={handleViewDetails}
-          isLoading={false}
-        />
+      <Rise i={3} className="mt-7 sm:mt-9">
+        <Panel title="Rewards" kicker="Turn one off and members stop seeing it straight away" pad={false}>
+          <ul className="inset-rows" style={{ ['--inset' as any]: '84px' }}>
+            {sorted.map((r, i) => (
+              <li key={r._id} className="flex items-center gap-4 px-4 py-4 sm:px-5">
+                <Medal n={r.visitsRequired} tone={tones[i % 4]} size={52} locked={!r.isActive} />
+                <div className="min-w-0 flex-1">
+                  <div className="flex flex-wrap items-center gap-x-2 gap-y-0.5">
+                    <span className="truncate text-[15.5px] font-semibold text-[var(--ink)]">{r.name}</span>
+                    <span className={`rounded-full px-2 py-0.5 text-[11.5px] font-semibold ${r.rewardType === 'discount' ? 'bg-[rgba(201,166,106,.2)] text-[#7A5A24]' : 'bg-[rgba(27,59,54,.1)] text-[var(--forest)]'}`}>{what(r)}</span>
+                  </div>
+                  <div className="mt-0.5 truncate text-[13.5px] text-[var(--mute)]">{r.description}</div>
+                  <div className="mt-1 text-[12.5px] tabular-nums text-[var(--mute)] sm:hidden">After {r.visitsRequired} sittings · claimed {r.redemptionCount || 0} times</div>
+                </div>
+                <div className="hidden w-28 text-right sm:block">
+                  <div className="text-[15px] font-semibold tabular-nums text-[var(--ink)]">{r.redemptionCount || 0}</div>
+                  <div className="text-[12.5px] text-[var(--mute)]">claimed</div>
+                </div>
+                <button onClick={() => { setEditing(r); setForm(true); }} aria-label={`Edit ${r.name}`} className="hidden h-9 w-9 place-items-center rounded-full text-[var(--mute)] transition hover:bg-[rgba(118,118,128,.12)] hover:text-[var(--ink)] sm:grid"><Pencil className="h-4 w-4" strokeWidth={1.9} /></button>
+                <Switch on={r.isActive} onChange={(v) => toggle(r, v)} label={`Show ${r.name} to members`} />
+              </li>
+            ))}
+          </ul>
+        </Panel>
+      </Rise>
 
-        {/* Create/Edit Reward Modal */}
-        {showForm && (
-          <AdminModal
-            isOpen={showForm}
-            onClose={handleCancelForm}
-            title={editingReward ? 'Edit Reward' : 'Create New Reward'}
-            maxWidth="3xl"
-          >
-            <RewardForm
-              reward={editingReward || undefined}
-              onSubmit={editingReward ? handleUpdateReward : handleCreateReward}
-              onCancel={handleCancelForm}
-              isLoading={formLoading}
-            />
-          </AdminModal>
-        )}
-
-        {/* Reward Details Modal */}
-        <RewardDetailsModal
-          reward={viewingReward}
-          isOpen={!!viewingReward}
-          onClose={() => setViewingReward(null)}
-        />
-      </div>
+      {form && (
+        <AdminModal isOpen={form} onClose={() => { setForm(false); setEditing(null); }} title={editing ? 'Edit reward' : 'Add a reward'} maxWidth="3xl">
+          <RewardForm reward={(editing || undefined) as any} onSubmit={save as any} onCancel={() => { setForm(false); setEditing(null); }} isLoading={busy} />
+        </AdminModal>
+      )}
     </div>
   );
 }

@@ -54,7 +54,7 @@ export function Stamp({ size = 54, turn = -8, color = BRAND.oxblood, label }: { 
   return (
     <span className="stamp relative inline-flex items-center justify-center" style={{ width: size, height: size, transform: `rotate(${turn}deg)`, color }}>
       <svg viewBox="0 0 60 60" width={size} height={size} aria-hidden>
-        <defs><filter id={f}><feTurbulence type="fractalNoise" baseFrequency="1.6" numOctaves="2" seed={Math.abs(turn)} /><feColorMatrix values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 -1.6 1.25" /><feComposite in="SourceGraphic" operator="in" /></filter></defs>
+        <defs><filter id={f}><feTurbulence type="fractalNoise" baseFrequency="1.6" numOctaves="2" seed={Math.abs(turn)} /><feColorMatrix values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 -0.85 1.32" /><feComposite in="SourceGraphic" operator="in" /></filter></defs>
         <g filter={`url(#${f})`}>
         <circle cx="30" cy="30" r="27" fill="none" stroke="currentColor" strokeWidth="2.2" />
         <circle cx="30" cy="30" r="22.5" fill="none" stroke="currentColor" strokeWidth=".9" />

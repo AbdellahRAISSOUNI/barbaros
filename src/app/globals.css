@@ -416,3 +416,7 @@ body:not(.landing-page-active) {
 .dash .inset-rows > * + *::before { background: rgba(60,60,67,.16); }
 .dash .mesh-head::before { opacity: .35; }
 .tbar.backdrop-blur-2xl, .tabbar { background: rgba(249,249,251,.86) !important; border-color: rgba(60,60,67,.18) !important; }
+
+/* v12 rollout: older panels and tiles take the same white grouped surface as the home screens */
+.dash .panel, .dash .tile { background:#FFFFFF !important; border:0 !important; border-radius:18px !important; box-shadow: 0 0 0 .5px rgba(0,0,0,.06), 0 1px 3px rgba(0,0,0,.04), 0 14px 32px -22px rgba(0,0,0,.18) !important; }
+.dash .eyebrow { color: var(--mute) !important; font-size: 12px; font-weight: 600; letter-spacing: .06em; text-transform: uppercase; }

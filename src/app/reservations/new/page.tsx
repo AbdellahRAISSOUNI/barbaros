@@ -3,9 +3,11 @@
 import { useState } from 'react';
 import { useRouter } from 'next/navigation';
 import Link from 'next/link';
-import { FaCalendarAlt, FaClock, FaUser, FaCheck, FaArrowLeft, FaStar, FaSignInAlt, FaSpinner } from 'react-icons/fa';
+import { motion } from 'framer-motion';
+import { Check, ChevronLeft, Loader2, ScanLine, Sun, Sunset, Sunrise } from 'lucide-react';
+import { Seal } from '@/components/dash/brand';
+import { fieldWrap, fieldRow, fieldLabel, fieldInput, primaryBtn, primaryBg } from '@/components/site/auth';
 import toast from 'react-hot-toast';
-import LoadingAnimation from '@/components/ui/LoadingAnimation';
 
 export default function GuestReservationPage() {
   const router = useRouter();
@@ -136,338 +138,122 @@ export default function GuestReservationPage() {
     }
   };
 
+  const iso = (d: Date) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+  const days = Array.from({ length: 14 }, (_, i) => { const d = new Date(); d.setHours(12, 0, 0, 0); d.setDate(d.getDate() + i + 1); return d; });
+  const picked = formData.preferredDate ? new Date(formData.preferredDate + 'T12:00:00') : null;
+  const sunday = picked?.getDay() === 0;
+  const slots = timeSlots.filter((t) => !sunday || t.value < '14:00');
+  const groups = [
+    { l: 'Morning', I: Sunrise, s: slots.filter((t) => t.value < '12:00') },
+    { l: 'Afternoon', I: Sun, s: slots.filter((t) => t.value >= '12:00' && t.value < '16:00') },
+    { l: 'Evening', I: Sunset, s: slots.filter((t) => t.value >= '16:00') },
+  ].filter((g) => g.s.length);
+  const setField = (name: string, value: string) => setFormData((p) => ({ ...p, [name]: value }));
+  const longDay = (d: Date) => d.toLocaleDateString('en-GB', { weekday: 'long', day: 'numeric', month: 'long' });
+
+  const Top = () => (
+    <div className="mx-auto flex max-w-[1080px] items-center justify-between px-5 pt-5 md:px-8 md:pt-7">
+      <Link href="/" className="-ml-1.5 inline-flex items-center gap-0.5 py-1.5 pr-3 text-[15px]" style={{ color: '#1B3B36' }}><ChevronLeft size={20} /> Home</Link>
+      <Link href="/" aria-label="Barbaros home" className="flex items-center gap-2"><Seal size={28} color="#8B2635" /><span className="brand-serif hidden text-[19px] italic sm:inline" style={{ color: '#2D1B14', fontWeight: 500 }}>Barbaros</span></Link>
+    </div>
+  );
+
   if (isSuccess && reservationDetails) {
+    const d = new Date(formData.preferredDate + 'T12:00:00');
     return (
-      <div className="min-h-screen bg-[var(--off-white)] flex items-center justify-center p-4" style={{
-        '--off-white': '#FAFAF8',
-        '--deep-green': '#1B3B36',
-        '--dark-red': '#8B2635',
-        '--dark-brown': '#1A1A1A',
-        '--warm-beige': '#F0EBE3',
-        '--premium-green': '#2A5A4B', 
-      } as React.CSSProperties}>
-        <div className="max-w-2xl w-full">
-          <div className="bg-white p-12 border border-[var(--deep-green)] border-opacity-10 text-center">
-            <FaCheck className="h-16 w-16 text-[var(--deep-green)] mx-auto mb-8" />
-            
-            <h1 className="text-3xl md:text-4xl font-light text-[var(--deep-green)] mb-6" style={{ fontFamily: 'Playfair Display, serif' }}>
-              Reservation Sent Successfully
-            </h1>
-            
-            <div className="bg-[var(--warm-beige)] bg-opacity-30 border border-[var(--deep-green)] border-opacity-10 p-8 mb-8 text-left">
-              <h3 className="font-light text-[var(--deep-green)] mb-6 text-lg tracking-wider">RESERVATION DETAILS</h3>
-              <div className="space-y-3 text-[var(--dark-brown)] font-light">
-                <p><strong>Name:</strong> {reservationDetails.displayName}</p>
-                <p><strong>Date & Time:</strong> {reservationDetails.formattedDateTime}</p>
-                <p><strong>Status:</strong> <span className="capitalize">{reservationDetails.status}</span></p>
-                <p><strong>Contact:</strong> {reservationDetails.contactInfo}</p>
-              </div>
-            </div>
-
-            <div className="bg-[var(--deep-green)] p-6 mb-8">
-              <p className="text-white text-sm font-light">
-                Your reservation has been received. We'll contact you shortly to confirm your appointment.
-              </p>
-            </div>
-
-            <div className="flex flex-col sm:flex-row gap-4 justify-center">
-              <Link 
-                href="/"
-                className="px-8 py-3 bg-[var(--deep-green)] text-white text-sm font-light tracking-wider hover:bg-[var(--premium-green)] transition-colors duration-300"
-              >
-                <FaArrowLeft className="inline-block mr-2" />
-                BACK TO HOME
-              </Link>
-              <Link 
-                href="/reservations/new"
-                className="px-8 py-3 bg-[var(--dark-red)] text-white text-sm font-light tracking-wider hover:bg-opacity-80 transition-colors duration-300"
-                onClick={() => {
-                  setIsSuccess(false);
-                  setReservationDetails(null);
-                  setFormData({ guestName: '', guestPhone: '', preferredDate: '', preferredTime: '', notes: '' });
-                }}
-              >
-                MAKE ANOTHER RESERVATION
-              </Link>
-            </div>
+      <div className="min-h-screen bg-[#F5F5F7] text-[#1D1D1F]">
+        <Top />
+        <motion.div initial={{ opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.6, ease: [0.22, 1, 0.36, 1] }} className="mx-auto max-w-[460px] px-5 pb-16 pt-12 text-center">
+          <motion.div initial={{ scale: 0.6 }} animate={{ scale: 1 }} transition={{ type: 'spring', stiffness: 300, damping: 16, delay: 0.15 }} className="mx-auto grid h-16 w-16 place-items-center rounded-full text-white" style={primaryBg}><Check size={30} strokeWidth={2.4} /></motion.div>
+          <h1 className="mt-6 text-[34px] font-semibold tracking-[-0.03em]">Request sent.</h1>
+          <p className="mt-2 text-[16px] text-[#6E6E73]">The shop will call {formData.guestPhone} to confirm, usually within the hour.</p>
+          <div className={`${fieldWrap} mt-8 text-left`}>
+            {[['Day', longDay(d)], ['Time', formData.preferredTime], ['Name', formData.guestName], ['Note', formData.notes || 'None']].map(([k, v], i) => (
+              <div key={k} className={`flex justify-between gap-4 px-4 py-3 text-[15px] ${i ? 'border-t border-black/[.07]' : ''}`}><span className="text-[#6E6E73]">{k}</span><span className="text-right font-medium">{v}</span></div>
+            ))}
           </div>
-        </div>
+          <div className="mt-6 flex flex-col gap-2.5">
+            <Link href="/register" className={primaryBtn} style={primaryBg}>Get a carnet for next time</Link>
+            <Link href="/" className="py-2 text-[15px] font-medium" style={{ color: '#1B3B36' }}>Back to home</Link>
+          </div>
+        </motion.div>
       </div>
     );
   }
 
   return (
-    <div className="min-h-screen bg-[var(--off-white)]" style={{
-      '--off-white': '#FAFAF8',
-      '--deep-green': '#1B3B36',
-      '--dark-red': '#8B2635',
-      '--dark-brown': '#1A1A1A',
-      '--warm-beige': '#F0EBE3',
-      '--premium-green': '#2A5A4B',
-    } as React.CSSProperties}>
-      {/* Header */}
-      <header className="bg-white border-b border-[var(--deep-green)] border-opacity-10">
-        <div className="container mx-auto px-4 sm:px-6 py-4 sm:py-6 flex flex-col sm:flex-row justify-between items-center gap-4">
-          <Link href="/" className="text-2xl font-light text-[var(--deep-green)]" style={{ fontFamily: 'Playfair Display, serif' }}>
-            BARBAROS
+    <div className="min-h-screen bg-[#F5F5F7] text-[#1D1D1F]">
+      <div aria-hidden className="pointer-events-none absolute inset-x-0 top-0 h-[380px]" style={{ background: 'radial-gradient(55% 70% at 20% 0%, rgba(201,166,106,.2), transparent 70%)' }} />
+      <div className="relative"><Top /></div>
+      <form onSubmit={handleSubmit} className="relative mx-auto grid max-w-[1080px] gap-8 px-5 pb-16 pt-8 md:px-8 lg:grid-cols-[1fr_360px] lg:gap-12">
+        <div className="min-w-0">
+          <h1 className="text-[36px] font-semibold leading-[1.04] tracking-[-0.032em] md:text-[48px]">Book a <em className="brand-serif font-medium" style={{ color: '#8B2635' }}>sitting.</em></h1>
+          <p className="mt-2 max-w-[480px] text-[16px] text-[#6E6E73]">No account needed. Pick a day and a time, and the shop calls you to confirm.</p>
+
+          <p className="mb-2 mt-8 px-1 text-[13px] font-medium text-[#6E6E73]">Day</p>
+          <div className="-mx-5 flex gap-2 overflow-x-auto px-5 pb-1 md:mx-0 md:px-0" style={{ scrollbarWidth: 'none' }}>
+            {days.map((d) => {
+              const v = iso(d); const on = formData.preferredDate === v;
+              return (
+                <button key={v} type="button" onClick={() => setField('preferredDate', v)} className="flex w-[60px] shrink-0 flex-col items-center rounded-[16px] py-2.5 transition-colors" style={on ? { ...primaryBg, color: '#fff' } : { background: '#fff', boxShadow: '0 0 0 .5px rgba(0,0,0,.08)' }}>
+                  <span className={`text-[11px] font-medium uppercase ${on ? 'text-white/75' : 'text-[#6E6E73]'}`}>{d.toLocaleDateString('en-GB', { weekday: 'short' })}</span>
+                  <span className="mt-0.5 text-[21px] font-semibold tracking-[-0.02em]">{d.getDate()}</span>
+                </button>
+              );
+            })}
+          </div>
+
+          <p className="mb-2 mt-7 px-1 text-[13px] font-medium text-[#6E6E73]">Time{sunday ? ' · Sundays close at 14:00' : ''}</p>
+          <div className={`${fieldWrap} px-4 py-3`}>
+            {!formData.preferredDate ? (
+              <p className="py-6 text-center text-[15px] text-[#6E6E73]">Pick a day to see the times.</p>
+            ) : groups.map((g, gi) => (
+              <div key={g.l} className={gi ? 'mt-4 border-t border-black/[.07] pt-4' : ''}>
+                <p className="mb-2.5 flex items-center gap-1.5 text-[13px] text-[#6E6E73]"><g.I size={14} /> {g.l}</p>
+                <div className="grid grid-cols-4 gap-2 sm:grid-cols-6">
+                  {g.s.map((t) => {
+                    const on = formData.preferredTime === t.value;
+                    return (
+                      <button key={t.value} type="button" onClick={() => setField('preferredTime', t.value)} className="rounded-[10px] py-2 text-[15px] font-medium tabular-nums transition-colors" style={on ? { ...primaryBg, color: '#fff' } : { background: '#F2F2F7' }}>{t.value}</button>
+                    );
+                  })}
+                </div>
+              </div>
+            ))}
+          </div>
+
+          <p className="mb-2 mt-7 px-1 text-[13px] font-medium text-[#6E6E73]">Your details</p>
+          <div className={fieldWrap}>
+            <label className={fieldRow}><span className={fieldLabel}>Full name</span><input name="guestName" value={formData.guestName} onChange={handleInputChange} autoComplete="name" placeholder="Yassine Amrani" className={fieldInput} /></label>
+            <div className="mx-4 h-px bg-black/[.08]" />
+            <label className={fieldRow}><span className={fieldLabel}>Phone number</span><input name="guestPhone" type="tel" value={formData.guestPhone} onChange={handleInputChange} autoComplete="tel" placeholder="+212 6 00 00 00 00" className={fieldInput} /></label>
+            <div className="mx-4 h-px bg-black/[.08]" />
+            <label className={fieldRow}><span className={fieldLabel}>Note for the barber (optional)</span><textarea name="notes" rows={2} value={formData.notes} onChange={handleInputChange} placeholder="Skin fade, keep the length on top" className={`${fieldInput} resize-none`} /></label>
+          </div>
+        </div>
+
+        <aside className="lg:sticky lg:top-8 lg:self-start">
+          <div className="overflow-hidden rounded-[22px] text-white" style={{ background: 'radial-gradient(90% 70% at 100% 0%, rgba(201,166,106,.25), transparent 60%), linear-gradient(160deg,#21473F,#1B3B36 55%,#0E201B)', boxShadow: '0 30px 60px -34px rgba(16,36,31,.8)' }}>
+            <div className="p-5">
+              <p className="text-[13px] text-[#C9A66A]">Your sitting</p>
+              <p className="mt-1 text-[24px] font-semibold leading-tight tracking-[-0.02em]">{picked ? longDay(picked) : 'Pick a day'}</p>
+              <p className="mt-0.5 text-[17px] text-white/75">{formData.preferredTime ? `at ${formData.preferredTime}` : 'and a time'}</p>
+              <div className="mt-5 space-y-2 border-t border-white/10 pt-4 text-[14px] text-white/75">
+                <p className="flex items-center gap-2"><Check size={15} className="text-[#C9A66A]" /> Confirmed by phone, usually within the hour</p>
+                <p className="flex items-center gap-2"><Check size={15} className="text-[#C9A66A]" /> Free to move or cancel</p>
+              </div>
+              <button type="submit" disabled={isSubmitting} className="mt-5 flex w-full items-center justify-center gap-2 rounded-[14px] bg-white py-3.5 text-[17px] font-semibold text-[#1B3B36] transition-transform active:scale-[.985] disabled:opacity-60">
+                {isSubmitting ? <><Loader2 size={18} className="animate-spin" /> Sending</> : 'Request this time'}
+              </button>
+            </div>
+          </div>
+          <Link href="/login" className={`${fieldWrap} mt-3 flex items-center gap-3 px-4 py-3.5`}>
+            <span className="grid h-10 w-10 shrink-0 place-items-center rounded-[12px] text-white" style={{ background: 'linear-gradient(160deg,#A3384A,#7A1F2D)' }}><ScanLine size={19} /></span>
+            <span className="min-w-0 flex-1"><span className="block text-[15px] font-semibold">Have a carnet?</span><span className="block text-[13px] text-[#6E6E73]">Sign in and this sitting earns a stamp</span></span>
+            <ChevronLeft size={18} className="rotate-180 text-[#C7C7CC]" />
           </Link>
-          <div className="flex items-center gap-4">
-            <Link 
-              href="/login"
-              className="flex items-center gap-2 px-4 sm:px-6 py-2 sm:py-3 bg-[var(--deep-green)] text-white text-sm font-light tracking-wider hover:bg-[var(--premium-green)] transition-colors duration-300"
-            >
-              <FaSignInAlt className="h-4 w-4" />
-              LOGIN TO BOOK
-            </Link>
-            <Link 
-              href="/"
-              className="px-4 py-2 text-[var(--deep-green)] hover:text-[var(--dark-red)] transition-colors duration-300 text-sm font-light tracking-wider"
-            >
-              <FaArrowLeft className="inline-block mr-2" />
-              BACK
-            </Link>
-          </div>
-        </div>
-      </header>
-
-      <div className="container mx-auto px-4 sm:px-6 py-8 sm:py-12">
-        <div className="max-w-6xl mx-auto">
-          {/* Page Header */}
-          <div className="text-center mb-8 sm:mb-12">
-            <h1 className="text-3xl sm:text-4xl md:text-5xl font-light text-[var(--deep-green)] mb-4 sm:mb-6" style={{ fontFamily: 'Playfair Display, serif' }}>
-              Guest Reservation
-            </h1>
-            <p className="text-lg sm:text-xl font-light text-[var(--dark-brown)] opacity-80 max-w-2xl mx-auto mb-6">
-              Book your appointment quickly without creating an account
-            </p>
-            <div className="max-w-md mx-auto p-4 sm:p-6 bg-[var(--deep-green)]">
-              <p className="text-white text-sm font-light">
-                Have an account? <Link href="/login" className="underline hover:text-[var(--warm-beige)] transition-colors duration-300">Login here</Link> to book with your client profile and track your reservation history.
-              </p>
-            </div>
-          </div>
-
-          <div className="grid grid-cols-1 lg:grid-cols-3 gap-6 sm:gap-12">
-            {/* Booking Form */}
-            <div className="lg:col-span-2">
-              <div className="bg-white p-6 sm:p-12 border border-[var(--deep-green)] border-opacity-10">
-                <div className="mb-8 sm:mb-12">
-                  <h3 className="text-xl font-light mb-4 flex items-center gap-3 text-[var(--deep-green)] tracking-wider">
-                    <FaUser className="text-[var(--deep-green)]" />
-                    GUEST INFORMATION
-                  </h3>
-                  <p className="text-[var(--dark-brown)] text-sm font-light opacity-70">No account needed - just fill in your details below</p>
-                </div>
-
-                <form onSubmit={handleSubmit} className="space-y-8 sm:space-y-10">
-                  {/* Guest Information */}
-                  <div className="space-y-6 sm:space-y-8">
-                    <div className="grid grid-cols-1 md:grid-cols-2 gap-6 sm:gap-8">
-                      <div>
-                        <label htmlFor="guestName" className="block text-sm font-light text-[var(--deep-green)] mb-3 tracking-wider">
-                          FULL NAME *
-                        </label>
-                        <input
-                          type="text"
-                          id="guestName"
-                          name="guestName"
-                          value={formData.guestName}
-                          onChange={handleInputChange}
-                          required
-                          className="w-full bg-transparent border-b border-[var(--deep-green)] border-opacity-20 py-3 text-sm font-light tracking-wider text-[var(--dark-brown)] placeholder-gray-400 focus:outline-none focus:border-[var(--deep-green)] transition-colors duration-300"
-                          placeholder="Enter your full name"
-                        />
-                      </div>
-                      <div>
-                        <label htmlFor="guestPhone" className="block text-sm font-light text-[var(--deep-green)] mb-3 tracking-wider">
-                          PHONE NUMBER *
-                        </label>
-                        <input
-                          type="tel"
-                          id="guestPhone"
-                          name="guestPhone"
-                          value={formData.guestPhone}
-                          onChange={handleInputChange}
-                          required
-                          className="w-full bg-transparent border-b border-[var(--deep-green)] border-opacity-20 py-3 text-sm font-light tracking-wider text-[var(--dark-brown)] placeholder-gray-400 focus:outline-none focus:border-[var(--deep-green)] transition-colors duration-300"
-                          placeholder="(123) 456-7890"
-                        />
-                      </div>
-                    </div>
-                  </div>
-
-                  {/* Date and Time Selection */}
-                  <div className="space-y-6">
-                    <h3 className="text-xl font-light flex items-center gap-3 text-[var(--deep-green)] tracking-wider">
-                      <FaCalendarAlt className="text-[var(--deep-green)]" />
-                      PREFERRED DATE & TIME
-                    </h3>
-                    <div className="grid grid-cols-1 md:grid-cols-2 gap-6 sm:gap-8">
-                      <div>
-                        <label htmlFor="preferredDate" className="block text-sm font-light text-[var(--deep-green)] mb-3 tracking-wider">
-                          PREFERRED DATE *
-                        </label>
-                        <input
-                          type="date"
-                          id="preferredDate"
-                          name="preferredDate"
-                          value={formData.preferredDate}
-                          onChange={handleInputChange}
-                          min={getMinDate()}
-                          max={getMaxDate()}
-                          required
-                          className="w-full bg-transparent border-b border-[var(--deep-green)] border-opacity-20 py-3 text-sm font-light tracking-wider text-[var(--dark-brown)] focus:outline-none focus:border-[var(--deep-green)] transition-colors duration-300"
-                        />
-                      </div>
-                      <div>
-                        <label htmlFor="preferredTime" className="block text-sm font-light text-[var(--deep-green)] mb-3 tracking-wider">
-                          PREFERRED TIME *
-                        </label>
-                        <select
-                          id="preferredTime"
-                          name="preferredTime"
-                          value={formData.preferredTime}
-                          onChange={handleInputChange}
-                          required
-                          className="w-full bg-transparent border-b border-[var(--deep-green)] border-opacity-20 py-3 text-sm font-light tracking-wider text-[var(--dark-brown)] focus:outline-none focus:border-[var(--deep-green)] transition-colors duration-300"
-                        >
-                          <option value="">Select time</option>
-                          {timeSlots.map(slot => (
-                            <option key={slot.value} value={slot.value}>
-                              {slot.label}
-                            </option>
-                          ))}
-                        </select>
-                      </div>
-                    </div>
-                  </div>
-
-                  {/* Additional Notes */}
-                  <div>
-                    <label htmlFor="notes" className="block text-sm font-light text-[var(--deep-green)] mb-3 tracking-wider">
-                      SPECIAL REQUESTS (OPTIONAL)
-                    </label>
-                    <textarea
-                      id="notes"
-                      name="notes"
-                      value={formData.notes}
-                      onChange={handleInputChange}
-                      rows={4}
-                      className="w-full bg-transparent border border-[var(--deep-green)] border-opacity-20 p-4 text-sm font-light tracking-wider text-[var(--dark-brown)] placeholder-gray-400 focus:outline-none focus:border-[var(--deep-green)] transition-colors duration-300"
-                      placeholder="Any specific requests or preferences..."
-                      maxLength={500}
-                    />
-                    <div className="text-right text-xs text-[var(--dark-brown)] opacity-60 mt-2 font-light">
-                      {formData.notes.length}/500 characters
-                    </div>
-                  </div>
-
-                  {/* Submit Button */}
-                  <div className="pt-4">
-                    <button
-                      type="submit"
-                      disabled={isSubmitting}
-                      className="w-full px-8 sm:px-12 py-4 bg-[var(--dark-red)] text-white text-sm font-light tracking-wider hover:bg-[var(--premium-green)] cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed transition-colors duration-300"
-                    >
-                      {isSubmitting ? (
-                        <span className="inline-flex items-center justify-center">
-                          <FaSpinner className="animate-spin -ml-1 mr-3 h-5 w-5" />
-                          SENDING RESERVATION...
-                        </span>
-                      ) : (
-                        <>
-                          <FaCalendarAlt className="inline-block mr-2" />
-                          SEND RESERVATION REQUEST
-                        </>
-                      )}
-                    </button>
-                  </div>
-                </form>
-              </div>
-            </div>
-
-            {/* Sidebar Info */}
-            <div className="space-y-6 sm:space-y-8">
-              {/* Account Benefits */}
-              <div className="bg-white p-6 sm:p-8 border border-[var(--deep-green)] border-opacity-10">
-                <h3 className="text-lg font-light mb-6 text-[var(--deep-green)] tracking-wider">
-                  <FaStar className="inline-block mr-2 text-[var(--dark-red)]" />
-                  WANT MORE BENEFITS?
-                </h3>
-                <ul className="space-y-3 text-sm text-[var(--dark-brown)] font-light mb-6 opacity-80">
-                  <li>• Track all your reservations</li>
-                  <li>• Earn loyalty points</li>
-                  <li>• Access exclusive rewards</li>
-                  <li>• Get priority booking</li>
-                  <li>• Receive special offers</li>
-                </ul>
-                <Link
-                  href="/register"
-                  className="block w-full text-center px-6 py-3 bg-[var(--deep-green)] text-white text-sm font-light tracking-wider hover:bg-[var(--premium-green)] transition-colors duration-300"
-                >
-                  CREATE AN ACCOUNT
-                </Link>
-              </div>
-
-              {/* Booking Process */}
-              <div className="bg-white p-8 border border-[var(--deep-green)] border-opacity-10">
-                <h3 className="text-lg font-light mb-6 text-[var(--deep-green)] tracking-wider">HOW IT WORKS</h3>
-                <div className="space-y-6">
-                  <div className="flex items-start">
-                    <div className="w-8 h-8 bg-[var(--deep-green)] bg-opacity-10 flex items-center justify-center mr-4 mt-1">
-                      <span className="text-[var(--deep-green)] font-light text-sm">1</span>
-                    </div>
-                    <div>
-                      <div className="font-light text-[var(--dark-brown)] tracking-wider">FILL FORM</div>
-                      <div className="text-sm text-[var(--dark-brown)] opacity-70 font-light">Enter your details and preferred time</div>
-                    </div>
-                  </div>
-                  <div className="flex items-start">
-                    <div className="w-8 h-8 bg-[var(--deep-green)] bg-opacity-10 flex items-center justify-center mr-4 mt-1">
-                      <span className="text-[var(--deep-green)] font-light text-sm">2</span>
-                    </div>
-                    <div>
-                      <div className="font-light text-[var(--dark-brown)] tracking-wider">GET CONFIRMATION CALL</div>
-                      <div className="text-sm text-[var(--dark-brown)] opacity-70 font-light">We'll call within 24 hours</div>
-                    </div>
-                  </div>
-                  <div className="flex items-start">
-                    <div className="w-8 h-8 bg-[var(--deep-green)] bg-opacity-10 flex items-center justify-center mr-4 mt-1">
-                      <span className="text-[var(--deep-green)] font-light text-sm">3</span>
-                    </div>
-                    <div>
-                      <div className="font-light text-[var(--dark-brown)] tracking-wider">VISIT US</div>
-                      <div className="text-sm text-[var(--dark-brown)] opacity-70 font-light">Arrive on time for your appointment</div>
-                    </div>
-                  </div>
-                </div>
-              </div>
-
-              {/* Business Hours */}
-              <div className="bg-white p-8 border border-[var(--deep-green)] border-opacity-10">
-                <h3 className="text-lg font-light mb-6 text-[var(--deep-green)] tracking-wider">
-                  <FaClock className="inline-block mr-2" />
-                  BUSINESS HOURS
-                </h3>
-                <div className="space-y-3 text-sm font-light text-[var(--dark-brown)]">
-                  <div className="flex justify-between">
-                    <span>Tuesday — Friday</span>
-                    <span>9:00 AM — 7:00 PM</span>
-                  </div>
-                  <div className="flex justify-between">
-                    <span>Saturday</span>
-                    <span>9:00 AM — 6:00 PM</span>
-                  </div>
-                  <div className="flex justify-between">
-                    <span>Sunday — Monday</span>
-                    <span>Closed</span>
-                  </div>
-                </div>
-              </div>
-            </div>
-          </div>
-        </div>
-      </div>
+        </aside>
+      </form>
     </div>
   );
-} 
+}

@@ -87,32 +87,20 @@ export function Panel({
   );
 }
 
-const statTints = ['var(--leaf-tint)', 'var(--clay-tint)', 'var(--sun-tint)', '#E6EEF0'];
-const statInk = ['var(--leaf-dark)', 'var(--clay-dark)', 'var(--sun-dark)', '#3A5751'];
-
+/** A quiet figure strip, Apple-style: one row of numbers split by hairlines, no boxes or icons. */
 export function StatStrip({ items }: { items: { label: string; value: React.ReactNode; note?: React.ReactNode; tone?: 'up' | 'down'; icon?: IconT }[] }) {
   return (
-    <div className="grid grid-cols-2 gap-3 md:grid-cols-4 md:gap-4">
-      {items.map((s, i) => {
-        const I = s.icon;
-        return (
-          <div key={s.label} className="tile p-4 sm:p-5">
-            <div className="flex items-center gap-2.5">
-              {I && (
-                <span className="flex h-9 w-9 items-center justify-center rounded-[11px]" style={{ background: statTints[i % 4], color: statInk[i % 4] }}>
-                  <I className="h-[18px] w-[18px]" strokeWidth={2.2} />
-                </span>
-              )}
-              <span className="text-[13.5px] font-bold text-[var(--mute)]">{s.label}</span>
-            </div>
-            <div className="num mt-3 text-[30px] font-black leading-none tracking-[-0.02em] text-[var(--ink)] sm:text-[34px]">{s.value}</div>
-            {s.note && (
-              <div className={`mt-2 text-[13px] font-bold ${s.tone === 'up' ? 'text-[var(--leaf)]' : s.tone === 'down' ? 'text-[#A85033]' : 'text-[var(--mute)]'}`}>{s.note}</div>
-            )}
-          </div>
-        );
-      })}
-    </div>
+    <dl className="grid grid-cols-2 gap-y-4 md:grid-cols-4">
+      {items.map((s, i) => (
+        <div key={s.label} className={`min-w-0 ${i % 2 ? 'border-l-[0.5px] border-[rgba(60,60,67,.2)] pl-4 md:pl-6' : 'pr-4'} ${i === 2 ? 'md:border-l-[0.5px] md:border-[rgba(60,60,67,.2)] md:pl-6' : ''}`}>
+          <dt className="text-[13px] font-medium text-[var(--mute)]">{s.label}</dt>
+          <dd className="serif-num mt-1 truncate text-[28px] leading-none text-[var(--ink)] md:text-[34px]">{s.value}</dd>
+          {s.note && (
+            <div className={`mt-1.5 truncate text-[13px] font-medium ${s.tone === 'up' ? 'text-[var(--leaf)]' : s.tone === 'down' ? 'text-[var(--clay)]' : 'text-[var(--mute)]'}`}>{s.note}</div>
+          )}
+        </div>
+      ))}
+    </dl>
   );
 }
 
@@ -147,13 +135,13 @@ export function Stamps({ done, total, dark = false }: { done: number; total: num
 
 export function Pill({ children, tone = 'neutral' }: { children: React.ReactNode; tone?: 'neutral' | 'green' | 'brass' | 'blood' | 'dark' }) {
   const t = {
-    neutral: 'bg-[#F1EDE6] text-[var(--ink-2)]',
+    neutral: 'bg-[rgba(118,118,128,.12)] text-[var(--ink-2)]',
     green: 'bg-[var(--leaf-tint)] text-[var(--leaf-dark)]',
     brass: 'bg-[var(--sun-tint)] text-[#8A5E12]',
     blood: 'bg-[var(--clay-tint)] text-[#8A402B]',
     dark: 'bg-[var(--forest)] text-white',
   }[tone];
-  return <span className={`inline-flex h-6 items-center whitespace-nowrap rounded-full px-2.5 text-[12px] font-extrabold first-letter:uppercase ${t}`}>{children}</span>;
+  return <span className={`inline-flex h-6 items-center whitespace-nowrap rounded-full px-2.5 text-[12px] font-semibold first-letter:uppercase ${t}`}>{children}</span>;
 }
 
 const avatarTones = [
@@ -164,7 +152,7 @@ export function Avatar({ name, size = 36, tone = 'light' }: { name: string; size
   const initials = name.split(' ').map((p) => p[0]).slice(0, 2).join('').toUpperCase();
   const [bg, fg] = tone === 'dark' ? ['#1F4A3E', '#F3EADB'] : avatarTones[[...name].reduce((a, c) => a + c.charCodeAt(0), 0) % avatarTones.length];
   return (
-    <span className="inline-flex shrink-0 items-center justify-center rounded-full font-extrabold" style={{ width: size, height: size, fontSize: size * 0.36, background: bg, color: fg }}>
+    <span className="inline-flex shrink-0 items-center justify-center rounded-full font-semibold" style={{ width: size, height: size, fontSize: size * 0.36, background: bg, color: fg }}>
       {initials}
     </span>
   );

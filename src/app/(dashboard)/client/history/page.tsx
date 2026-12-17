@@ -74,12 +74,12 @@ export default function HistoryPage() {
                 return (
                   <li key={v._id} className="flex items-center gap-4 py-4 sm:gap-6">
                     <div className="w-12 shrink-0 text-center">
-                      <div className="num font-display text-[26px] leading-none text-[#1C1512]">{d.getDate()}</div>
+                      <div className="num font-semibold tracking-[-0.02em] text-[26px] leading-none text-[var(--ink)]">{d.getDate()}</div>
                       <div className="mt-1 text-[10.5px] uppercase tracking-[.18em] text-[#857B6E]">{d.toLocaleDateString('en-GB', { weekday: 'short' })}</div>
                     </div>
                     <div className="min-w-0 flex-1">
                       <div className="flex flex-wrap items-center gap-2">
-                        <span className="truncate text-[14.5px] font-medium text-[#1C1512]">
+                        <span className="truncate text-[14.5px] font-medium text-[var(--ink)]">
                           {v.services.map((s) => s.name || s.serviceName).join(' + ')}
                         </span>
                         {v.rewardRedeemed && <Pill tone="brass"><Gift className="h-3 w-3" strokeWidth={2} /> Reward</Pill>}
@@ -90,7 +90,7 @@ export default function HistoryPage() {
                         {v.visitNumber && <span className="num hidden sm:inline">· Visit N° {v.visitNumber}</span>}
                       </div>
                     </div>
-                    <div className={`num shrink-0 text-right font-display text-[17px] ${v.rewardRedeemed ? 'text-[#857B6E] line-through decoration-[#B08D57]/60' : 'text-[#1C1512]'}`}>
+                    <div className={`num shrink-0 text-right font-semibold tracking-[-0.02em] text-[17px] ${v.rewardRedeemed ? 'text-[#857B6E] line-through decoration-[#B08D57]/60' : 'text-[var(--ink)]'}`}>
                       {mad(v.totalPrice)}
                     </div>
                   </li>

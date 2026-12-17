@@ -586,10 +586,10 @@ export default function ClientsPage() {
 
   const getLoyaltyStatusBadge = (status: string) => {
     const badges = {
-      new: 'bg-blue-100 text-blue-800',
-      active: 'bg-green-100 text-green-800',
-      milestone_reached: 'bg-purple-100 text-purple-800',
-      inactive: 'bg-gray-100 text-gray-800'
+      new: 'bg-[rgba(201,166,106,.2)] text-[#7A5A24]',
+      active: 'bg-[rgba(27,59,54,.1)] text-[var(--forest)]',
+      milestone_reached: 'bg-[rgba(139,38,53,.1)] text-[var(--clay)]',
+      inactive: 'bg-[rgba(118,118,128,.12)] text-[var(--ink-2)]'
     };
     return badges[status as keyof typeof badges] || badges.new;
   };
@@ -649,8 +649,8 @@ export default function ClientsPage() {
         return (
           <span className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium ${
             client.accountActive 
-              ? 'bg-green-100 text-green-800' 
-              : 'bg-red-100 text-red-800'
+              ? 'bg-[rgba(27,59,54,.1)] text-[var(--forest)]' 
+              : 'bg-[rgba(139,38,53,.1)] text-[var(--clay)]'
           }`}>
             {client.accountActive ? (
               <>
@@ -764,10 +764,10 @@ export default function ClientsPage() {
   }
 
   return (
-    <div className="space-y-5 max-w-full overflow-hidden">
+    <div className="max-w-full space-y-5">
       <PageHeader
         eyebrow="People"
-        title={<>Every regular, <span className="text-[#B08D57]">by name.</span></>}
+        title={<>Every regular, <em className="text-[var(--clay)]">by name.</em></>}
         lede="The people who sit in your chairs: their visits, their card and how often they come back."
         actions={<Btn variant="dark" icon={UserPlus} onClick={handleAddClient}>Add a client</Btn>}
       />
@@ -1009,41 +1009,41 @@ export default function ClientsPage() {
                     </td>
                   ))}
                   <td className="px-6 py-4 whitespace-nowrap text-right text-sm font-medium">
-                    <div className="flex items-center justify-end gap-2">
+                    <div className="flex items-center justify-end gap-0.5">
                       <Link
                         href={`/admin/clients/${client._id}/view`}
-                        className="text-blue-600 hover:text-blue-900 transition-colors"
+                        className="grid h-8 w-8 place-items-center rounded-full text-[var(--mute)] transition-colors hover:bg-[rgba(118,118,128,.12)] hover:text-[var(--ink)]"
                         title="View Profile"
                       >
-                        <FaEye size={16} />
+                        <FaEye size={15} />
                       </Link>
                       <button
                         onClick={() => handleViewQRCode(client)}
-                        className="text-green-600 hover:text-green-900 transition-colors"
+                        className="grid h-8 w-8 place-items-center rounded-full text-[var(--mute)] transition-colors hover:bg-[rgba(118,118,128,.12)] hover:text-[var(--ink)]"
                         title="View QR Code"
                       >
-                        <FaQrcode size={16} />
+                        <FaQrcode size={15} />
                       </button>
                       <button
                         onClick={() => handlePasswordChangeClick(client)}
-                        className="text-purple-600 hover:text-purple-900 transition-colors"
+                        className="grid h-8 w-8 place-items-center rounded-full text-[var(--mute)] transition-colors hover:bg-[rgba(118,118,128,.12)] hover:text-[var(--ink)]"
                         title="Change Password"
                       >
-                        <FaKey size={16} />
+                        <FaKey size={15} />
                       </button>
                       <button
                         onClick={() => handleEditClient(client)}
-                        className="text-yellow-600 hover:text-yellow-900 transition-colors"
+                        className="grid h-8 w-8 place-items-center rounded-full text-[var(--mute)] transition-colors hover:bg-[rgba(118,118,128,.12)] hover:text-[var(--ink)]"
                         title="Edit Client"
                       >
-                        <FaEdit size={16} />
+                        <FaEdit size={15} />
                       </button>
                       <button
                         onClick={() => handleDeleteClick(client)}
-                        className="text-red-600 hover:text-red-900 transition-colors"
+                        className="grid h-8 w-8 place-items-center rounded-full text-[var(--mute)] transition-colors hover:bg-[rgba(139,38,53,.1)] hover:text-[var(--clay)]"
                         title="Delete Client"
                       >
-                        <FaTrash size={16} />
+                        <FaTrash size={15} />
                       </button>
                     </div>
                   </td>

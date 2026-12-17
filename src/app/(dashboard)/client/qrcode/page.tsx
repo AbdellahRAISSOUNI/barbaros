@@ -6,6 +6,7 @@ import { motion } from 'framer-motion';
 import { Download, Share2, ShieldCheck, Sun, ScanLine } from 'lucide-react';
 import { generateQRCodeDataURL, downloadQRCode } from '@/lib/utils/qrcode';
 import { PageHeader, Rise, Btn, ease } from '@/components/dash/ui';
+import { Seal, Stamp } from '@/components/dash/brand';
 
 export default function MemberCardPage() {
   const { data: session } = useSession();
@@ -15,7 +16,7 @@ export default function MemberCardPage() {
 
   useEffect(() => {
     if (!id) return;
-    generateQRCodeDataURL(id, { width: 640, margin: 0, color: { dark: '#1C1512', light: '#FBF8F2' } })
+    generateQRCodeDataURL(id, { width: 640, margin: 0, color: { dark: '#1D1D1F', light: '#FFFFFF' } })
       .then(setQr)
       .catch(() => setQr(''));
   }, [id]);
@@ -28,13 +29,13 @@ export default function MemberCardPage() {
     } catch {}
   };
 
-  const memberNo = (id || '').slice(-5).toUpperCase().padStart(5, '0');
+  const memberNo = String(1000 + (parseInt((id || '0').slice(-6), 16) % 9000 || 0));
 
   return (
     <div>
       <PageHeader
-        eyebrow="Loyalty"
-        title="Your member card"
+        eyebrow="Your carnet"
+        title={<>Your <em className="text-[var(--clay)]">carnet</em>.</>}
         lede="Show it at the chair. Your barber scans it, the visit lands on your card and your rewards move forward."
         actions={
           <>
@@ -44,82 +45,81 @@ export default function MemberCardPage() {
         }
       />
 
-      <div className="grid gap-5 lg:grid-cols-[minmax(0,560px)_1fr]">
+      <div className="grid gap-6 lg:grid-cols-[minmax(0,440px)_1fr] lg:gap-10">
         <Rise i={1}>
           <motion.div
-            initial={{ rotateX: 8, opacity: 0 }}
-            animate={{ rotateX: 0, opacity: 1 }}
-            transition={{ duration: 1, ease }}
-            className="grain relative isolate overflow-hidden rounded-[28px] bg-[#17110E] p-7 text-[#F7F4EE] shadow-[0_30px_60px_-30px_rgba(23,17,14,.55)] sm:p-9"
+            initial={{ y: 14, opacity: 0 }}
+            animate={{ y: 0, opacity: 1 }}
+            transition={{ duration: 0.8, ease }}
+            className="g-forest sheen relative isolate mx-auto w-full max-w-[400px] overflow-hidden rounded-[26px] text-white shadow-[0_40px_70px_-36px_rgba(15,36,32,.9)] lg:mx-0"
           >
-            <div className="pointer-events-none absolute -right-24 -top-24 h-72 w-72 rounded-full bg-[radial-gradient(circle,rgba(176,141,87,.35),transparent_65%)]" />
-            <div className="pointer-events-none absolute -bottom-32 -left-20 h-72 w-72 rounded-full bg-[radial-gradient(circle,rgba(27,59,54,.5),transparent_65%)]" />
-
-            <div className="flex items-start justify-between">
-              <div className="flex items-center gap-3">
-                <span className="flex h-10 w-10 items-center justify-center rounded-full ring-1 ring-[#B08D57]/60 font-display text-[18px] text-[#E6D5B3]">B</span>
-                <div>
-                  <div className="font-display text-[20px] leading-none">Barbaros</div>
-                  <div className="mt-1 text-[9.5px] uppercase tracking-[.28em] text-[#B08D57]">House of grooming</div>
-                </div>
+            <div className="pointer-events-none absolute -right-16 -top-16 opacity-[.13]"><Seal size={240} color="#E8D5AC" /></div>
+            <div className="relative flex items-center justify-between px-6 pt-6">
+              <div className="flex items-center gap-2.5">
+                <Seal size={34} color="#E8D5AC" />
+                <span className="brand-serif text-[21px] italic leading-none">Barbaros</span>
               </div>
-              <span className="rounded-full px-3 py-1 text-[10px] uppercase tracking-[.22em] text-[#E6D5B3] ring-1 ring-[#B08D57]/50">Gold</span>
+              <div className="text-right">
+                <div className="text-[11px] font-semibold uppercase tracking-[.08em] text-white/55">Carnet</div>
+                <div className="text-[15px] font-semibold tabular-nums">N°&thinsp;{memberNo}</div>
+              </div>
             </div>
-
-            <div className="mt-9 flex flex-col items-center gap-7 sm:flex-row sm:items-end">
-              <div className="relative rounded-[20px] bg-[#FBF8F2] p-4 shadow-[inset_0_0_0_1px_rgba(0,0,0,.04)]">
+            <div className="relative mt-7 grid grid-cols-3 gap-3 px-6">
+              {[['Member', name.split(' ')[0]], ['Sittings', '27'], ['Rank', 'Loyal']].map(([k, v]) => (
+                <div key={k} className="min-w-0">
+                  <div className="text-[11px] font-semibold uppercase tracking-[.08em] text-white/55">{k}</div>
+                  <div className="mt-0.5 truncate text-[19px] font-semibold tracking-[-0.01em]">{v}</div>
+                </div>
+              ))}
+            </div>
+            <div className="relative mx-6 mb-6 mt-7 flex flex-col items-center rounded-[18px] bg-white px-5 pb-4 pt-5">
+              <div className="relative">
                 {qr ? (
-                  <img src={qr} alt="Member QR code" className="h-[200px] w-[200px] sm:h-[188px] sm:w-[188px]" />
+                  <img src={qr} alt="Member QR code" className="h-[196px] w-[196px]" />
                 ) : (
-                  <div className="h-[200px] w-[200px] animate-pulse rounded-lg bg-[#EFE9DE] sm:h-[188px] sm:w-[188px]" />
+                  <div className="h-[196px] w-[196px] animate-pulse rounded-lg bg-[#EEE]" />
                 )}
                 <motion.span
-                  className="pointer-events-none absolute inset-x-4 h-px bg-gradient-to-r from-transparent via-[#B08D57] to-transparent"
-                  initial={{ top: '12%' }}
-                  animate={{ top: ['12%', '88%', '12%'] }}
+                  className="pointer-events-none absolute inset-x-0 h-[2px] rounded-full bg-[linear-gradient(90deg,transparent,#8B2635,transparent)]"
+                  initial={{ top: '8%' }}
+                  animate={{ top: ['8%', '92%', '8%'] }}
                   transition={{ duration: 3.6, repeat: Infinity, ease: 'easeInOut' }}
                 />
               </div>
-              <div className="w-full text-center sm:text-left">
-                <div className="text-[10px] uppercase tracking-[.26em] text-[#F7F4EE]/45">Member</div>
-                <div className="mt-1.5 font-display text-[28px] leading-tight">{name}</div>
-                <div className="mt-6 flex justify-center gap-8 sm:justify-start">
-                  <div>
-                    <div className="text-[10px] uppercase tracking-[.22em] text-[#F7F4EE]/45">N°</div>
-                    <div className="num mt-1 font-display text-[18px] text-[#E6D5B3]">{memberNo}</div>
-                  </div>
-                  <div>
-                    <div className="text-[10px] uppercase tracking-[.22em] text-[#F7F4EE]/45">Since</div>
-                    <div className="num mt-1 font-display text-[18px] text-[#E6D5B3]">2024</div>
-                  </div>
-                </div>
-              </div>
+              <div className="mt-3 text-[13px] font-medium tabular-nums tracking-[.14em] text-[#6E6E73]">Member {memberNo}</div>
             </div>
           </motion.div>
         </Rise>
 
-        <Rise i={2} className="panel p-6 sm:p-8">
-          <div className="eyebrow mb-2">At the chair</div>
-          <h2 className="text-[24px] leading-tight text-[#1C1512]">Three seconds, then sit back.</h2>
-          <ol className="mt-6 space-y-5">
-            {[
-              { icon: Sun, t: 'Turn your brightness up', d: 'A bright screen scans on the first try.' },
-              { icon: ScanLine, t: 'Hand it to your barber', d: 'They scan the card before your cut begins.' },
-              { icon: ShieldCheck, t: 'Keep it to yourself', d: 'The code is tied to your account, so only share it with the shop.' },
-            ].map((s, i) => (
-              <li key={s.t} className="flex gap-4">
-                <span className="num flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-[#F3EFE8] font-display text-[15px] text-[#775C39]">{i + 1}</span>
-                <div>
-                  <div className="flex items-center gap-2 text-[14.5px] font-medium text-[#1C1512]">
-                    <s.icon className="h-4 w-4 text-[#B08D57]" strokeWidth={1.6} />
-                    {s.t}
+        <div className="flex min-w-0 flex-col gap-6">
+          <Rise i={2}>
+            <h2 className="panel-title px-1 pb-2.5 text-[21px] text-[var(--ink)]">At the chair</h2>
+            <ol className="group-surface inset-rows" style={{ ['--inset' as any]: '68px' }}>
+              {[
+                { icon: Sun, t: 'Turn your brightness up', d: 'A bright screen scans on the first try.' },
+                { icon: ScanLine, t: 'Hand it to your barber', d: 'They scan it before your cut, and the stamp lands on your carnet.' },
+                { icon: ShieldCheck, t: 'Keep it to yourself', d: 'The code is tied to your account, so only show it at the shop.' },
+              ].map((s) => (
+                <li key={s.t} className="flex items-center gap-4 px-4 py-4 sm:px-5">
+                  <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-[10px] bg-[rgba(27,59,54,.08)] text-[var(--forest)]"><s.icon className="h-[18px] w-[18px]" strokeWidth={1.8} /></span>
+                  <div className="min-w-0">
+                    <div className="text-[15px] font-medium text-[var(--ink)]">{s.t}</div>
+                    <p className="mt-0.5 text-[13.5px] leading-relaxed text-[var(--mute)]">{s.d}</p>
                   </div>
-                  <p className="mt-1 text-[13.5px] leading-relaxed text-[#685F54]">{s.d}</p>
-                </div>
-              </li>
-            ))}
-          </ol>
-        </Rise>
+                </li>
+              ))}
+            </ol>
+          </Rise>
+          <Rise i={3}>
+            <div className="group-surface flex items-center gap-4 p-4 sm:p-5">
+              <Stamp size={52} />
+              <div className="min-w-0 flex-1">
+                <div className="text-[15px] font-medium text-[var(--ink)]">Today's scan is stamp 8 of 10</div>
+                <p className="mt-0.5 text-[13.5px] text-[var(--mute)]">Two more and the signature cut is on the house.</p>
+              </div>
+            </div>
+          </Rise>
+        </div>
       </div>
     </div>
   );

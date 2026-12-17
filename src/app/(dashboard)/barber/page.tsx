@@ -136,7 +136,7 @@ export default function BarberDashboardPage() {
     return (
       <div className="panel mx-auto mt-16 max-w-md p-10 text-center">
         <h1 className="text-[28px]">Something went quiet</h1>
-        <p className="mt-2 text-[#685F54]">{error || 'No statistics yet.'}</p>
+        <p className="mt-2 text-[var(--mute)]">{error || 'No statistics yet.'}</p>
         <Btn onClick={fetchBarberStats} className="mt-6">Try again</Btn>
       </div>
     );
@@ -179,15 +179,15 @@ export default function BarberDashboardPage() {
 
         {/* Next milestone */}
         <Rise i={2} className="lg:col-span-5">
-          <div className="grain relative h-full overflow-hidden rounded-[18px] bg-[#17110E] p-7 text-[#F7F4EE]">
+          <div className="grain relative h-full overflow-hidden rounded-[18px] g-forest p-7 text-[#F7F4EE]">
             <div className="pointer-events-none absolute -left-20 -top-24 h-72 w-72 rounded-full bg-[radial-gradient(closest-side,rgba(176,141,87,.3),transparent)]" />
             <div className="flex items-center justify-between">
-              <span className="text-[10.5px] uppercase tracking-[0.22em] text-[#B08D57]">Next milestone</span>
+              <span className="text-[10.5px] uppercase tracking-[0.22em] text-[var(--mute)]">Next milestone</span>
               <Award className="h-5 w-5 text-[#D6BC8A]" strokeWidth={1.4} />
             </div>
             {r ? (
               <>
-                <div className="mt-6 font-display text-[34px] leading-tight">{r.name}</div>
+                <div className="mt-6 font-semibold tracking-[-0.02em] text-[34px] leading-tight">{r.name}</div>
                 <p className="mt-2 text-[13.5px] text-[#F7F4EE]/55">{r.description}</p>
                 <div className="relative mx-auto mt-8 h-40 w-40">
                   <svg viewBox="0 0 100 100" className="h-full w-full -rotate-90">
@@ -196,7 +196,7 @@ export default function BarberDashboardPage() {
                       initial={{ pathLength: 0 }} animate={{ pathLength: r.progressPercentage / 100 }} transition={{ duration: 1.6, ease, delay: 0.4 }} />
                   </svg>
                   <div className="absolute inset-0 flex flex-col items-center justify-center">
-                    <span className="num font-display text-[38px] leading-none">{r.progressPercentage}%</span>
+                    <span className="num font-semibold tracking-[-0.02em] text-[38px] leading-none">{r.progressPercentage}%</span>
                     <span className="mt-1 text-[11px] text-[#F7F4EE]/45">{r.currentValue} of {r.requirementValue}</span>
                   </div>
                 </div>
@@ -219,7 +219,7 @@ export default function BarberDashboardPage() {
                 const last = i === months.length - 1;
                 return (
                   <div key={m.month} className="flex h-full flex-1 flex-col items-center justify-end gap-2">
-                    <span className={`num text-[12px] ${last ? 'text-[#1C1512]' : 'text-[#857B6E]'}`}>{m.visitsCount}</span>
+                    <span className={`num text-[12px] ${last ? 'text-[var(--ink)]' : 'text-[#857B6E]'}`}>{m.visitsCount}</span>
                     <motion.div
                       className={`w-full rounded-t-[10px] ${last ? 'bg-[#B08D57]' : 'bg-[#E9E2D6]'}`}
                       initial={{ height: 0 }} animate={{ height: `${(m.visitsCount / maxMonth) * 78}%` }}
@@ -246,7 +246,7 @@ export default function BarberDashboardPage() {
               {svc.map((s, i) => (
                 <li key={s.serviceName} className="flex items-center gap-3 text-[13.5px]">
                   <span className="h-2.5 w-2.5 rounded-full" style={{ background: svcColors[i % svcColors.length] }} />
-                  <span className="flex-1 text-[#1C1512]">{s.serviceName}</span>
+                  <span className="flex-1 text-[var(--ink)]">{s.serviceName}</span>
                   <span className="num text-[#857B6E]">{Math.round((s.count / svcTotal) * 100)}%</span>
                 </li>
               ))}
@@ -260,9 +260,9 @@ export default function BarberDashboardPage() {
             { k: 'Services you offer', v: `${(stats as any).serviceVariety || svc.length}`, I: Award },
           ].map(({ k, v, I }) => (
             <div key={k} className="panel flex items-center gap-4 p-5">
-              <span className="flex h-11 w-11 items-center justify-center rounded-full bg-[#F3EFE8] text-[#4E4740]"><I className="h-5 w-5" strokeWidth={1.5} /></span>
-              <span className="flex-1 text-[13.5px] text-[#685F54]">{k}</span>
-              <span className="num font-display text-[26px] text-[#1C1512]">{v}</span>
+              <span className="flex h-11 w-11 items-center justify-center rounded-full bg-[rgba(118,118,128,.1)] text-[var(--ink-2)]"><I className="h-5 w-5" strokeWidth={1.5} /></span>
+              <span className="flex-1 text-[13.5px] text-[var(--mute)]">{k}</span>
+              <span className="num font-semibold tracking-[-0.02em] text-[26px] text-[var(--ink)]">{v}</span>
             </div>
           ))}
           <Link href="/barber/achievements" className="group flex items-center justify-between rounded-[18px] bg-[#1B3B36] p-5 text-[#F1F5F3]">

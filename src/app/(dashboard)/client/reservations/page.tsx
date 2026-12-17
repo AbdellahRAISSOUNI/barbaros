@@ -1,291 +1,168 @@
 'use client';
 
-import { useState, useEffect } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { useSession } from 'next-auth/react';
-import Link from 'next/link';
-import { FaCalendarAlt, FaClock, FaPlus, FaPhone, FaCheck, FaTimes, FaInfo, FaHistory, FaChevronRight, FaStar } from 'react-icons/fa';
-import toast from 'react-hot-toast';
-import LoadingAnimation from '@/components/ui/LoadingAnimation';
+import Image from 'next/image';
+import { CalendarPlus, Check, Clock, MessageSquareQuote, PhoneCall, QrCode, Scissors, X } from 'lucide-react';
+import { PageHeader, Rise, Btn, Panel, Loading } from '@/components/dash/ui';
 
 interface Reservation {
-  _id: string;
-  displayName: string;
-  formattedDateTime: string;
-  status: 'pending' | 'contacted' | 'confirmed' | 'cancelled' | 'completed';
-  notes?: string;
-  adminNotes?: string;
-  createdAt: string;
-  contactedAt?: string;
-  contactInfo: string;
+  _id: string; displayName: string; formattedDateTime: string; preferredDate?: string; preferredTime?: string; service?: string;
+  status: 'pending' | 'contacted' | 'confirmed' | 'cancelled' | 'completed'; notes?: string; createdAt: string; contactedAt?: string; contactInfo: string;
+}
+
+const word: Record<Reservation['status'], [string, string, string]> = {
+  pending: ['Waiting for the shop', 'bg-[rgba(201,166,106,.18)]', 'text-[#7A5A1E]'],
+  contacted: ['The shop called you', 'bg-[rgba(27,59,54,.08)]', 'text-[var(--forest)]'],
+  confirmed: ['Confirmed', 'bg-[rgba(27,59,54,.1)]', 'text-[var(--forest)]'],
+  completed: ['Sat in the chair', 'bg-[rgba(118,118,128,.12)]', 'text-[var(--ink-2)]'],
+  cancelled: ['Cancelled', 'bg-[rgba(139,38,53,.08)]', 'text-[var(--clay)]'],
+};
+
+const day = (r: Reservation) => new Date(r.preferredDate || r.createdAt);
+const long = (d: Date) => d.toLocaleDateString('en-GB', { weekday: 'long', day: 'numeric', month: 'long' });
+
+function Status({ s }: { s: Reservation['status'] }) {
+  const [w, bg, fg] = word[s];
+  return <span className={`inline-flex h-6 shrink-0 items-center gap-1 rounded-full px-2.5 text-[12px] font-semibold ${bg} ${fg}`}>{s === 'confirmed' && <Check className="h-3 w-3" strokeWidth={2.6} />}{w}</span>;
 }
 
 export default function ClientReservationsPage() {
   const { data: session } = useSession();
-  const [reservations, setReservations] = useState<Reservation[]>([]);
+  const [list, setList] = useState<Reservation[]>([]);
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
-    if (session?.user?.id) {
-      fetchReservations();
-    }
+    if (!session?.user?.id) return;
+    fetch(`/api/reservations?clientId=${session.user.id}`)
+      .then((r) => r.json())
+      .then((d) => setList(d.reservations || []))
+      .finally(() => setLoading(false));
   }, [session]);
 
-  const fetchReservations = async () => {
-    try {
-      const response = await fetch(`/api/reservations?clientId=${session?.user?.id}`);
-      const data = await response.json();
-      
-      if (response.ok) {
-        setReservations(data.reservations || []);
-      } else {
-        toast.error('Failed to fetch reservations');
-      }
-    } catch (error) {
-      console.error('Error fetching reservations:', error);
-      toast.error('Failed to fetch reservations');
-    } finally {
-      setLoading(false);
-    }
-  };
+  const { next, waiting, past } = useMemo(() => {
+    const open = list.filter((r) => ['pending', 'contacted', 'confirmed'].includes(r.status)).sort((a, b) => +day(a) - +day(b));
+    const n = open.find((r) => r.status === 'confirmed') || open[0];
+    return {
+      next: n,
+      waiting: open.filter((r) => r !== n),
+      past: list.filter((r) => ['completed', 'cancelled'].includes(r.status)).sort((a, b) => +day(b) - +day(a)),
+    };
+  }, [list]);
 
-  const getStatusColor = (status: string) => {
-    switch (status) {
-      case 'pending': return 'bg-gradient-to-r from-amber-100 to-yellow-100 text-amber-800 border-amber-200/50';
-      case 'contacted': return 'bg-gradient-to-r from-blue-100 to-cyan-100 text-blue-800 border-blue-200/50';
-      case 'confirmed': return 'bg-gradient-to-r from-emerald-100 to-green-100 text-emerald-800 border-emerald-200/50';
-      case 'cancelled': return 'bg-gradient-to-r from-red-100 to-rose-100 text-red-800 border-red-200/50';
-      case 'completed': return 'bg-gradient-to-r from-slate-100 to-gray-100 text-slate-800 border-slate-200/50';
-      default: return 'bg-gradient-to-r from-gray-100 to-slate-100 text-gray-800 border-gray-200/50';
-    }
-  };
-
-  const getStatusIcon = (status: string) => {
-    switch (status) {
-      case 'pending': return <FaClock className="h-3 w-3" />;
-      case 'contacted': return <FaPhone className="h-3 w-3" />;
-      case 'confirmed': return <FaCheck className="h-3 w-3" />;
-      case 'cancelled': return <FaTimes className="h-3 w-3" />;
-      case 'completed': return <FaCheck className="h-3 w-3" />;
-      default: return <FaInfo className="h-3 w-3" />;
-    }
-  };
-
-  const formatRelativeTime = (dateString: string) => {
-    const date = new Date(dateString);
-    const now = new Date();
-    const diffInDays = Math.floor((now.getTime() - date.getTime()) / (1000 * 60 * 60 * 24));
-    
-    if (diffInDays === 0) return 'Today';
-    if (diffInDays === 1) return 'Yesterday';
-    if (diffInDays < 7) return `${diffInDays} days ago`;
-    if (diffInDays < 30) return `${Math.floor(diffInDays / 7)} weeks ago`;
-    return `${Math.floor(diffInDays / 30)} months ago`;
-  };
-
-  if (loading) {
-    return (
-      <div className="min-h-screen bg-gradient-to-br from-stone-50 via-amber-50 to-orange-50 flex justify-center items-center">
-        <div className="text-center">
-          <LoadingAnimation size="lg" className="mb-4" />
-          <p className="text-amber-800 font-medium">Loading your reservations...</p>
-        </div>
-      </div>
-    );
-  }
+  if (loading) return <Loading label="Finding your sittings" />;
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-stone-50 via-amber-50 to-orange-50">
-      <div className="max-w-6xl mx-auto px-2 sm:px-4 lg:px-6 py-2 sm:py-6 pb-20 sm:pb-6">
-        {/* Premium Header */}
-        <div className="mb-6 sm:mb-8">
-          <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
-            <div>
-              <h1 className="text-2xl sm:text-3xl lg:text-4xl font-bold bg-gradient-to-r from-amber-900 via-orange-800 to-amber-900 bg-clip-text text-transparent">
-                My Reservations
-              </h1>
-              <p className="text-amber-700 mt-1 text-sm sm:text-base">Manage your upcoming appointments with elegance</p>
-            </div>
-            <Link
-              href="/client/reservations/new"
-              className="group relative inline-flex items-center gap-2 px-4 py-3 sm:px-6 sm:py-3 bg-gradient-to-r from-emerald-600 via-green-600 to-emerald-700 text-white font-semibold rounded-xl shadow-lg hover:shadow-xl transition-all duration-300 hover:scale-105 overflow-hidden"
-            >
-              <div className="absolute inset-0 bg-gradient-to-r from-emerald-400/20 to-green-400/20 opacity-0 group-hover:opacity-100 transition-opacity duration-300"></div>
-              <FaPlus className="h-4 w-4 relative z-10" />
-              <span className="relative z-10">New Reservation</span>
-            </Link>
-          </div>
+    <div>
+      <PageHeader
+        eyebrow="Your chair"
+        title={<>Your <em className="text-[var(--clay)]">sittings</em>.</>}
+        lede="What's coming up, what's waiting on the shop, and where you've sat before."
+        actions={<Btn href="/client/reservations/new" variant="dark" icon={CalendarPlus}>Book a sitting</Btn>}
+      />
+
+      <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_360px] lg:gap-8">
+        <div className="flex min-w-0 flex-col gap-6 sm:gap-8">
+          <Rise i={1}>
+            {next ? (
+              <section className="group-surface overflow-hidden">
+                <div className="grid sm:grid-cols-[minmax(0,1fr)_280px]">
+                  <div className="p-5 sm:p-7">
+                    <div className="flex items-center justify-between gap-3">
+                      <span className="text-[13px] font-semibold uppercase tracking-[.06em] text-[var(--mute)]">Coming up</span>
+                      <Status s={next.status} />
+                    </div>
+                    <div className="mt-3 text-[28px] font-semibold leading-[1.05] tracking-[-0.03em] text-[var(--ink)] sm:text-[38px]">{long(day(next))}</div>
+                    <div className="mt-1 text-[17px] text-[var(--ink-2)]">{next.preferredTime} · {next.service || 'Signature Cut'}</div>
+                    <dl className="inset-rows mt-5 border-t-[0.5px] border-[rgba(60,60,67,.16)]" style={{ ['--inset' as any]: '0px' }}>
+                      {([
+                        [Scissors, 'With', 'Karim Benali'],
+                        [Clock, 'Takes about', '45 min'],
+                        [MessageSquareQuote, 'Your note', next.notes || 'None'],
+                      ] as const).map(([I, k, v]) => (
+                        <div key={k} className="flex items-center gap-3 py-3">
+                          <I className="h-4 w-4 shrink-0 text-[var(--mute)]" strokeWidth={1.8} />
+                          <dt className="shrink-0 text-[14.5px] text-[var(--mute)]">{k}</dt>
+                          <dd className="ml-auto truncate text-right text-[14.5px] font-medium text-[var(--ink)]">{v}</dd>
+                        </div>
+                      ))}
+                    </dl>
+                    <div className="mt-5 flex flex-wrap gap-2.5">
+                      <Btn href="/client/qrcode" variant="dark" icon={QrCode}>Show my card</Btn>
+                      <Btn href="/client/reservations/new" variant="light">Move it</Btn>
+                    </div>
+                  </div>
+                  <div className="relative hidden min-h-[260px] sm:block">
+                    <Image src="/images/barber-chair.jpg" alt="" fill sizes="280px" className="object-cover" />
+                  </div>
+                </div>
+              </section>
+            ) : (
+              <section className="group-surface flex flex-col items-center px-6 py-12 text-center">
+                <span className="g-forest flex h-14 w-14 items-center justify-center rounded-[16px] text-white"><CalendarPlus className="h-6 w-6" strokeWidth={1.8} /></span>
+                <div className="mt-4 text-[19px] font-semibold text-[var(--ink)]">Nothing booked yet</div>
+                <p className="mt-1 max-w-[300px] text-[14.5px] text-[var(--mute)]">Pick a time and the shop will call to confirm it.</p>
+                <Btn href="/client/reservations/new" variant="dark" className="mt-5">Book a sitting</Btn>
+              </section>
+            )}
+          </Rise>
+
+          <Rise i={2}>
+            <Panel title="Where you've sat" kicker={`${past.filter((r) => r.status === 'completed').length} sittings this past month`} pad={false}>
+              <ul className="inset-rows" style={{ ['--inset' as any]: '76px' }}>
+                {past.map((r) => {
+                  const d = day(r);
+                  return (
+                    <li key={r._id} className="flex items-center gap-4 px-4 py-3.5 sm:px-5">
+                      <div className="w-11 shrink-0 text-center">
+                        <div className="text-[21px] font-semibold leading-none tracking-[-0.02em] text-[var(--ink)]">{d.getDate()}</div>
+                        <div className="mt-1 text-[11.5px] font-semibold uppercase tracking-[.06em] text-[var(--mute)]">{d.toLocaleDateString('en-GB', { month: 'short' })}</div>
+                      </div>
+                      <div className="min-w-0 flex-1">
+                        <div className={`truncate text-[15px] font-medium ${r.status === 'cancelled' ? 'text-[var(--mute)] line-through decoration-[rgba(60,60,67,.35)]' : 'text-[var(--ink)]'}`}>{r.service || 'Sitting'}</div>
+                        <div className="truncate text-[13.5px] text-[var(--mute)]">{r.preferredTime}{r.notes ? ` · ${r.notes}` : ''}</div>
+                      </div>
+                      <Status s={r.status} />
+                    </li>
+                  );
+                })}
+              </ul>
+            </Panel>
+          </Rise>
         </div>
 
-        {/* Reservations List */}
-        {reservations.length > 0 ? (
-          <div className="space-y-4 sm:space-y-6">
-            {reservations.map((reservation) => {
-              const StatusIcon = getStatusIcon(reservation.status);
-              const isUpcoming = new Date(reservation.formattedDateTime) > new Date() && 
-                                 ['pending', 'contacted', 'confirmed'].includes(reservation.status);
-              
-              return (
-                <div
-                  key={reservation._id}
-                  className={`relative bg-white/70 backdrop-blur-sm rounded-2xl shadow-xl border-2 p-4 sm:p-6 transition-all duration-300 hover:shadow-2xl hover:scale-[1.02] ${
-                    isUpcoming 
-                      ? 'border-emerald-200/50 bg-gradient-to-br from-emerald-50/50 to-green-50/50' 
-                      : 'border-amber-200/50 bg-gradient-to-br from-white/50 to-amber-50/30'
-                  }`}
-                >
-                  {/* Background Pattern */}
-                  <div className="absolute top-0 right-0 w-32 h-32 bg-gradient-to-bl from-amber-200/20 to-transparent rounded-full -translate-y-16 translate-x-16"></div>
-                  
-                  <div className="relative">
-                    <div className="flex flex-col sm:flex-row sm:items-start sm:justify-between gap-4">
-                      <div className="flex-1">
-                        <div className="flex flex-wrap items-center gap-2 sm:gap-3 mb-3">
-                          <h3 className="text-lg sm:text-xl font-bold text-amber-900">
-                            {reservation.formattedDateTime}
-                          </h3>
-                          <span className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-semibold border shadow-sm ${getStatusColor(reservation.status)}`}>
-                            {getStatusIcon(reservation.status)}
-                            {reservation.status.charAt(0).toUpperCase() + reservation.status.slice(1)}
-                          </span>
-                          {isUpcoming && (
-                            <span className="px-3 py-1.5 bg-gradient-to-r from-emerald-500 to-green-600 text-white text-xs font-bold rounded-full shadow-md animate-pulse">
-                              ✨ Upcoming
-                            </span>
-                          )}
-                        </div>
-                        
-                        <div className="space-y-2 text-sm text-amber-700 mb-4">
-                          <div className="flex items-center gap-2">
-                            <div className="p-1.5 bg-amber-100 rounded-lg">
-                              <FaCalendarAlt className="h-3 w-3 text-amber-600" />
-                            </div>
-                            <span>Requested {formatRelativeTime(reservation.createdAt)}</span>
-                          </div>
-                          
-                          {reservation.contactedAt && (
-                            <div className="flex items-center gap-2">
-                              <div className="p-1.5 bg-blue-100 rounded-lg">
-                                <FaPhone className="h-3 w-3 text-blue-600" />
-                              </div>
-                              <span>Contacted {formatRelativeTime(reservation.contactedAt)}</span>
-                            </div>
-                          )}
-                          
-                          <div className="flex items-center gap-2">
-                            <div className="p-1.5 bg-blue-100 rounded-lg">
-                              <FaPhone className="h-3 w-3 text-blue-600" />
-                            </div>
-                            <span>{reservation.contactInfo}</span>
-                          </div>
-                        </div>
-
-                        {reservation.notes && (
-                          <div className="mb-4 p-4 bg-gradient-to-r from-amber-50 to-orange-50 rounded-xl border border-amber-200/50">
-                            <p className="text-sm text-amber-800">
-                              <strong className="text-amber-900">Your Notes:</strong> {reservation.notes}
-                            </p>
-                          </div>
-                        )}
-
-                        {reservation.adminNotes && (
-                          <div className="mb-4 p-4 bg-gradient-to-r from-emerald-50 to-green-50 rounded-xl border border-emerald-200/50">
-                            <p className="text-sm text-emerald-800">
-                              <strong className="text-emerald-900">Barbershop Notes:</strong> {reservation.adminNotes}
-                            </p>
-                          </div>
-                        )}
+        <aside className="flex min-w-0 flex-col gap-6 sm:gap-8">
+          <Rise i={2}>
+            <Panel title="Waiting on the shop" kicker="They call within the hour" pad={false}>
+              {waiting.length ? (
+                <ul className="inset-rows" style={{ ['--inset' as any]: '16px' }}>
+                  {waiting.map((r) => (
+                    <li key={r._id} className="px-4 py-4 sm:px-5">
+                      <div className="flex items-center justify-between gap-3">
+                        <div className="text-[15px] font-semibold text-[var(--ink)]">{day(r).toLocaleDateString('en-GB', { weekday: 'short', day: 'numeric', month: 'short' })}, {r.preferredTime}</div>
+                        <Status s={r.status} />
                       </div>
-                    </div>
-
-                    {/* Status Messages */}
-                    <div className="mt-4 pt-4 border-t border-amber-200/50">
-                      {reservation.status === 'pending' && (
-                        <div className="flex items-center gap-3 text-amber-800 bg-gradient-to-r from-amber-100 to-yellow-100 p-4 rounded-xl shadow-sm">
-                          <div className="p-2 bg-amber-200 rounded-lg">
-                            <FaClock className="h-4 w-4 text-amber-700" />
-                          </div>
-                          <p className="text-sm font-medium">
-                            We'll contact you within 24 hours to confirm your premium appointment.
-                          </p>
-                        </div>
-                      )}
-                      
-                      {reservation.status === 'contacted' && (
-                        <div className="flex items-center gap-3 text-blue-800 bg-gradient-to-r from-blue-100 to-cyan-100 p-4 rounded-xl shadow-sm">
-                          <div className="p-2 bg-blue-200 rounded-lg">
-                            <FaPhone className="h-4 w-4 text-blue-700" />
-                          </div>
-                          <p className="text-sm font-medium">
-                            We've reached out about your appointment. Please check your phone!
-                          </p>
-                        </div>
-                      )}
-                      
-                      {reservation.status === 'confirmed' && (
-                        <div className="flex items-center gap-3 text-emerald-800 bg-gradient-to-r from-emerald-100 to-green-100 p-4 rounded-xl shadow-sm">
-                          <div className="p-2 bg-emerald-200 rounded-lg">
-                            <FaCheck className="h-4 w-4 text-emerald-700" />
-                          </div>
-                          <p className="text-sm font-medium">
-                            Your premium appointment is confirmed! We're excited to serve you.
-                          </p>
-                        </div>
-                      )}
-                      
-                      {reservation.status === 'completed' && (
-                        <div className="flex items-center gap-3 text-emerald-800 bg-gradient-to-r from-emerald-100 to-green-100 p-4 rounded-xl shadow-sm">
-                          <div className="p-2 bg-emerald-200 rounded-lg">
-                            <FaStar className="h-4 w-4 text-emerald-700" />
-                          </div>
-                          <p className="text-sm font-medium">
-                            Thank you for choosing our premium service! We hope you loved your experience.
-                          </p>
-                        </div>
-                      )}
-                      
-                      {reservation.status === 'cancelled' && (
-                        <div className="flex items-center gap-3 text-red-800 bg-gradient-to-r from-red-100 to-rose-100 p-4 rounded-xl shadow-sm">
-                          <div className="p-2 bg-red-200 rounded-lg">
-                            <FaTimes className="h-4 w-4 text-red-700" />
-                          </div>
-                          <p className="text-sm font-medium">
-                            This appointment was cancelled. Feel free to book another appointment anytime.
-                          </p>
-                        </div>
-                      )}
-                    </div>
-                  </div>
-                </div>
-              );
-            })}
-          </div>
-        ) : (
-          <div className="text-center py-16">
-            <div className="relative max-w-md mx-auto">
-              <div className="bg-white/60 backdrop-blur-sm rounded-3xl p-8 shadow-2xl border border-amber-200/50">
-                <div className="relative">
-                  <div className="w-20 h-20 bg-gradient-to-br from-amber-500 to-orange-600 rounded-2xl flex items-center justify-center mx-auto mb-6 shadow-lg">
-                    <FaCalendarAlt className="h-10 w-10 text-white" />
-                  </div>
-                  <div className="absolute -top-2 -right-2 w-6 h-6 bg-gradient-to-br from-emerald-500 to-green-600 rounded-full"></div>
-                </div>
-                
-                <h3 className="text-xl sm:text-2xl font-bold text-amber-900 mb-3">No Reservations Yet</h3>
-                <p className="text-amber-700 mb-6 text-sm sm:text-base">Start your premium barbershop journey by booking your first appointment</p>
-                
-                <Link
-                  href="/client/reservations/new"
-                  className="group inline-flex items-center gap-2 px-6 py-3 bg-gradient-to-r from-emerald-600 via-green-600 to-emerald-700 text-white font-semibold rounded-xl shadow-lg hover:shadow-xl transition-all duration-300 hover:scale-105"
-                >
-                  <FaPlus className="h-4 w-4" />
-                  <span>Book Your First Appointment</span>
-                  <FaChevronRight className="h-3 w-3 group-hover:translate-x-1 transition-transform" />
-                </Link>
-              </div>
-            </div>
-          </div>
-        )}
+                      <div className="mt-0.5 text-[14px] text-[var(--mute)]">{r.service}</div>
+                      {r.notes && <div className="mt-2.5 rounded-[10px] bg-[rgba(118,118,128,.08)] px-3 py-2 text-[13.5px] italic text-[var(--ink-2)]">“{r.notes}”</div>}
+                      <button className="mt-3 inline-flex items-center gap-1 text-[13.5px] font-medium text-[var(--clay)]"><X className="h-3.5 w-3.5" strokeWidth={2.2} />Withdraw request</button>
+                    </li>
+                  ))}
+                </ul>
+              ) : (
+                <p className="px-5 py-6 text-[14px] text-[var(--mute)]">No requests waiting.</p>
+              )}
+            </Panel>
+          </Rise>
+          <Rise i={3}>
+            <section className="g-forest relative overflow-hidden rounded-[22px] p-5 text-white sm:p-6">
+              <PhoneCall className="h-5 w-5 text-[#E8D5AC]" strokeWidth={1.8} />
+              <div className="mt-3 text-[17px] font-semibold">Running late?</div>
+              <p className="mt-1 text-[14px] leading-relaxed text-white/75">Call the shop and your chair is held for fifteen minutes.</p>
+              <span className="mt-4 inline-flex h-9 items-center rounded-full bg-white/10 px-4 text-[14px] font-medium ring-1 ring-white/20">Call Barbaros</span>
+            </section>
+          </Rise>
+        </aside>
       </div>
     </div>
   );
-} 
+}

@@ -7,7 +7,8 @@ import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
 import { signIn } from 'next-auth/react';
 import { useRouter } from 'next/navigation';
-import { FaArrowLeft, FaSpinner, FaEye, FaEyeSlash } from 'react-icons/fa';
+import { Loader2 } from 'lucide-react';
+import { AuthFrame, Segmented, fieldWrap, fieldRow, fieldLabel, fieldInput, primaryBtn, primaryBg } from '@/components/site/auth';
 
 // Define validation schema with Zod
 const loginSchema = z.object({
@@ -50,6 +51,7 @@ export default function LoginPage() {
     formState: { errors },
     watch,
     trigger,
+    setValue,
   } = useForm<LoginFormValues>({
     resolver: zodResolver(loginSchema),
     defaultValues: {
@@ -110,167 +112,58 @@ export default function LoginPage() {
   };
 
   return (
-    <div className="min-h-screen bg-[var(--off-white)] flex flex-col justify-center py-12 sm:px-6 lg:px-8" style={{
-      '--off-white': '#FAFAF8',
-      '--deep-green': '#1B3B36',
-      '--dark-red': '#8B2635',
-      '--dark-brown': '#1A1A1A',
-      '--warm-beige': '#F0EBE3',
-      '--premium-green': '#2A5A4B',
-    } as React.CSSProperties}>
-      <div className="absolute top-6 left-6">
-        <Link 
-          href="/" 
-          className="inline-flex items-center text-[var(--deep-green)] hover:text-[var(--dark-red)] transition-colors duration-300 text-sm font-light tracking-wider"
-        >
-          <FaArrowLeft className="mr-2" />
-          BACK TO HOME
-        </Link>
-      </div>
+    <AuthFrame title="Welcome" accent="back." lede="Sign in to see your carnet, your next sitting and what you have earned." aside={{ k: 'members with a carnet', v: '1,284' }}>
+      <form onSubmit={handleSubmit(onSubmit)} className="space-y-5" noValidate>
+        <Segmented
+          value={userType}
+          onChange={(v) => { setValue('userType', v); handleUserTypeChange(v); }}
+          options={[{ v: 'client', l: 'Member' }, { v: 'admin', l: 'Barber or owner' }]}
+        />
 
-      <div className="sm:mx-auto sm:w-full sm:max-w-md">
-        <h1 className="text-center text-4xl md:text-5xl font-light text-[var(--deep-green)] mb-4" style={{ fontFamily: 'Playfair Display, serif' }}>
-          BARBAROS
-        </h1>
-        <h2 className="text-center text-xl font-light text-[var(--dark-brown)] mb-2">
-          Welcome back
-        </h2>
-        <p className="text-center text-sm text-[var(--dark-brown)] opacity-70 font-light">
-          Don&apos;t have an account?{' '}
-          <Link href="/register" className="text-[var(--deep-green)] hover:text-[var(--dark-red)] transition-colors duration-300 font-normal">
-            Sign up
-          </Link>
-        </p>
-      </div>
+        {error && (
+          <div role="alert" className="rounded-[14px] bg-[#F4E3E3] px-4 py-3 text-[14px] text-[#6C1C28]">{error === 'Invalid credentials' ? 'That number and password don’t match. Check both and try again.' : error}</div>
+        )}
 
-      <div className="mt-12 sm:mx-auto sm:w-full sm:max-w-md">
-        <div className="bg-white py-12 px-8 border border-[var(--deep-green)] border-opacity-10">
-          {error && (
-            <div className="mb-6 bg-[var(--dark-red)] text-white px-4 py-3 text-sm font-light" role="alert">
-              <span className="block">{error}</span>
-            </div>
-          )}
-          
-          <form className="space-y-8" onSubmit={handleSubmit(onSubmit)}>
-            <div>
-              <label className="block text-sm font-light text-[var(--deep-green)] mb-4 tracking-wider">
-                I AM A
-              </label>
-              <div className="grid grid-cols-2 gap-3">
-                <div>
-                  <label className={`flex items-center justify-center px-4 py-3 border text-sm font-light tracking-wider transition-all duration-300 cursor-pointer ${
-                    userType === 'client' 
-                      ? 'bg-[var(--deep-green)] text-white border-[var(--deep-green)]' 
-                      : 'bg-white text-[var(--dark-brown)] border-[var(--deep-green)] border-opacity-20 hover:border-[var(--deep-green)] hover:border-opacity-40'
-                  }`}>
-                    <input
-                      type="radio"
-                      value="client"
-                      className="sr-only"
-                      {...register('userType', {
-                        onChange: (e) => handleUserTypeChange(e.target.value as 'client' | 'admin')
-                      })}
-                    />
-                    CLIENT
-                  </label>
-                </div>
-                <div>
-                  <label className={`flex items-center justify-center px-4 py-3 border text-sm font-light tracking-wider transition-all duration-300 cursor-pointer ${
-                    userType === 'admin' 
-                      ? 'bg-[var(--deep-green)] text-white border-[var(--deep-green)]' 
-                      : 'bg-white text-[var(--dark-brown)] border-[var(--deep-green)] border-opacity-20 hover:border-[var(--deep-green)] hover:border-opacity-40'
-                  }`}>
-                    <input
-                      type="radio"
-                      value="admin"
-                      className="sr-only"
-                      {...register('userType', {
-                        onChange: (e) => handleUserTypeChange(e.target.value as 'client' | 'admin')
-                      })}
-                    />
-                    ADMIN/BARBER
-                  </label>
-                </div>
-              </div>
-            </div>
-
-            <div>
-              <label htmlFor="identifier" className="block text-sm font-light text-[var(--deep-green)] mb-2 tracking-wider">
-                {userType === 'admin' ? 'EMAIL OR PHONE NUMBER' : 'PHONE NUMBER'}
-              </label>
-              <input
-                id="identifier"
-                type="text"
-                autoComplete={userType === 'admin' ? 'email' : 'tel'}
-                placeholder={userType === 'admin' ? 'email@example.com or phone' : '+1234567890'}
-                className={`w-full bg-transparent border-b border-[var(--deep-green)] border-opacity-20 py-3 text-sm font-light tracking-wider text-[var(--dark-brown)] placeholder-gray-400 focus:outline-none focus:border-[var(--deep-green)] transition-colors duration-300 ${
-                  errors.identifier ? 'border-[var(--dark-red)] border-opacity-60' : ''
-                }`}
-                {...register('identifier')}
-              />
-              {errors.identifier && (
-                <p className="mt-2 text-xs text-[var(--dark-red)] font-light">{errors.identifier.message}</p>
-              )}
-            </div>
-
-            <div>
-              <label htmlFor="password" className="block text-sm font-light text-[var(--deep-green)] mb-2 tracking-wider">
-                PASSWORD
-              </label>
-              <div className="relative">
-                <input
-                  id="password"
-                  type={showPassword ? "text" : "password"}
-                  autoComplete="current-password"
-                  className={`w-full bg-transparent border-b border-[var(--deep-green)] border-opacity-20 py-3 text-sm font-light tracking-wider text-[var(--dark-brown)] placeholder-gray-400 focus:outline-none focus:border-[var(--deep-green)] transition-colors duration-300 ${
-                    errors.password ? 'border-[var(--dark-red)] border-opacity-60' : ''
-                  }`}
-                  {...register('password')}
-                />
-                <button
-                  type="button"
-                  onClick={() => setShowPassword(!showPassword)}
-                  className="absolute right-2 top-1/2 transform -translate-y-1/2 text-gray-400 hover:text-gray-600 focus:outline-none"
-                >
-                  {showPassword ? <FaEyeSlash size={16} /> : <FaEye size={16} />}
-                </button>
-              </div>
-              {errors.password && (
-                <p className="mt-2 text-xs text-[var(--dark-red)] font-light">{errors.password.message}</p>
-              )}
-            </div>
-
-            <div className="flex items-center justify-between">
-              <div className="flex items-center">
-                <input
-                  id="rememberMe"
-                  type="checkbox"
-                  className="h-4 w-4 text-[var(--deep-green)] border-[var(--deep-green)] border-opacity-20 rounded focus:ring-[var(--deep-green)]"
-                  {...register('rememberMe')}
-                />
-                <label htmlFor="rememberMe" className="ml-2 block text-sm text-[var(--dark-brown)] font-light">
-                  Remember me
-                </label>
-              </div>
-            </div>
-
-            <button
-              type="submit"
-              disabled={isLoading}
-              className="w-full bg-[var(--dark-red)] text-white py-4 text-sm font-light tracking-wider hover:bg-[var(--premium-green)] transition-colors duration-300 cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed"
-            >
-              {isLoading ? (
-                <span className="inline-flex items-center">
-                  <FaSpinner className="animate-spin -ml-1 mr-3 h-5 w-5" />
-                  Signing in...
-                </span>
-              ) : (
-                'SIGN IN'
-              )}
-            </button>
-          </form>
+        <div className={fieldWrap}>
+          <label className={fieldRow}>
+            <span className={fieldLabel}>{userType === 'admin' ? 'Email or phone number' : 'Phone number'}</span>
+            <input
+              type={userType === 'admin' ? 'text' : 'tel'}
+              autoComplete={userType === 'admin' ? 'email' : 'tel'}
+              placeholder={userType === 'admin' ? 'you@barbaros.ma' : '+212 6 00 00 00 00'}
+              className={fieldInput}
+              aria-invalid={!!errors.identifier}
+              {...register('identifier')}
+            />
+          </label>
+          <div className="mx-4 h-px bg-black/[.08]" />
+          <label className={fieldRow}>
+            <span className={fieldLabel}>Password</span>
+            <span className="flex items-center">
+              <input type={showPassword ? 'text' : 'password'} autoComplete="current-password" placeholder="Your password" className={fieldInput} aria-invalid={!!errors.password} {...register('password')} />
+              <button type="button" onClick={() => setShowPassword(!showPassword)} className="ml-2 shrink-0 text-[13px] font-medium" style={{ color: '#1B3B36' }} aria-label={showPassword ? 'Hide password' : 'Show password'}>
+                {showPassword ? 'Hide' : 'Show'}
+              </button>
+            </span>
+          </label>
         </div>
-      </div>
-    </div>
+        {(errors.identifier || errors.password) && (
+          <p className="-mt-2 px-1 text-[13px] text-[#8B2635]">{errors.identifier?.message || errors.password?.message}</p>
+        )}
+
+        <label className="flex items-center gap-2.5 px-1 text-[15px]">
+          <input type="checkbox" className="h-[18px] w-[18px] rounded-[5px] accent-[#1B3B36]" {...register('rememberMe')} />
+          Keep me signed in
+        </label>
+
+        <button type="submit" disabled={isLoading} className={primaryBtn} style={primaryBg}>
+          {isLoading ? <><Loader2 size={18} className="animate-spin" /> Signing in</> : 'Sign in'}
+        </button>
+
+        <p className="text-center text-[15px] text-[#6E6E73]">
+          New to Barbaros? <Link href="/register" className="font-medium" style={{ color: '#1B3B36' }}>Get a carnet</Link>
+        </p>
+      </form>
+    </AuthFrame>
   );
-} 
+}

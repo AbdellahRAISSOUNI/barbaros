@@ -1,13 +1,3 @@
-import '../(landing)/landing-styles.css';
-
-export default function GalleryLayout({
-  children,
-}: {
-  children: React.ReactNode;
-}) {
-  return (
-    <div className="min-h-screen antialiased landing-page">
-      {children}
-    </div>
-  );
-} 
+export default function GalleryLayout({ children }: { children: React.ReactNode }) {
+  return <div className="min-h-screen bg-[#F5F5F7] text-[#1D1D1F] antialiased">{children}</div>;
+}
