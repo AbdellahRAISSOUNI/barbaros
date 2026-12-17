@@ -5,29 +5,22 @@ import { AdminSidebar } from '@/components/shared/AdminSidebar';
 import { AuthCheck } from '@/components/shared/AuthCheck';
 import { AdminHeader } from '@/components/shared/AdminHeader';
 
-export default function AdminDashboardLayout({
-  children,
-}: {
-  children: React.ReactNode;
-}) {
-  const [sidebarCollapsed, setSidebarCollapsed] = useState(false);
+export default function AdminDashboardLayout({ children }: { children: React.ReactNode }) {
+  const [, setSidebarCollapsed] = useState(false);
 
   return (
     <AuthCheck adminOnly>
-      <div className="flex min-h-screen bg-gray-50">
-        {/* Sidebar */}
-        <div className="flex-shrink-0">
+      <div className="dash flex min-h-screen">
+        <div className="shrink-0">
           <AdminSidebar onCollapsedChange={setSidebarCollapsed} />
         </div>
-
-        {/* Main Content */}
-        <div className="flex-1 flex flex-col min-w-0">
+        <div className="flex min-w-0 flex-1 flex-col">
           <AdminHeader className="hidden lg:flex" />
-          <main className="flex-1 p-6">
-            {children}
+          <main className="flex-1 px-4 pb-12 pt-20 sm:px-6 lg:px-10 lg:pt-8">
+            <div className="mx-auto w-full max-w-[1320px]">{children}</div>
           </main>
         </div>
       </div>
     </AuthCheck>
   );
-} 
+}

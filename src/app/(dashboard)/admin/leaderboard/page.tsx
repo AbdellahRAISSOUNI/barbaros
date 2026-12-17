@@ -1,439 +1,159 @@
 'use client';
 
-import React, { useState, useEffect } from 'react';
-import { 
-  FaTrophy, 
-  FaUsers, 
-  FaCalendarAlt, 
-  FaChartBar, 
-  FaDollarSign,
-  FaAward,
-  FaStar,
-  FaFire,
-  FaChartLine,
-  FaUserTie,
-  FaHandshake,
-  FaSearch,
-  FaFilter,
-  FaDownload,
-  FaCrown
-} from 'react-icons/fa';
+import { useEffect, useMemo, useState } from 'react';
+import { motion } from 'framer-motion';
 import { toast } from 'react-hot-toast';
+import { Search, Download, Crown } from 'lucide-react';
+import { PageHeader, Rise, Btn, Panel, Pill, Avatar, Loading, ease } from '@/components/dash/ui';
 
 interface BarberLeaderboard {
-  _id: string;
-  name: string;
-  profilePicture?: string;
-  joinDate: string;
-  monthsWorked: number;
-  totalVisits: number;
-  uniqueClients: number;
-  clientRetentionRate: number;
-  averageVisitsPerDay: number;
-  earnedRewards: number;
-  redeemedRewards: number;
-  leaderboardScore: number;
-  rank: number;
-  efficiency: number;
-  badges: string[];
+  _id: string; name: string; joinDate: string; monthsWorked: number; totalVisits: number; uniqueClients: number;
+  clientRetentionRate: number; averageVisitsPerDay: number; earnedRewards: number; redeemedRewards: number;
+  leaderboardScore: number; rank: number; efficiency: number; badges: string[];
 }
+type Metric = 'overall' | 'visits' | 'clients' | 'retention' | 'rewards';
+type Period = 'all-time' | 'this-month' | 'this-week';
 
-type LeaderboardType = 'overall' | 'visits' | 'clients' | 'efficiency' | 'retention' | 'rewards';
-type TimePeriod = 'all-time' | 'this-month' | 'this-week';
+const metrics: { key: Metric; label: string; get: (b: BarberLeaderboard) => number; fmt: (n: number) => string }[] = [
+  { key: 'overall', label: 'Overall', get: (b) => b.leaderboardScore, fmt: (n) => `${n} pts` },
+  { key: 'visits', label: 'Visits', get: (b) => b.totalVisits, fmt: (n) => `${n}` },
+  { key: 'clients', label: 'Clients', get: (b) => b.uniqueClients, fmt: (n) => `${n}` },
+  { key: 'retention', label: 'Return rate', get: (b) => b.clientRetentionRate, fmt: (n) => `${n}%` },
+  { key: 'rewards', label: 'Rewards', get: (b) => b.earnedRewards, fmt: (n) => `${n}` },
+];
+const periods: { key: Period; label: string }[] = [
+  { key: 'all-time', label: 'All time' }, { key: 'this-month', label: 'This month' }, { key: 'this-week', label: 'This week' },
+];
+
+function Segmented<T extends string>({ value, onChange, options }: { value: T; onChange: (v: T) => void; options: { key: T; label: string }[] }) {
+  return (
+    <div className="inline-flex rounded-full bg-[#EFE9DE] p-1">
+      {options.map((o) => (
+        <button key={o.key} onClick={() => onChange(o.key)} className="relative h-8 rounded-full px-3.5 text-[12.5px] font-medium">
+          {value === o.key && <motion.span layoutId={`seg-${options[0].key}`} className="absolute inset-0 rounded-full bg-white shadow-[0_1px_2px_rgba(28,21,18,.08)]" transition={{ type: 'spring', stiffness: 420, damping: 34 }} />}
+          <span className={`relative ${value === o.key ? 'text-[#1C1512]' : 'text-[#857B6E]'}`}>{o.label}</span>
+        </button>
+      ))}
+    </div>
+  );
+}
 
 export default function AdminLeaderboardPage() {
   const [barbers, setBarbers] = useState<BarberLeaderboard[]>([]);
   const [loading, setLoading] = useState(true);
-  const [leaderboardType, setLeaderboardType] = useState<LeaderboardType>('overall');
-  const [timePeriod, setTimePeriod] = useState<TimePeriod>('all-time');
-  const [searchTerm, setSearchTerm] = useState('');
-  const [showTopPerformers, setShowTopPerformers] = useState(true);
+  const [metric, setMetric] = useState<Metric>('overall');
+  const [period, setPeriod] = useState<Period>('all-time');
+  const [q, setQ] = useState('');
 
   useEffect(() => {
-    fetchLeaderboard();
-  }, [leaderboardType, timePeriod]);
+    setLoading(true);
+    fetch(`/api/admin/leaderboard?sortBy=${metric}&timePeriod=${period}`)
+      .then((r) => r.json())
+      .then((d) => (d.success ? setBarbers(d.leaderboard) : toast.error('Could not load the leaderboard')))
+      .catch(() => toast.error('Could not load the leaderboard'))
+      .finally(() => setLoading(false));
+  }, [metric, period]);
 
-  const fetchLeaderboard = async () => {
-    try {
-      setLoading(true);
-      
-      const response = await fetch(`/api/admin/leaderboard?sortBy=${leaderboardType}&timePeriod=${timePeriod}`);
-      const data = await response.json();
-
-      if (data.success) {
-        setBarbers(data.leaderboard);
-      } else {
-        toast.error('Failed to load leaderboard');
-      }
-    } catch (error) {
-      console.error('Error fetching leaderboard:', error);
-      toast.error('Error loading leaderboard');
-    } finally {
-      setLoading(false);
-    }
-  };
-
-  const exportLeaderboard = async () => {
-    try {
-      toast.success('Exporting leaderboard data...');
-      // Implementation for export functionality
-    } catch (error) {
-      toast.error('Failed to export data');
-    }
-  };
-
-  const getRankIcon = (rank: number) => {
-    switch (rank) {
-      case 1: return <FaTrophy className="text-yellow-400 text-2xl" />;
-      case 2: return <FaTrophy className="text-gray-400 text-xl" />;
-      case 3: return <FaTrophy className="text-amber-600 text-lg" />;
-      default: return null;
-    }
-  };
-
-  const getRankColor = (rank: number) => {
-    switch (rank) {
-      case 1: return 'bg-gradient-to-r from-yellow-400 to-yellow-600 text-white';
-      case 2: return 'bg-gradient-to-r from-gray-300 to-gray-500 text-white';
-      case 3: return 'bg-gradient-to-r from-amber-400 to-amber-600 text-white';
-      default: return 'bg-white';
-    }
-  };
-
-  const getEfficiencyScore = (barber: BarberLeaderboard) => {
-    return barber.efficiency || barber.averageVisitsPerDay || 0;
-  };
-
-  const sortedBarbers = [...barbers]
-    .filter(barber => 
-      barber.name.toLowerCase().includes(searchTerm.toLowerCase())
-    )
-    .sort((a, b) => {
-      switch (leaderboardType) {
-        case 'visits':
-          return b.totalVisits - a.totalVisits;
-        case 'clients':
-          return b.uniqueClients - a.uniqueClients;
-        case 'efficiency':
-          return getEfficiencyScore(b) - getEfficiencyScore(a);
-        case 'retention':
-          return b.clientRetentionRate - a.clientRetentionRate;
-        case 'rewards':
-          return b.earnedRewards - a.earnedRewards;
-        default:
-          return b.leaderboardScore - a.leaderboardScore;
-      }
-    });
-
-  const leaderboardTypes = [
-    { id: 'overall', label: 'Overall Performance', icon: FaTrophy, description: 'Combined performance score', color: 'bg-yellow-500' },
-    { id: 'visits', label: 'Visit Volume', icon: FaCalendarAlt, description: 'Total client visits', color: 'bg-blue-500' },
-    { id: 'clients', label: 'Client Growth', icon: FaUsers, description: 'Unique clients served', color: 'bg-green-500' },
-    { id: 'efficiency', label: 'Productivity', icon: FaChartBar, description: 'Visits per day efficiency', color: 'bg-purple-500' },
-    { id: 'retention', label: 'Client Retention', icon: FaHandshake, description: 'Client return rate', color: 'bg-pink-500' },
-    { id: 'rewards', label: 'Rewards Earned', icon: FaAward, description: 'Earned rewards count', color: 'bg-indigo-500' }
-  ];
-
-  const timePeriods = [
-    { id: 'all-time', label: 'All Time', icon: FaChartLine },
-    { id: 'this-month', label: 'This Month', icon: FaCalendarAlt },
-    { id: 'this-week', label: 'This Week', icon: FaFire }
-  ];
-
-  const topPerformers = sortedBarbers.slice(0, 3);
-  const remainingBarbers = sortedBarbers.slice(3);
-
-  if (loading) {
-    return (
-      <div className="min-h-screen bg-gray-50 flex items-center justify-center">
-        <div className="text-center">
-          <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-black mx-auto mb-4"></div>
-          <p className="text-gray-600">Loading leaderboard...</p>
-        </div>
-      </div>
-    );
-  }
+  const m = metrics.find((x) => x.key === metric)!;
+  const ranked = useMemo(
+    () => [...barbers].filter((b) => b.name.toLowerCase().includes(q.toLowerCase())).sort((a, b) => m.get(b) - m.get(a)),
+    [barbers, q, m]
+  );
+  const max = Math.max(1, ...ranked.map(m.get));
+  const podium = [ranked[1], ranked[0], ranked[2]].filter(Boolean);
 
   return (
-    <div className="min-h-screen bg-gray-50">
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6">
-        {/* Header */}
-        <div className="mb-8">
-          <div className="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
-            <div>
-              <h1 className="text-3xl font-bold text-gray-900 mb-2">Team Leaderboard</h1>
-              <p className="text-gray-600">Comprehensive performance analytics and team rankings</p>
-            </div>
-            <div className="flex flex-col sm:flex-row gap-3">
-              <button
-                onClick={exportLeaderboard}
-                className="inline-flex items-center gap-2 bg-green-600 text-white px-4 py-2 rounded-lg hover:bg-green-700 transition-colors"
-              >
-                <FaDownload className="h-4 w-4" />
-                Export Data
-              </button>
-              <button
-                onClick={() => setShowTopPerformers(!showTopPerformers)}
-                className="inline-flex items-center gap-2 bg-blue-600 text-white px-4 py-2 rounded-lg hover:bg-blue-700 transition-colors"
-              >
-                <FaFilter className="h-4 w-4" />
-                {showTopPerformers ? 'Show All' : 'Show Top 3'}
-              </button>
-            </div>
-          </div>
-        </div>
+    <div className="space-y-5">
+      <PageHeader
+        eyebrow="People"
+        title={<>The team, <span className="text-[#B08D57]">ranked.</span></>}
+        lede="Visits, loyal clients and return rate, scored together so steady work counts as much as busy weeks."
+        actions={<Btn variant="light" icon={Download} onClick={() => toast.success('Export started')}>Export</Btn>}
+      />
 
-        {/* Controls */}
-        <div className="bg-white rounded-xl shadow-sm border border-gray-200 p-6 mb-8">
-          <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
-            {/* Search */}
-            <div>
-              <label className="block text-sm font-medium text-gray-700 mb-2">Search Barbers</label>
-              <div className="relative">
-                <FaSearch className="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400 h-4 w-4" />
-                <input
-                  type="text"
-                  placeholder="Search by name..."
-                  value={searchTerm}
-                  onChange={(e) => setSearchTerm(e.target.value)}
-                  className="w-full pl-10 pr-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-black focus:border-transparent text-gray-900 placeholder-gray-500"
-                />
+      <Rise i={1} className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+        <div className="overflow-x-auto"><Segmented value={metric} onChange={setMetric} options={metrics} /></div>
+        <Segmented value={period} onChange={setPeriod} options={periods} />
+      </Rise>
+
+      {loading ? (
+        <Loading label="Ranking the team" />
+      ) : (
+        <>
+          <Rise i={2}>
+            <div className="grid grid-cols-3 items-end gap-3 sm:gap-5">
+              {podium.map((b) => {
+                const place = ranked.indexOf(b) + 1;
+                const first = place === 1;
+                return (
+                  <motion.div
+                    key={b._id}
+                    initial={{ opacity: 0, y: 24 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    transition={{ duration: 0.8, ease, delay: first ? 0.15 : 0.3 }}
+                    className={`grain relative isolate flex flex-col items-center overflow-hidden rounded-[22px] px-3 text-center sm:px-6 ${
+                      first ? 'bg-[#17110E] pb-7 pt-8 text-[#F7F4EE] sm:pb-9 sm:pt-10' : 'panel pb-6 pt-7'
+                    }`}
+                  >
+                    {first && <div className="pointer-events-none absolute -top-24 left-1/2 h-60 w-60 -translate-x-1/2 rounded-full bg-[radial-gradient(circle,rgba(176,141,87,.35),transparent_65%)]" />}
+                    <div className="relative">
+                      {first && <Crown className="absolute -top-6 left-1/2 h-5 w-5 -translate-x-1/2 text-[#B08D57]" strokeWidth={1.6} />}
+                      <Avatar name={b.name} size={first ? 64 : 52} tone={first ? 'light' : 'dark'} />
+                    </div>
+                    <div className={`mt-4 font-display leading-tight ${first ? 'text-[19px] sm:text-[24px]' : 'text-[16px] sm:text-[20px] text-[#1C1512]'}`}>{b.name}</div>
+                    <div className={`mt-1 hidden text-[12px] sm:block ${first ? 'text-[#F7F4EE]/55' : 'text-[#857B6E]'}`}>{b.badges?.[0] || 'Barber'}</div>
+                    <div className={`num mt-4 font-display ${first ? 'text-[34px] sm:text-[44px]' : 'text-[26px] sm:text-[32px] text-[#1C1512]'} leading-none`}>{m.fmt(m.get(b))}</div>
+                    <div className={`mt-4 text-[10px] uppercase tracking-[.26em] ${first ? 'text-[#B08D57]' : 'text-[#ADA394]'}`}>
+                      {place === 1 ? 'First' : place === 2 ? 'Second' : 'Third'}
+                    </div>
+                  </motion.div>
+                );
+              })}
+            </div>
+          </Rise>
+
+          <Rise i={3}>
+            <Panel
+              kicker={`${ranked.length} barbers`}
+              title="Full ranking"
+              pad={false}
+            >
+              <div className="px-6 pb-4">
+                <label className="flex h-10 max-w-xs items-center gap-2 rounded-full bg-[#F7F4EE] px-4 ring-1 ring-[#E9E2D6]">
+                  <Search className="h-4 w-4 text-[#ADA394]" strokeWidth={1.7} />
+                  <input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Find a barber" className="w-full bg-transparent text-[13.5px] outline-none placeholder:text-[#ADA394]" />
+                </label>
               </div>
-            </div>
-
-            {/* Leaderboard Type Filter */}
-            <div>
-              <label className="block text-sm font-medium text-gray-700 mb-2">Leaderboard Type</label>
-              <select
-                value={leaderboardType}
-                onChange={(e) => setLeaderboardType(e.target.value as LeaderboardType)}
-                className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-black focus:border-transparent text-gray-900 bg-white"
-              >
-                {leaderboardTypes.map((type) => (
-                  <option key={type.id} value={type.id}>
-                    {type.label}
-                  </option>
-                ))}
-              </select>
-            </div>
-
-            {/* Time Period Filter */}
-            <div>
-              <label className="block text-sm font-medium text-gray-700 mb-2">Time Period</label>
-              <select
-                value={timePeriod}
-                onChange={(e) => setTimePeriod(e.target.value as TimePeriod)}
-                className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-black focus:border-transparent text-gray-900 bg-white"
-              >
-                {timePeriods.map((period) => (
-                  <option key={period.id} value={period.id}>
-                    {period.label}
-                  </option>
-                ))}
-              </select>
-            </div>
-          </div>
-        </div>
-
-        {/* Top Performers Podium */}
-        {showTopPerformers && topPerformers.length > 0 && (
-          <div className="mb-8">
-            <h2 className="text-xl font-semibold text-gray-900 mb-4">Top Performers</h2>
-            <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-              {topPerformers.map((barber, index) => (
-                <div
-                  key={barber._id}
-                  className={`${getRankColor(index + 1)} rounded-xl p-6 text-center transform hover:scale-105 transition-all duration-300 ${
-                    index === 0 ? 'md:order-2 md:scale-110' : 
-                    index === 1 ? 'md:order-1' : 'md:order-3'
-                  }`}
-                >
-                  <div className="relative mb-4">
-                    <div className="w-20 h-20 mx-auto rounded-full overflow-hidden">
-                      {barber.profilePicture ? (
-                        <img 
-                          src={barber.profilePicture} 
-                          alt={barber.name}
-                          className="w-full h-full object-cover"
-                        />
-                      ) : (
-                        <div className="w-full h-full bg-gradient-to-br from-gray-400 to-gray-600 flex items-center justify-center text-white text-xl font-bold">
-                          {barber.name.charAt(0)}
-                        </div>
-                      )}
-                    </div>
-                    <div className="absolute -top-2 -right-2 w-8 h-8 bg-white rounded-full flex items-center justify-center">
-                      {getRankIcon(index + 1)}
-                    </div>
-                  </div>
-                  <h3 className="font-bold text-lg mb-2">{barber.name}</h3>
-                  <div className="space-y-1 text-sm opacity-90">
-                    <div>Visits: {barber.totalVisits}</div>
-                    <div>Clients: {barber.uniqueClients}</div>
-                    <div>Rewards: {barber.earnedRewards}</div>
-                  </div>
-                  <div className="flex justify-center gap-1 mt-3">
-                    {barber.badges.slice(0, 4).map((badge, idx) => (
-                      <span key={idx} className="text-lg">{badge}</span>
-                    ))}
-                  </div>
-                </div>
-              ))}
-            </div>
-          </div>
-        )}
-
-        {/* Full Leaderboard */}
-        <div className="bg-white rounded-xl shadow-sm border border-gray-200 overflow-hidden">
-          <div className="p-6 border-b border-gray-200">
-            <h2 className="text-xl font-semibold text-gray-900">
-              Complete Rankings ({sortedBarbers.length} barbers)
-            </h2>
-          </div>
-
-          {/* Mobile-Friendly Cards */}
-          <div className="block md:hidden">
-            {sortedBarbers.map((barber, index) => (
-              <div key={barber._id} className="p-4 border-b border-gray-100 last:border-b-0">
-                <div className="flex items-center gap-4">
-                  <div className={`w-12 h-12 rounded-lg flex items-center justify-center text-white font-bold ${getRankColor(index + 1)}`}>
-                    {getRankIcon(index + 1)}
-                  </div>
-                  <div className="flex-1 min-w-0">
-                    <div className="flex items-center gap-3 mb-2">
-                      <div className="w-12 h-12 rounded-full overflow-hidden flex-shrink-0">
-                        {barber.profilePicture ? (
-                          <img 
-                            src={barber.profilePicture} 
-                            alt={barber.name}
-                            className="w-full h-full object-cover"
-                          />
-                        ) : (
-                          <div className="w-full h-full bg-gradient-to-br from-gray-400 to-gray-600 flex items-center justify-center text-white font-bold">
-                            {barber.name.charAt(0)}
-                          </div>
-                        )}
-                      </div>
-                      <div className="min-w-0 flex-1">
-                        <h3 className="font-semibold text-gray-900 truncate">{barber.name}</h3>
-                        <div className="flex gap-1">
-                          {barber.badges.slice(0, 3).map((badge, idx) => (
-                            <span key={idx} className="text-sm">{badge}</span>
-                          ))}
-                        </div>
+              <div className="hidden grid-cols-[48px_1.6fr_2fr_repeat(3,90px)] gap-4 border-y border-[#EFE9DE] px-6 py-3 text-[11px] uppercase tracking-[.16em] text-[#857B6E] md:grid">
+                <span>#</span><span>Barber</span><span>{m.label}</span><span className="text-right">Visits</span><span className="text-right">Clients</span><span className="text-right">Return</span>
+              </div>
+              <ul>
+                {ranked.map((b, i) => (
+                  <li key={b._id} className="grid grid-cols-[32px_1fr_auto] items-center gap-4 border-b border-[#EFE9DE] px-6 py-4 last:border-0 md:grid-cols-[48px_1.6fr_2fr_repeat(3,90px)]">
+                    <span className={`num font-display text-[20px] ${i < 3 ? 'text-[#B08D57]' : 'text-[#ADA394]'}`}>{i + 1}</span>
+                    <div className="flex min-w-0 items-center gap-3">
+                      <Avatar name={b.name} size={36} tone={i === 0 ? 'dark' : 'light'} />
+                      <div className="min-w-0">
+                        <div className="truncate text-[14.5px] font-medium text-[#1C1512]">{b.name}</div>
+                        <div className="text-[12px] text-[#857B6E]">{b.monthsWorked} months · {b.badges?.slice(0, 2).join(', ')}</div>
                       </div>
                     </div>
-                    <div className="grid grid-cols-2 gap-2 text-sm text-gray-600">
-                      <div>Visits: <span className="font-medium">{barber.totalVisits}</span></div>
-                      <div>Clients: <span className="font-medium">{barber.uniqueClients}</span></div>
-                      <div>Efficiency: <span className="font-medium">{getEfficiencyScore(barber)}</span></div>
-                      <div>Rewards: <span className="font-medium">{barber.earnedRewards}</span></div>
+                    <div className="flex items-center gap-3 md:col-auto">
+                      <div className="hidden h-[5px] flex-1 overflow-hidden rounded-full bg-[#EFE9DE] md:block">
+                        <motion.div className={`h-full rounded-full ${i === 0 ? 'bg-[#1C1512]' : 'bg-[#B08D57]'}`} initial={{ width: 0 }} animate={{ width: `${(m.get(b) / max) * 100}%` }} transition={{ duration: 1.1, ease, delay: 0.4 + i * 0.07 }} />
+                      </div>
+                      <span className="num w-16 text-right font-display text-[16px] text-[#1C1512]">{m.fmt(m.get(b))}</span>
                     </div>
-                  </div>
-                </div>
-              </div>
-            ))}
-          </div>
-
-          {/* Desktop Table */}
-          <div className="hidden md:block overflow-x-auto">
-            <table className="min-w-full divide-y divide-gray-200">
-              <thead className="bg-gray-50">
-                <tr>
-                  <th scope="col" className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider w-16">
-                    Podium
-                  </th>
-                  <th scope="col" className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
-                    Barber
-                  </th>
-                  <th scope="col" className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
-                    Visits
-                  </th>
-                  <th scope="col" className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
-                    Unique Clients
-                  </th>
-                  <th scope="col" className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
-                    Experience
-                  </th>
-                  <th scope="col" className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
-                    Retention
-                  </th>
-                  <th scope="col" className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
-                    Rewards
-                  </th>
-                  <th scope="col" className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
-                    Overall Score
-                  </th>
-                </tr>
-              </thead>
-              <tbody className="bg-white divide-y divide-gray-200">
-                {remainingBarbers.map((barber, index) => {
-                  const rank = index + 4;
-                  return (
-                    <tr key={barber._id} className="hover:bg-gray-50 transition-colors">
-                      <td className="px-6 py-4 whitespace-nowrap">
-                        <div className="flex items-center justify-center h-full">
-                          <span className="font-bold text-gray-500 text-lg">#{rank}</span>
-                        </div>
-                      </td>
-                      <td className="px-6 py-4 whitespace-nowrap">
-                        <div className="flex items-center">
-                          {barber.profilePicture ? (
-                            <img
-                              src={barber.profilePicture}
-                              alt={barber.name}
-                              className="w-10 h-10 rounded-full object-cover"
-                            />
-                          ) : (
-                            <div className="w-10 h-10 rounded-full bg-gradient-to-br from-gray-400 to-gray-600 flex items-center justify-center text-white font-bold text-lg">
-                              {barber.name.charAt(0)}
-                            </div>
-                          )}
-                          <div className="ml-4">
-                            <div className="text-sm font-medium text-gray-900">{barber.name}</div>
-                            <div className="text-sm text-gray-500">Joined: {new Date(barber.joinDate).toLocaleDateString()}</div>
-                          </div>
-                        </div>
-                      </td>
-                      <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-800 font-medium">
-                        {barber.totalVisits}
-                      </td>
-                      <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-800 font-medium">
-                        {barber.uniqueClients}
-                      </td>
-                      <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-800 font-medium">
-                        {barber.monthsWorked} mos
-                      </td>
-                      <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-800 font-medium">
-                        {barber.clientRetentionRate.toFixed(1)}%
-                      </td>
-                      <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-800 font-medium">
-                        <div className="flex items-center gap-1.5">
-                          <FaAward className="text-indigo-500"/> {barber.earnedRewards}
-                        </div>
-                      </td>
-                      <td className="px-6 py-4 whitespace-nowrap text-sm font-bold text-indigo-600">
-                        {barber.leaderboardScore.toFixed(0)}
-                      </td>
-                    </tr>
-                  );
-                })}
-              </tbody>
-            </table>
-          </div>
-        </div>
-
-        {/* Empty State */}
-        {sortedBarbers.length === 0 && (
-          <div className="text-center py-12">
-            <FaUsers className="h-12 w-12 text-gray-400 mx-auto mb-4" />
-            <h3 className="text-lg font-medium text-gray-900 mb-2">No barbers found</h3>
-            <p className="text-gray-600">
-              {searchTerm ? 'Try adjusting your search criteria.' : 'No barber data available.'}
-            </p>
-          </div>
-        )}
-      </div>
+                    <span className="num hidden text-right text-[13.5px] text-[#4E4740] md:block">{b.totalVisits}</span>
+                    <span className="num hidden text-right text-[13.5px] text-[#4E4740] md:block">{b.uniqueClients}</span>
+                    <span className="hidden text-right md:block"><Pill tone={b.clientRetentionRate >= 85 ? 'green' : 'neutral'}>{b.clientRetentionRate}%</Pill></span>
+                  </li>
+                ))}
+              </ul>
+            </Panel>
+          </Rise>
+        </>
+      )}
     </div>
   );
-} 
+}

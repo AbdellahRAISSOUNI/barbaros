@@ -6,6 +6,8 @@ import { HiCalendarDays, HiPhone, HiEye, HiEyeSlash, HiTrash, HiMagnifyingGlass,
 import toast from 'react-hot-toast';
 import { motion, AnimatePresence } from 'framer-motion';
 import LoadingAnimation from '@/components/ui/LoadingAnimation';
+import { Phone, Check, Clock, MoreHorizontal, Bell, Search } from 'lucide-react';
+import { PageHeader, Rise, Btn, StatStrip, Pill, Loading, ease } from '@/components/dash/ui';
 
 interface Reservation {
   _id: string;
@@ -216,303 +218,160 @@ export default function AdminReservationsPage() {
 
   const ReservationCard = ({ reservation }: { reservation: Reservation }) => {
     const isNew = !reservation.isRead && reservation.status === 'pending';
-    const StatusIcon = statusIcons[reservation.status];
-    
+    const d = new Date(reservation.preferredDate);
+    const tone = ({ pending: 'brass', contacted: 'neutral', confirmed: 'green', cancelled: 'blood', completed: 'dark' } as const)[reservation.status];
+    const next = reservation.status === 'pending'
+      ? { label: 'Mark contacted', to: 'contacted', icon: Phone }
+      : reservation.status === 'contacted'
+      ? { label: 'Confirm', to: 'confirmed', icon: Check }
+      : reservation.status === 'confirmed'
+      ? { label: 'Complete', to: 'completed', icon: Check }
+      : null;
     return (
-      <motion.div
+      <motion.li
         layout
-        initial={{ opacity: 0, y: 20 }}
+        initial={{ opacity: 0, y: 10 }}
         animate={{ opacity: 1, y: 0 }}
-        exit={{ opacity: 0, y: -20 }}
-        className={`bg-white rounded-2xl shadow-sm border ${
-          isNew ? 'border-yellow-300 bg-gradient-to-br from-yellow-50 to-orange-50 shadow-yellow-100' : 'border-gray-200 hover:border-gray-300'
-        } p-5 transition-all duration-200 hover:shadow-md`}
+        exit={{ opacity: 0 }}
+        transition={{ duration: 0.5, ease }}
+        className={`group relative flex flex-col gap-4 border-b border-[#EFE9DE] px-6 py-5 last:border-0 sm:flex-row sm:items-center sm:gap-6 ${isNew ? 'bg-[#FBF6EC]' : 'hover:bg-[#FBF9F5]'}`}
       >
-        {/* New Badge */}
-        {isNew && (
-          <div className="flex items-center justify-between mb-4">
-            <motion.div
-              animate={{ scale: [1, 1.05, 1] }}
-              transition={{ repeat: Infinity, duration: 2 }}
-              className="flex items-center gap-2 px-3 py-1.5 bg-gradient-to-r from-amber-500 to-orange-500 text-white rounded-full text-sm font-medium shadow-sm"
-            >
-              <HiBell className="h-4 w-4" />
-              NEW RESERVATION
-            </motion.div>
-            <span className="text-xs text-gray-500 font-medium">{formatRelativeTime(reservation.createdAt)}</span>
+        {isNew && <span className="absolute left-0 top-5 bottom-5 w-[2px] rounded-full bg-[#B08D57]" />}
+        <div className="flex items-center gap-4 sm:w-[300px] sm:shrink-0">
+          <div className="w-12 shrink-0 text-center">
+            <div className="num font-display text-[26px] leading-none text-[#1C1512]">{isNaN(d.getTime()) ? '-' : d.getDate()}</div>
+            <div className="mt-1 text-[10.5px] uppercase tracking-[.18em] text-[#857B6E]">{isNaN(d.getTime()) ? '' : d.toLocaleDateString('en-GB', { month: 'short' })}</div>
           </div>
-        )}
-
-        <div className="flex flex-col sm:flex-row sm:items-start sm:justify-between gap-4">
-          <div className="flex-1 space-y-4">
-            <div className="flex flex-col sm:flex-row sm:items-center gap-2 sm:gap-3">
-              <h3 className="text-lg font-semibold text-gray-900 flex items-center gap-2">
-                {reservation.source === 'guest' ? 
-                  <HiUser className="h-5 w-5 text-gray-500" /> : 
-                  <HiUserGroup className="h-5 w-5 text-gray-500" />
-                }
-                {reservation.displayName}
-              </h3>
-              <span className={`inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-sm font-medium border ${statusColors[reservation.status]}`}>
-                <StatusIcon className="h-4 w-4" />
-                {reservation.status.charAt(0).toUpperCase() + reservation.status.slice(1)}
-              </span>
+          <div className="min-w-0">
+            <div className="flex items-center gap-2">
+              <span className="truncate text-[15px] font-medium text-[#1C1512]">{reservation.displayName}</span>
+              {isNew && <span className="text-[10px] uppercase tracking-[.2em] text-[#B08D57]">New</span>}
             </div>
-            
-            <div className="space-y-3">
-              <div className="flex items-center gap-3 text-gray-600">
-                <div className="flex items-center gap-2">
-                  <HiCalendarDays className="h-5 w-5 text-gray-500" />
-                  <span className="text-sm font-medium">{reservation.formattedDateTime}</span>
-                </div>
-                <div className="h-1 w-1 rounded-full bg-gray-300"></div>
-                <div className="flex items-center gap-2">
-                  <HiPhone className="h-5 w-5 text-gray-500" />
-                  <span className="text-sm font-medium">{reservation.contactInfo}</span>
-                </div>
-                <span className="text-xs px-2 py-0.5 bg-gray-100 rounded-full font-medium text-gray-600">
-                  {reservation.source === 'guest' ? 'Guest' : 'Account'}
-                </span>
-              </div>
-
-              {reservation.notes && (
-                <div className="flex items-start gap-2 p-3 bg-gray-50 rounded-xl border border-gray-100">
-                  <HiChatBubbleLeftRight className="h-5 w-5 text-gray-500 flex-shrink-0 mt-0.5" />
-                  <p className="text-sm text-gray-700">
-                    {reservation.notes}
-                  </p>
-                </div>
-              )}
+            <div className="num mt-1 flex items-center gap-1.5 text-[12.5px] text-[#857B6E]">
+              <Clock className="h-3.5 w-3.5" strokeWidth={1.7} /> {reservation.preferredTime}
+              <span className="text-[#D8CEBF]">·</span> {reservation.source === 'guest' ? 'Guest' : 'Member'}
             </div>
-          </div>
-
-          <div className="flex items-center gap-2 sm:ml-4">
-            <button
-              onClick={() => updateReservationStatus(reservation._id, reservation.isRead ? 'mark_unread' : 'mark_read')}
-              className={`p-2 rounded-xl transition-all ${
-                reservation.isRead 
-                  ? 'text-gray-400 hover:text-gray-600 hover:bg-gray-100 hover:shadow-sm' 
-                  : 'text-blue-600 hover:text-blue-700 hover:bg-blue-50 hover:shadow-sm'
-              }`}
-              title={reservation.isRead ? 'Mark as unread' : 'Mark as read'}
-            >
-              {reservation.isRead ? <HiEyeSlash className="h-5 w-5" /> : <HiEye className="h-5 w-5" />}
-            </button>
-            
-            <button
-              onClick={() => {
-                setSelectedReservation(reservation);
-                setShowDetailsModal(true);
-              }}
-              className="p-2 text-gray-600 hover:text-gray-800 hover:bg-gray-100 rounded-xl transition-all hover:shadow-sm"
-              title="View details"
-            >
-              <HiMagnifyingGlass className="h-5 w-5" />
-            </button>
-            
-            <button
-              onClick={() => deleteReservation(reservation._id)}
-              className="p-2 text-red-600 hover:text-red-700 hover:bg-red-50 rounded-xl transition-all hover:shadow-sm"
-              title="Delete reservation"
-            >
-              <HiTrash className="h-5 w-5" />
-            </button>
           </div>
         </div>
-
-        {/* Quick Actions */}
-        <div className="flex flex-wrap gap-2 mt-4 pt-4 border-t border-gray-100">
-          {reservation.status === 'pending' && (
+        <div className="min-w-0 flex-1 space-y-1.5">
+          <div className="num flex items-center gap-1.5 text-[13px] text-[#4E4740]"><Phone className="h-3.5 w-3.5 text-[#ADA394]" strokeWidth={1.7} /> {reservation.contactInfo}</div>
+          {reservation.notes && <p className="truncate text-[13px] italic text-[#857B6E]">&ldquo;{reservation.notes}&rdquo;</p>}
+        </div>
+        <div className="flex flex-wrap items-center gap-2">
+          <Pill tone={tone}>{reservation.status}</Pill>
+          {next && (
             <button
-              onClick={() => updateReservationStatus(reservation._id, 'update_status', 'contacted')}
-              className="px-4 py-2 bg-gradient-to-r from-blue-600 to-blue-700 text-white text-sm rounded-xl hover:shadow-md hover:from-blue-700 hover:to-blue-800 transition-all flex items-center gap-2"
+              onClick={() => updateReservationStatus(reservation._id, 'update_status', next.to)}
+              className="inline-flex h-9 items-center gap-1.5 rounded-full bg-[#1C1512] px-4 text-[12.5px] font-medium text-[#F7F4EE] transition hover:bg-[#2D221C]"
             >
-              <HiPhone className="h-4 w-4" />
-              Mark Contacted
-            </button>
-          )}
-          {reservation.status === 'contacted' && (
-            <button
-              onClick={() => updateReservationStatus(reservation._id, 'update_status', 'confirmed')}
-              className="px-4 py-2 bg-gradient-to-r from-green-600 to-green-700 text-white text-sm rounded-xl hover:shadow-md hover:from-green-700 hover:to-green-800 transition-all flex items-center gap-2"
-            >
-              <HiCheckCircle className="h-4 w-4" />
-              Confirm
+              <next.icon className="h-3.5 w-3.5" strokeWidth={2} /> {next.label}
             </button>
           )}
           {['pending', 'contacted'].includes(reservation.status) && (
             <button
               onClick={() => updateReservationStatus(reservation._id, 'update_status', 'cancelled')}
-              className="px-4 py-2 bg-gradient-to-r from-red-600 to-red-700 text-white text-sm rounded-xl hover:shadow-md hover:from-red-700 hover:to-red-800 transition-all flex items-center gap-2"
+              className="inline-flex h-9 items-center rounded-full px-3 text-[12.5px] font-medium text-[#7A1F1F] ring-1 ring-[#EED3CF] transition hover:bg-[#F5E2E0]"
             >
-              <HiXCircle className="h-4 w-4" />
               Cancel
             </button>
           )}
-          {reservation.status === 'confirmed' && (
-            <button
-              onClick={() => updateReservationStatus(reservation._id, 'update_status', 'completed')}
-              className="px-4 py-2 bg-gradient-to-r from-gray-600 to-gray-700 text-white text-sm rounded-xl hover:shadow-md hover:from-gray-700 hover:to-gray-800 transition-all flex items-center gap-2"
-            >
-              <HiCheckCircle className="h-4 w-4" />
-              Complete
-            </button>
-          )}
+          <button
+            onClick={() => { setSelectedReservation(reservation); setShowDetailsModal(true); }}
+            className="flex h-9 w-9 items-center justify-center rounded-full text-[#857B6E] ring-1 ring-[#E9E2D6] transition hover:text-[#1C1512]"
+            title="Details"
+          >
+            <MoreHorizontal className="h-4 w-4" strokeWidth={1.8} />
+          </button>
         </div>
-      </motion.div>
+      </motion.li>
     );
   };
 
-  if (loading) {
-    return (
-      <div className="min-h-screen bg-gradient-to-br from-stone-50 via-amber-50 to-orange-50 flex justify-center items-center">
-        <div className="text-center">
-          <LoadingAnimation size="lg" className="mb-4" />
-          <p className="text-amber-800 font-medium">Loading reservations...</p>
-        </div>
-      </div>
-    );
-  }
+  if (loading) return <Loading label="Loading bookings" />;
+
+  const tabs = [
+    { key: 'all', label: 'All', n: stats?.overview.total },
+    { key: 'pending', label: 'Waiting', n: stats?.overview.pending },
+    { key: 'contacted', label: 'Contacted', n: stats?.overview.contacted },
+    { key: 'confirmed', label: 'Confirmed', n: stats?.overview.confirmed },
+    { key: 'completed', label: 'Done', n: stats?.overview.completed },
+  ];
 
   return (
-    <div className="min-h-screen bg-gray-50">
-      <div className="max-w-7xl mx-auto px-4 py-8">
-        {/* Header */}
-        <div className="mb-8">
-          <div className="flex items-center justify-between mb-6">
-            <div>
-              <h1 className="text-3xl font-bold text-gray-900">Reservations Management</h1>
-              <p className="text-gray-600 mt-1">Manage and track all customer reservations</p>
-            </div>
-            <div className="flex items-center gap-3">
-              {stats && stats.overview.unread > 0 && (
-                <motion.div
-                  animate={{ scale: [1, 1.05, 1] }}
-                  transition={{ repeat: Infinity, duration: 2 }}
-                  className="flex items-center gap-2 px-4 py-2 bg-gradient-to-r from-red-500 to-pink-500 text-white rounded-lg shadow-lg"
-                >
-                  <HiBell className="h-4 w-4" />
-                  <span className="font-semibold">{stats.overview.unread} New</span>
-                </motion.div>
-              )}
-              
-              {stats && stats.overview.unread > 0 && (
-                <button
-                  onClick={fixUnreadReservations}
-                  className="px-3 py-2 text-sm bg-gray-600 text-white rounded-lg hover:bg-gray-700 transition-colors"
-                  title="Fix notifications for processed reservations"
-                >
-                  Fix Notifications
+    <div className="space-y-5">
+      <div>
+        <PageHeader
+          eyebrow="Today"
+          title={<>Bookings, <span className="text-[#B08D57]">in order.</span></>}
+          lede="Requests from the site and the app land here. Call, confirm, then mark them done after the visit."
+          actions={stats && stats.overview.unread > 0 ? (
+            <Btn variant="light" icon={Bell} onClick={fixUnreadReservations}>{stats.overview.unread} new requests</Btn>
+          ) : undefined}
+        />
+
+        {stats && (
+          <Rise i={1}>
+            <StatStrip
+              items={[
+                { label: 'Today', value: stats.overview.today, note: 'booked for today' },
+                { label: 'Waiting', value: stats.overview.pending, note: 'need a call', tone: 'down' },
+                { label: 'Confirmed', value: stats.overview.confirmed, note: 'on the calendar', tone: 'up' },
+                { label: 'Upcoming', value: stats.overview.upcoming, note: `${stats.overview.total} all time` },
+              ]}
+            />
+          </Rise>
+        )}
+
+        <Rise i={2} className="mt-5 flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
+          <div className="-mx-1 overflow-x-auto px-1">
+            <div className="inline-flex rounded-full bg-[#EFE9DE] p-1">
+              {tabs.map((t) => (
+                <button key={t.key} onClick={() => setSelectedStatus(t.key)} className="relative h-8 whitespace-nowrap rounded-full px-3.5 text-[12.5px] font-medium">
+                  {selectedStatus === t.key && <motion.span layoutId="res-tab" className="absolute inset-0 rounded-full bg-white shadow-[0_1px_2px_rgba(28,21,18,.08)]" transition={{ type: 'spring', stiffness: 420, damping: 34 }} />}
+                  <span className={`relative ${selectedStatus === t.key ? 'text-[#1C1512]' : 'text-[#857B6E]'}`}>
+                    {t.label}{t.n !== undefined && <span className="num ml-1.5 text-[#ADA394]">{t.n}</span>}
+                  </span>
                 </button>
-              )}
+              ))}
             </div>
           </div>
+          <div className="flex items-center gap-2">
+            <select
+              value={selectedSource}
+              onChange={(e) => setSelectedSource(e.target.value)}
+              className="h-10 rounded-full bg-white px-4 text-[13px] text-[#1C1512] ring-1 ring-[#E9E2D6] outline-none"
+            >
+              <option value="all">All sources</option>
+              <option value="guest">Guests</option>
+              <option value="client_account">Members</option>
+            </select>
+            <button
+              onClick={() => setShowUnreadOnly(!showUnreadOnly)}
+              className={`h-10 rounded-full px-4 text-[13px] ring-1 transition ${showUnreadOnly ? 'bg-[#1C1512] text-[#F7F4EE] ring-[#1C1512]' : 'bg-white text-[#4E4740] ring-[#E9E2D6]'}`}
+            >
+              Unread
+            </button>
+            <label className="flex h-10 w-full items-center gap-2 rounded-full bg-white px-4 ring-1 ring-[#E9E2D6] lg:w-60">
+              <Search className="h-4 w-4 text-[#ADA394]" strokeWidth={1.7} />
+              <input value={searchTerm} onChange={(e) => setSearchTerm(e.target.value)} placeholder="Name, phone or date" className="w-full bg-transparent text-[13px] outline-none placeholder:text-[#ADA394]" />
+            </label>
+          </div>
+        </Rise>
 
-          {/* Stats Cards */}
-          {stats && (
-            <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3 sm:gap-4 mb-6">
-              <div className="bg-gradient-to-br from-gray-50 to-white p-3 sm:p-4 rounded-xl shadow-sm border border-gray-200 hover:shadow-md transition-shadow">
-                <div className="text-lg sm:text-2xl font-bold text-gray-900">{stats.overview.total}</div>
-                <div className="text-xs sm:text-sm text-gray-600 font-medium">Total</div>
-              </div>
-              <div className="bg-gradient-to-br from-yellow-50 to-amber-50 p-3 sm:p-4 rounded-xl shadow-sm border border-yellow-200 hover:shadow-md transition-shadow">
-                <div className="text-lg sm:text-2xl font-bold text-yellow-700">{stats.overview.pending}</div>
-                <div className="text-xs sm:text-sm text-yellow-600 font-medium">Pending</div>
-              </div>
-              <div className="bg-gradient-to-br from-blue-50 to-cyan-50 p-3 sm:p-4 rounded-xl shadow-sm border border-blue-200 hover:shadow-md transition-shadow">
-                <div className="text-lg sm:text-2xl font-bold text-blue-700">{stats.overview.contacted}</div>
-                <div className="text-xs sm:text-sm text-blue-600 font-medium">Contacted</div>
-              </div>
-              <div className="bg-gradient-to-br from-green-50 to-emerald-50 p-3 sm:p-4 rounded-xl shadow-sm border border-green-200 hover:shadow-md transition-shadow">
-                <div className="text-lg sm:text-2xl font-bold text-green-700">{stats.overview.confirmed}</div>
-                <div className="text-xs sm:text-sm text-green-600 font-medium">Confirmed</div>
-              </div>
-              <div className="bg-gradient-to-br from-purple-50 to-violet-50 p-3 sm:p-4 rounded-xl shadow-sm border border-purple-200 hover:shadow-md transition-shadow">
-                <div className="text-lg sm:text-2xl font-bold text-purple-700">{stats.overview.today}</div>
-                <div className="text-xs sm:text-sm text-purple-600 font-medium">Today</div>
-              </div>
-              <div className="bg-gradient-to-br from-indigo-50 to-blue-50 p-3 sm:p-4 rounded-xl shadow-sm border border-indigo-200 hover:shadow-md transition-shadow">
-                <div className="text-lg sm:text-2xl font-bold text-indigo-700">{stats.overview.upcoming}</div>
-                <div className="text-xs sm:text-sm text-indigo-600 font-medium">Upcoming</div>
-              </div>
+        <Rise i={3} className="panel mt-5 overflow-hidden">
+          {filteredReservations.length > 0 ? (
+            <ul>
+              <AnimatePresence initial={false}>
+                {filteredReservations.map((r) => <ReservationCard key={r._id} reservation={r} />)}
+              </AnimatePresence>
+            </ul>
+          ) : (
+            <div className="px-6 py-16 text-center">
+              <div className="font-display text-[22px] text-[#1C1512]">Nothing here.</div>
+              <p className="mt-1 text-[13.5px] text-[#857B6E]">No bookings match these filters.</p>
             </div>
           )}
-
-          {/* Filters */}
-          <div className="bg-white p-4 sm:p-6 rounded-xl shadow-sm border border-gray-200">
-            <div className="space-y-4 sm:space-y-0 sm:flex sm:flex-wrap sm:items-center sm:gap-4">
-              <div className="flex items-center gap-2">
-                <HiMagnifyingGlass className="text-gray-500" />
-                <span className="font-medium text-gray-700 text-sm sm:text-base">Filters:</span>
-              </div>
-              
-              <div className="grid grid-cols-2 sm:flex gap-3 sm:gap-4">
-                <select
-                  value={selectedStatus}
-                  onChange={(e) => setSelectedStatus(e.target.value)}
-                  className="px-3 py-2 text-sm border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 bg-white text-black"
-                >
-                  <option value="all">All Status</option>
-                  <option value="pending">Pending</option>
-                  <option value="contacted">Contacted</option>
-                  <option value="confirmed">Confirmed</option>
-                  <option value="cancelled">Cancelled</option>
-                  <option value="completed">Completed</option>
-                </select>
-
-                <select
-                  value={selectedSource}
-                  onChange={(e) => setSelectedSource(e.target.value)}
-                  className="px-3 py-2 text-sm border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 bg-white text-black"
-                >
-                  <option value="all">All Sources</option>
-                  <option value="guest">Guest Bookings</option>
-                  <option value="client_account">Account Bookings</option>
-                </select>
-              </div>
-
-              <label className="flex items-center gap-2 cursor-pointer">
-                <input
-                  type="checkbox"
-                  checked={showUnreadOnly}
-                  onChange={(e) => setShowUnreadOnly(e.target.checked)}
-                  className="rounded border-gray-300 text-blue-600 focus:ring-blue-500"
-                />
-                <span className="text-sm text-gray-700 select-none">Unread only</span>
-              </label>
-
-              <div className="flex-1 min-w-[200px]">
-                <div className="relative">
-                  <HiMagnifyingGlass className="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400 text-sm" />
-                  <input
-                    type="text"
-                    placeholder="Search reservations..."
-                    value={searchTerm}
-                    onChange={(e) => setSearchTerm(e.target.value)}
-                    className="w-full pl-10 pr-4 py-2 text-sm border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 transition-all text-black placeholder:text-black"
-                  />
-                </div>
-              </div>
-            </div>
-          </div>
-        </div>
-
-        {/* Reservations List */}
-        <div className="space-y-4">
-          <AnimatePresence>
-            {filteredReservations.length > 0 ? (
-              filteredReservations.map((reservation) => (
-                <ReservationCard key={reservation._id} reservation={reservation} />
-              ))
-            ) : (
-              <div className="text-center py-12 bg-white rounded-lg shadow-sm">
-                <HiCalendarDays className="mx-auto h-12 w-12 text-gray-300 mb-4" />
-                <h3 className="text-lg font-medium text-gray-900 mb-2">No reservations found</h3>
-                <p className="text-gray-500">No reservations match your current filters.</p>
-              </div>
-            )}
-          </AnimatePresence>
-        </div>
+        </Rise>
 
         {/* Details Modal */}
         {showDetailsModal && selectedReservation && (

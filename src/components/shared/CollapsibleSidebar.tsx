@@ -3,18 +3,12 @@
 import { useState, useEffect } from 'react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
-import { signOut } from 'next-auth/react';
-import { 
-  FaBars,
-  FaTimes,
-  FaSignOutAlt,
-  FaChevronLeft,
-  FaChevronRight
-} from 'react-icons/fa';
+import { signOut, useSession } from 'next-auth/react';
+import { LogOut, Menu, X, PanelLeftClose, PanelLeftOpen } from 'lucide-react';
 
 interface NavigationItem {
   href: string;
-  icon: React.ComponentType<{ className?: string }>;
+  icon: React.ComponentType<{ className?: string; strokeWidth?: number }>;
   label: string;
   exactMatch?: boolean;
 }
@@ -31,273 +25,147 @@ interface CollapsibleSidebarProps {
   onCollapsedChange?: (collapsed: boolean) => void;
 }
 
-export function CollapsibleSidebar({ 
-  title, 
-  subtitle, 
-  sections, 
-  onCollapsedChange 
-}: CollapsibleSidebarProps) {
+/** Brand mark: a monogram in the display face inside a hairline ring. */
+export function BrandMark({ size = 34, light = true }: { size?: number; light?: boolean }) {
+  return (
+    <span
+      className={`relative inline-flex items-center justify-center rounded-full border font-display ${
+        light ? 'border-[#B08D57]/60 text-[#E6D5B3]' : 'border-[#B08D57] text-[#1C1512]'
+      }`}
+      style={{ width: size, height: size, fontSize: size * 0.5, lineHeight: 1 }}
+      aria-hidden
+    >
+      B
+      <span className="absolute -bottom-[3px] left-1/2 h-[5px] w-[5px] -translate-x-1/2 rotate-45 bg-[#B08D57]" />
+    </span>
+  );
+}
+
+export function CollapsibleSidebar({ title, subtitle, sections, onCollapsedChange }: CollapsibleSidebarProps) {
   const pathname = usePathname();
+  const { data: session } = useSession();
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
   const [isCollapsed, setIsCollapsed] = useState(false);
-  
-  // Persist collapsed state in localStorage
+
   useEffect(() => {
-    const savedState = localStorage.getItem('sidebar-collapsed');
-    if (savedState !== null) {
-      const collapsed = JSON.parse(savedState);
+    const saved = localStorage.getItem('sidebar-collapsed');
+    if (saved !== null) {
+      const collapsed = JSON.parse(saved);
       setIsCollapsed(collapsed);
       onCollapsedChange?.(collapsed);
     }
   }, [onCollapsedChange]);
 
   const toggleCollapsed = () => {
-    const newCollapsed = !isCollapsed;
-    setIsCollapsed(newCollapsed);
-    localStorage.setItem('sidebar-collapsed', JSON.stringify(newCollapsed));
-    onCollapsedChange?.(newCollapsed);
+    const next = !isCollapsed;
+    setIsCollapsed(next);
+    localStorage.setItem('sidebar-collapsed', JSON.stringify(next));
+    onCollapsedChange?.(next);
   };
 
-  const toggleMobileMenu = () => {
-    setIsMobileMenuOpen(!isMobileMenuOpen);
-  };
-  
   const isActive = (href: string, exactMatch?: boolean) => {
-    if (exactMatch) {
-      return pathname === href;
-    }
-    
-    // Special handling for reservations to avoid conflicts
-    if (href === '/client/reservations' && pathname === '/client/reservations/new') {
-      return false; // Don't highlight parent when on new booking page
-    }
-    
-    if (href === '/client/reservations/new') {
-      return pathname === '/client/reservations/new';
-    }
-    
-    // For other routes, use standard logic
+    if (exactMatch) return pathname === href;
+    if (href.endsWith('/reservations') && pathname?.endsWith('/reservations/new')) return false;
+    if (href.endsWith('/reservations/new')) return pathname === href;
     return pathname === href || pathname?.startsWith(href + '/');
   };
-  
+
   const handleSignOut = async () => {
     await signOut({ redirect: true, callbackUrl: '/login' });
   };
 
-  const closeMobileMenu = () => {
-    setIsMobileMenuOpen(false);
-  };
-  
-  const NavItems = ({ mobile = false }: { mobile?: boolean }) => {
-    // Flatten all items for better organization and eliminate scrolling
-    const allItems = sections.flatMap(section => section.items);
-    
-    // Define priority items that should have enhanced visual treatment based on the first few items
-    const priorityItems = allItems.slice(0, 4).map(item => item.label);
-    
-    return (
-      <div className="flex flex-col h-full">
-        {/* Main Navigation Items - Remove flex-1 to prevent unnecessary expansion */}
-        <div className={`${mobile ? 'px-4' : isCollapsed ? 'px-2' : 'px-4'} space-y-0.5`}>
-          {allItems.map((item, index) => {
-            const Icon = item.icon;
-            const active = isActive(item.href, item.exactMatch);
-            const isPriority = priorityItems.includes(item.label);
-            
-            return (
-              <Link 
-                key={item.href}
-                href={item.href}
-                className={`group relative flex items-center transition-all duration-200 rounded-xl ${
-                  isCollapsed && !mobile 
-                    ? 'p-3 justify-center mx-1' 
-                    : mobile 
-                      ? 'px-4 py-3.5'
-                      : 'px-3 py-2.5'
-                } ${
-                  active
-                    ? isPriority
-                      ? 'bg-gradient-to-r from-gray-900 to-gray-800 text-white shadow-lg ring-1 ring-gray-900/20' 
-                      : 'bg-gray-900 text-white shadow-sm ring-1 ring-gray-900/10'
-                    : isPriority
-                      ? 'text-gray-700 hover:bg-gray-100 hover:text-gray-900 active:bg-gray-150 font-medium'
-                      : 'text-gray-600 hover:bg-gray-50 hover:text-gray-900 active:bg-gray-100'
-                }`}
-                onClick={closeMobileMenu}
-                title={isCollapsed && !mobile ? item.label : undefined}
-              >
-                <Icon className={`transition-all duration-200 flex-shrink-0 ${
-                  isCollapsed && !mobile 
-                    ? 'text-lg' 
-                    : mobile
-                      ? 'mr-4 text-lg'
-                      : 'mr-3 text-base'
-                } ${
-                  active 
-                    ? 'text-white' 
-                    : isPriority
-                      ? 'text-gray-600 group-hover:text-gray-800'
-                      : 'text-gray-500 group-hover:text-gray-700'
-                }`} />
-                
-                <span className={`font-medium transition-all duration-300 ${
-                  mobile ? 'text-sm' : 'text-sm'
-                } ${
-                  isPriority && !active ? 'font-semibold' : 'font-medium'
-                } ${
-                  isCollapsed && !mobile 
-                    ? 'opacity-0 w-0 overflow-hidden' 
-                    : 'opacity-100'
-                }`}>
-                  {item.label}
-                </span>
-                
-                {/* Priority indicator for important functions */}
-                {isPriority && !active && mobile && (
-                  <div className="ml-auto w-2 h-2 bg-blue-500 rounded-full opacity-60"></div>
-                )}
-                
-                {/* Active indicator for mobile */}
-                {active && mobile && (
-                  <div className="ml-auto w-1.5 h-1.5 bg-white rounded-full"></div>
-                )}
-                
-                {/* Tooltip for collapsed state */}
-                {isCollapsed && !mobile && (
-                  <div className="absolute left-full ml-3 px-3 py-2 bg-gray-900 text-white text-xs rounded-lg opacity-0 invisible group-hover:opacity-100 group-hover:visible transition-all duration-200 whitespace-nowrap z-50 shadow-lg">
-                    {item.label}
-                    <div className="absolute top-1/2 left-0 transform -translate-y-1/2 -translate-x-1 border-4 border-transparent border-r-gray-900"></div>
-                  </div>
-                )}
-              </Link>
-            );
-          })}
-        </div>
-        
-        {/* Responsive spacer based on number of navigation items */}
-        <div className={`${
-          allItems.length <= 7 ? 'flex-shrink-0 h-8' : // Small gap for client/barber (7 items or less)
-          allItems.length <= 10 ? 'flex-shrink-0 h-6' : // Medium gap for moderate lists
-          'flex-shrink-0 h-4' // Minimal gap for admin (12+ items)
-        }`}></div>
-        
-        {/* Logout Button at Bottom */}
-        <div className={`${mobile ? 'px-4 pb-8' : isCollapsed ? 'px-2 pb-4' : 'px-4 pb-6'} border-t border-gray-100 pt-4`}>
-          <button 
-            onClick={handleSignOut}
-            className={`group relative w-full flex items-center transition-all duration-200 rounded-xl text-gray-600 hover:bg-red-50 hover:text-red-600 active:bg-red-100 ${
-              isCollapsed && !mobile 
-                ? 'p-3 justify-center mx-1' 
-                : mobile
-                  ? 'px-4 py-3.5'
-                  : 'px-3 py-2.5'
-            }`}
-            title={isCollapsed && !mobile ? 'Logout' : undefined}
-          >
-            <FaSignOutAlt className={`transition-all duration-200 flex-shrink-0 ${
-              isCollapsed && !mobile 
-                ? 'text-lg' 
-                : mobile
-                  ? 'mr-4 text-lg'
-                  : 'mr-3 text-base'
-            } text-gray-500 group-hover:text-red-600`} />
-            
-            <span className={`font-medium text-sm transition-all duration-300 ${
-              isCollapsed && !mobile 
-                ? 'opacity-0 w-0 overflow-hidden' 
-                : 'opacity-100'
-            }`}>
-              Logout
-            </span>
-            
-            {/* Tooltip for collapsed state */}
-            {isCollapsed && !mobile && (
-              <div className="absolute left-full ml-3 px-3 py-2 bg-gray-900 text-white text-xs rounded-lg opacity-0 invisible group-hover:opacity-100 group-hover:visible transition-all duration-200 whitespace-nowrap z-50 shadow-lg">
-                Logout
-                <div className="absolute top-1/2 left-0 transform -translate-y-1/2 -translate-x-1 border-4 border-transparent border-r-gray-900"></div>
-              </div>
-            )}
-          </button>
-        </div>
-      </div>
-    );
-  };
-  
+  const name = session?.user?.name || title;
+  const initials = name.split(' ').map((p) => p[0]).slice(0, 2).join('').toUpperCase();
+  const compact = isCollapsed && !isMobileMenuOpen;
+
   return (
     <>
-      {/* Mobile menu toggle button */}
-      <button 
-        className="lg:hidden fixed top-4 left-4 z-50 w-11 h-11 rounded-xl bg-white shadow-md border border-gray-200 hover:bg-gray-50 hover:shadow-lg active:scale-95 transition-all duration-200 flex items-center justify-center"
-        onClick={toggleMobileMenu}
+      <button
+        className="lg:hidden fixed top-4 left-4 z-50 flex h-11 w-11 items-center justify-center rounded-full bg-[#1C1512] text-[#F7F4EE] shadow-lg active:scale-95 transition"
+        onClick={() => setIsMobileMenuOpen((v) => !v)}
         aria-label="Toggle menu"
       >
-        {isMobileMenuOpen ? (
-          <FaTimes size={18} className="text-gray-700" />
-        ) : (
-          <FaBars size={18} className="text-gray-700" />
-        )}
+        {isMobileMenuOpen ? <X className="h-5 w-5" strokeWidth={1.6} /> : <Menu className="h-5 w-5" strokeWidth={1.6} />}
       </button>
-      
-      {/* Mobile sidebar overlay */}
+
       {isMobileMenuOpen && (
-        <div 
-          className="lg:hidden fixed inset-0 z-30 bg-black/10 backdrop-blur-[2px] transition-opacity duration-300"
-          onClick={toggleMobileMenu}
-          aria-hidden="true"
-        />
+        <div className="lg:hidden fixed inset-0 z-30 bg-[#1C1512]/40 backdrop-blur-sm" onClick={() => setIsMobileMenuOpen(false)} aria-hidden="true" />
       )}
-      
-      {/* Sidebar */}
-      <aside 
-        className={`fixed lg:sticky top-0 inset-y-0 left-0 z-40 bg-white shadow-sm border-r border-gray-200 transform transition-all duration-300 ease-in-out lg:translate-x-0 ${
+
+      <aside
+        className={`fixed lg:sticky top-0 inset-y-0 left-0 z-40 flex h-screen flex-col bg-[#17110E] text-[#F7F4EE] transform transition-[width,transform] duration-300 ease-[cubic-bezier(.2,.7,.2,1)] lg:translate-x-0 ${
           isMobileMenuOpen ? 'translate-x-0' : '-translate-x-full'
-        } ${
-          isCollapsed ? 'lg:w-16' : 'lg:w-60'
-        } w-80 sm:w-72`}
+        } ${isCollapsed ? 'lg:w-[76px]' : 'lg:w-[248px]'} w-[280px]`}
       >
-        {/* Logo/Brand Section */}
-        <div className={`h-16 sm:h-14 border-b border-gray-100 flex items-center transition-all duration-300 ${
-          isCollapsed ? 'lg:px-2 lg:justify-center' : 'px-6 lg:px-4'
-        }`}>
-          {isCollapsed ? (
-            <div className="hidden lg:flex w-8 h-8 bg-gray-900 rounded-lg items-center justify-center shadow-sm">
-              <span className="text-white font-bold text-sm">{title.charAt(0)}</span>
-            </div>
-          ) : (
-            <div className="flex items-center space-x-3">
-              <div className="w-8 h-8 bg-gray-900 rounded-lg flex items-center justify-center shadow-sm">
-                <span className="text-white font-bold text-sm">{title.charAt(0)}</span>
-              </div>
-              <div className="lg:block hidden">
-                <span className="font-semibold text-gray-900 text-sm tracking-tight">{title}</span>
-              </div>
+        <div className="pointer-events-none absolute inset-x-0 top-0 h-56 bg-[radial-gradient(120%_80%_at_0%_0%,rgba(176,141,87,0.18),transparent_62%)]" />
+
+        <div className={`relative flex h-[80px] shrink-0 items-center ${compact ? 'justify-center' : 'gap-3 px-6'}`}>
+          <BrandMark />
+          {!compact && (
+            <div className="leading-none">
+              <div className="font-display text-[22px] tracking-tight text-[#F7F4EE]">{title}</div>
+              <div className="mt-1.5 text-[9.5px] uppercase tracking-[0.24em] text-[#B08D57]">{subtitle}</div>
             </div>
           )}
-          {/* Mobile always shows full logo */}
-          <div className="lg:hidden flex items-center space-x-3">
-            <div className="w-8 h-8 bg-gray-900 rounded-lg flex items-center justify-center shadow-sm">
-              <span className="text-white font-bold text-sm">{title.charAt(0)}</span>
-            </div>
-            <span className="font-semibold text-gray-900 text-sm tracking-tight">{title}</span>
-          </div>
         </div>
-        
-        {/* Navigation */}
-        <nav className="h-[calc(100vh-3.5rem)]">
-          <NavItems mobile={isMobileMenuOpen} />
+
+        <nav className="relative flex-1 overflow-y-auto px-3 pb-4 [scrollbar-width:none]">
+          {sections.map((section) => (
+            <div key={section.title} className="mt-6 first:mt-1">
+              {!compact ? (
+                <div className="px-3 pb-2 text-[9.5px] font-medium uppercase tracking-[0.22em] text-[#F7F4EE]/35">{section.title}</div>
+              ) : (
+                <div className="mx-auto mb-2 h-px w-6 bg-white/10" />
+              )}
+              <ul className="space-y-0.5">
+                {section.items.map((item) => {
+                  const Icon = item.icon;
+                  const active = isActive(item.href, item.exactMatch);
+                  return (
+                    <li key={item.href}>
+                      <Link
+                        href={item.href}
+                        onClick={() => setIsMobileMenuOpen(false)}
+                        title={compact ? item.label : undefined}
+                        className={`group relative flex items-center rounded-[10px] text-[13.5px] transition-colors duration-200 ${
+                          compact ? 'h-11 justify-center' : 'h-10 gap-3 px-3'
+                        } ${active ? 'bg-white/[0.07] text-[#F7F4EE]' : 'text-[#F7F4EE]/55 hover:bg-white/[0.04] hover:text-[#F7F4EE]/90'}`}
+                      >
+                        <span className={`absolute left-0 top-1/2 h-5 w-[2px] -translate-y-1/2 rounded-full bg-[#B08D57] transition-opacity ${active ? 'opacity-100' : 'opacity-0'}`} />
+                        <Icon className={`h-[18px] w-[18px] shrink-0 ${active ? 'text-[#D6BC8A]' : ''}`} strokeWidth={1.5} />
+                        {!compact && <span className="truncate">{item.label}</span>}
+                      </Link>
+                    </li>
+                  );
+                })}
+              </ul>
+            </div>
+          ))}
         </nav>
 
-        {/* Desktop collapse toggle button - Positioned relative to sidebar */}
-        <button 
-          className="hidden lg:flex absolute -right-9 top-4 z-30 w-9 h-9 rounded-r-xl bg-white shadow-md border border-l-0 border-gray-200 hover:bg-gray-50 hover:shadow-lg active:scale-95 transition-all duration-300 items-center justify-center backdrop-blur-sm"
+        <div className="relative shrink-0 border-t border-white/[0.06] p-3">
+          <div className={`flex items-center rounded-xl ${compact ? 'flex-col gap-2 py-2' : 'gap-3 px-2 py-2'}`}>
+            <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-[#B08D57]/15 text-[12px] font-semibold tracking-wide text-[#E6D5B3] ring-1 ring-[#B08D57]/30">
+              {initials}
+            </span>
+            {!compact && (
+              <div className="min-w-0 flex-1 leading-tight">
+                <div className="truncate text-[13px] text-[#F7F4EE]">{name}</div>
+                <div className="truncate text-[11px] text-[#F7F4EE]/40">{subtitle}</div>
+              </div>
+            )}
+            <button onClick={handleSignOut} title="Sign out" className="flex h-9 w-9 items-center justify-center rounded-lg text-[#F7F4EE]/45 transition hover:bg-white/[0.06] hover:text-[#F7F4EE]">
+              <LogOut className="h-4 w-4" strokeWidth={1.6} />
+            </button>
+          </div>
+        </div>
+
+        <button
+          className="hidden lg:flex absolute -right-3 top-[28px] z-30 h-6 w-6 items-center justify-center rounded-full border border-[#E9E2D6] bg-white text-[#4E4740] shadow-sm transition hover:text-[#1C1512]"
           onClick={toggleCollapsed}
           aria-label={isCollapsed ? 'Expand sidebar' : 'Collapse sidebar'}
         >
-          {isCollapsed ? (
-            <FaChevronRight size={14} className="text-gray-600" />
-          ) : (
-            <FaChevronLeft size={14} className="text-gray-600" />
-          )}
+          {isCollapsed ? <PanelLeftOpen className="h-3.5 w-3.5" strokeWidth={1.6} /> : <PanelLeftClose className="h-3.5 w-3.5" strokeWidth={1.6} />}
         </button>
       </aside>
     </>

@@ -1,4 +1,6 @@
 'use client';
+import { UserPlus } from 'lucide-react';
+import { PageHeader, Rise, Btn, StatStrip } from '@/components/dash/ui';
 
 import { useState, useEffect, useCallback } from 'react';
 import { 
@@ -762,79 +764,24 @@ export default function ClientsPage() {
   }
 
   return (
-    <div className="space-y-6 max-w-full overflow-hidden">
-      {/* Header */}
-      <div className="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
-        <div>
-          <h1 className="text-2xl font-bold text-gray-900 flex items-center">
-            <FaUsers className="mr-3 text-black" />
-            Clients Management
-          </h1>
-          <p className="text-gray-600 mt-1">
-            Manage your barbershop clients and their information
-          </p>
-        </div>
-        <button
-          onClick={handleAddClient}
-          className="flex items-center gap-2 px-4 py-2 bg-gradient-to-r from-black to-gray-800 text-white rounded-lg hover:from-gray-800 hover:to-black transition-all duration-200 shadow-lg font-medium"
-        >
-          <FaPlus size={16} />
-          Add New Client
-        </button>
-      </div>
+    <div className="space-y-5 max-w-full overflow-hidden">
+      <PageHeader
+        eyebrow="People"
+        title={<>Every regular, <span className="text-[#B08D57]">by name.</span></>}
+        lede="The people who sit in your chairs: their visits, their card and how often they come back."
+        actions={<Btn variant="dark" icon={UserPlus} onClick={handleAddClient}>Add a client</Btn>}
+      />
 
-      {/* Enhanced Statistics Cards */}
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5 gap-4">
-        <div className="bg-gradient-to-br from-blue-50 to-blue-100 rounded-xl p-4 border border-blue-200">
-          <div className="flex items-center justify-between">
-            <div>
-              <p className="text-blue-600 text-sm font-medium">Total Clients</p>
-              <p className="text-2xl font-bold text-blue-900">{clientStats.totalClients}</p>
-            </div>
-            <FaUsers className="h-8 w-8 text-blue-600" />
-          </div>
-        </div>
-        
-        <div className="bg-gradient-to-br from-green-50 to-green-100 rounded-xl p-4 border border-green-200">
-          <div className="flex items-center justify-between">
-            <div>
-              <p className="text-green-600 text-sm font-medium">Active Clients</p>
-              <p className="text-2xl font-bold text-green-900">{clientStats.activeClients}</p>
-            </div>
-            <FaCheckCircle className="h-8 w-8 text-green-600" />
-          </div>
-        </div>
-        
-        <div className="bg-gradient-to-br from-purple-50 to-purple-100 rounded-xl p-4 border border-purple-200">
-          <div className="flex items-center justify-between">
-            <div>
-              <p className="text-purple-600 text-sm font-medium">Total Visits</p>
-              <p className="text-2xl font-bold text-purple-900">{clientStats.totalVisits}</p>
-            </div>
-            <FaEye className="h-8 w-8 text-purple-600" />
-          </div>
-        </div>
-        
-        <div className="bg-gradient-to-br from-orange-50 to-orange-100 rounded-xl p-4 border border-orange-200">
-          <div className="flex items-center justify-between">
-            <div>
-              <p className="text-orange-600 text-sm font-medium">Loyalty Members</p>
-              <p className="text-2xl font-bold text-orange-900">{clientStats.loyaltyMembers}</p>
-            </div>
-            <FaGift className="h-8 w-8 text-orange-600" />
-          </div>
-        </div>
-        
-        <div className="bg-gradient-to-br from-indigo-50 to-indigo-100 rounded-xl p-4 border border-indigo-200">
-          <div className="flex items-center justify-between">
-            <div>
-              <p className="text-indigo-600 text-sm font-medium">Avg Visits</p>
-              <p className="text-2xl font-bold text-indigo-900">{clientStats.averageVisitsPerClient}</p>
-            </div>
-            <FaChartLine className="h-8 w-8 text-indigo-600" />
-          </div>
-        </div>
-      </div>
+      <Rise i={1}>
+        <StatStrip
+          items={[
+            { label: 'Clients', value: clientStats.totalClients.toLocaleString('en-US'), note: `${clientStats.loyaltyMembers} on the loyalty card` },
+            { label: 'Active', value: clientStats.activeClients, note: 'visited recently', tone: 'up' },
+            { label: 'Visits', value: clientStats.totalVisits, note: 'on this page' },
+            { label: 'Average', value: clientStats.averageVisitsPerClient, note: 'visits per client' },
+          ]}
+        />
+      </Rise>
 
       {/* Search and Controls */}
       <div className="bg-white rounded-xl shadow-sm border border-gray-200 p-4">

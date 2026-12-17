@@ -1,73 +1,33 @@
 'use client';
 
 import { CollapsibleSidebar } from './CollapsibleSidebar';
-import { MobileBottomNav } from './MobileBottomNav';
-import { 
-  FaUser, 
-  FaHistory, 
-  FaQrcode, 
-  FaGift, 
-  FaCalendarAlt, 
-  FaCalendarPlus,
-  FaChartLine 
-} from 'react-icons/fa';
+import { LayoutGrid, CalendarDays, CalendarPlus, QrCode, History, Gift, UserRound } from 'lucide-react';
 
 export function ClientSidebar({ onCollapsedChange }: { onCollapsedChange?: (collapsed: boolean) => void }) {
   const sections = [
     {
-      title: 'Navigation',
+      title: 'Your chair',
       items: [
-        {
-          href: '/client',
-          icon: FaChartLine,
-          label: 'Dashboard',
-          exactMatch: true
-        },
-        {
-          href: '/client/reservations',
-          icon: FaCalendarAlt,
-          label: 'Reservations'
-        },
-        {
-          href: '/client/reservations/new',
-          icon: FaCalendarPlus,
-          label: 'New Booking'
-        },
-        {
-          href: '/client/qrcode',
-          icon: FaQrcode,
-          label: 'QR Code'
-        },
-        {
-          href: '/client/history',
-          icon: FaHistory,
-          label: 'History'
-        },
-        {
-          href: '/client/rewards',
-          icon: FaGift,
-          label: 'Rewards'
-        },
-        {
-          href: '/client/profile',
-          icon: FaUser,
-          label: 'Profile'
-        }
-      ]
-    }
+        { href: '/client', icon: LayoutGrid, label: 'Overview', exactMatch: true },
+        { href: '/client/reservations/new', icon: CalendarPlus, label: 'Book a visit' },
+        { href: '/client/reservations', icon: CalendarDays, label: 'Appointments' },
+      ],
+    },
+    {
+      title: 'Loyalty',
+      items: [
+        { href: '/client/qrcode', icon: QrCode, label: 'Member card' },
+        { href: '/client/rewards', icon: Gift, label: 'Rewards' },
+        { href: '/client/history', icon: History, label: 'Visit history' },
+      ],
+    },
+    {
+      title: 'Account',
+      items: [{ href: '/client/profile', icon: UserRound, label: 'Profile' }],
+    },
   ];
 
-  return (
-    <>
-    <CollapsibleSidebar 
-      title="Barbaros"
-      subtitle="Client Portal"
-      sections={sections}
-      onCollapsedChange={onCollapsedChange}
-    />
-      <MobileBottomNav userType="client" />
-    </>
-  );
+  return <CollapsibleSidebar title="Barbaros" subtitle="Members" sections={sections} onCollapsedChange={onCollapsedChange} />;
 }
 
 export default ClientSidebar;

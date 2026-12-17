@@ -26,7 +26,7 @@
 body:not(.landing-page-active) {
   background: var(--background);
   color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  font-family: var(--font-sans), ui-sans-serif, system-ui, sans-serif;
 }
 
 /* Grid Pattern Background */
@@ -161,3 +161,303 @@ body:not(.landing-page-active) {
   @apply text-black hover:text-gray-800 transition-colors duration-200;
   @apply underline-offset-2 hover:underline;
 }
+
+/* ================================================================
+   Barbaros Atelier: dashboard design system (scoped to .dash)
+   One palette for every screen: ivory paper, espresso ink, brass,
+   deep green and oxblood. Tailwind colour families are remapped
+   so every legacy utility lands on the brand.
+   ================================================================ */
+.dash {
+  --ink: #1C1512;
+  --ink-soft: #4E4740;
+  --paper: #F7F4EE;
+  --card: #FFFFFF;
+  --line: #E9E2D6;
+  --brass: #B08D57;
+  --brass-deep: #8A6A3D;
+  --green: #1B3B36;
+  --blood: #7A1F1F;
+  --color-gray-50: #FAF8F4;
+  --color-gray-100: #F3EFE8;
+  --color-gray-200: #E9E2D6;
+  --color-gray-300: #D8CEBF;
+  --color-gray-400: #AEA394;
+  --color-gray-500: #857B6E;
+  --color-gray-600: #675E53;
+  --color-gray-700: #4E4740;
+  --color-gray-800: #36312C;
+  --color-gray-900: #221E1B;
+  --color-gray-950: #15120F;
+  --color-slate-50: #FAF8F4;
+  --color-slate-100: #F3EFE8;
+  --color-slate-200: #E9E2D6;
+  --color-slate-300: #D8CEBF;
+  --color-slate-400: #AEA394;
+  --color-slate-500: #857B6E;
+  --color-slate-600: #675E53;
+  --color-slate-700: #4E4740;
+  --color-slate-800: #36312C;
+  --color-slate-900: #221E1B;
+  --color-slate-950: #15120F;
+  --color-zinc-50: #FAF8F4;
+  --color-zinc-100: #F3EFE8;
+  --color-zinc-200: #E9E2D6;
+  --color-zinc-300: #D8CEBF;
+  --color-zinc-400: #AEA394;
+  --color-zinc-500: #857B6E;
+  --color-zinc-600: #675E53;
+  --color-zinc-700: #4E4740;
+  --color-zinc-800: #36312C;
+  --color-zinc-900: #221E1B;
+  --color-zinc-950: #15120F;
+  --color-neutral-50: #FAF8F4;
+  --color-neutral-100: #F3EFE8;
+  --color-neutral-200: #E9E2D6;
+  --color-neutral-300: #D8CEBF;
+  --color-neutral-400: #AEA394;
+  --color-neutral-500: #857B6E;
+  --color-neutral-600: #675E53;
+  --color-neutral-700: #4E4740;
+  --color-neutral-800: #36312C;
+  --color-neutral-900: #221E1B;
+  --color-neutral-950: #15120F;
+  --color-stone-50: #FAF8F4;
+  --color-stone-100: #F3EFE8;
+  --color-stone-200: #E9E2D6;
+  --color-stone-300: #D8CEBF;
+  --color-stone-400: #AEA394;
+  --color-stone-500: #857B6E;
+  --color-stone-600: #675E53;
+  --color-stone-700: #4E4740;
+  --color-stone-800: #36312C;
+  --color-stone-900: #221E1B;
+  --color-stone-950: #15120F;
+  --color-orange-50: #FAF6EE;
+  --color-orange-100: #F3EAD8;
+  --color-orange-200: #E6D5B3;
+  --color-orange-300: #D6BC8A;
+  --color-orange-400: #C4A167;
+  --color-orange-500: #B08D57;
+  --color-orange-600: #957446;
+  --color-orange-700: #775C39;
+  --color-orange-800: #5C472E;
+  --color-orange-900: #463626;
+  --color-orange-950: #2A2017;
+  --color-amber-50: #FAF6EE;
+  --color-amber-100: #F3EAD8;
+  --color-amber-200: #E6D5B3;
+  --color-amber-300: #D6BC8A;
+  --color-amber-400: #C4A167;
+  --color-amber-500: #B08D57;
+  --color-amber-600: #957446;
+  --color-amber-700: #775C39;
+  --color-amber-800: #5C472E;
+  --color-amber-900: #463626;
+  --color-amber-950: #2A2017;
+  --color-yellow-50: #FAF6EE;
+  --color-yellow-100: #F3EAD8;
+  --color-yellow-200: #E6D5B3;
+  --color-yellow-300: #D6BC8A;
+  --color-yellow-400: #C4A167;
+  --color-yellow-500: #B08D57;
+  --color-yellow-600: #957446;
+  --color-yellow-700: #775C39;
+  --color-yellow-800: #5C472E;
+  --color-yellow-900: #463626;
+  --color-yellow-950: #2A2017;
+  --color-green-50: #F1F5F3;
+  --color-green-100: #DDE8E4;
+  --color-green-200: #BCD1C9;
+  --color-green-300: #8FB2A6;
+  --color-green-400: #5E8C7E;
+  --color-green-500: #3B6B5E;
+  --color-green-600: #2A5449;
+  --color-green-700: #1F453C;
+  --color-green-800: #1B3B36;
+  --color-green-900: #142C28;
+  --color-green-950: #0B1A17;
+  --color-emerald-50: #F1F5F3;
+  --color-emerald-100: #DDE8E4;
+  --color-emerald-200: #BCD1C9;
+  --color-emerald-300: #8FB2A6;
+  --color-emerald-400: #5E8C7E;
+  --color-emerald-500: #3B6B5E;
+  --color-emerald-600: #2A5449;
+  --color-emerald-700: #1F453C;
+  --color-emerald-800: #1B3B36;
+  --color-emerald-900: #142C28;
+  --color-emerald-950: #0B1A17;
+  --color-teal-50: #F1F5F3;
+  --color-teal-100: #DDE8E4;
+  --color-teal-200: #BCD1C9;
+  --color-teal-300: #8FB2A6;
+  --color-teal-400: #5E8C7E;
+  --color-teal-500: #3B6B5E;
+  --color-teal-600: #2A5449;
+  --color-teal-700: #1F453C;
+  --color-teal-800: #1B3B36;
+  --color-teal-900: #142C28;
+  --color-teal-950: #0B1A17;
+  --color-lime-50: #F1F5F3;
+  --color-lime-100: #DDE8E4;
+  --color-lime-200: #BCD1C9;
+  --color-lime-300: #8FB2A6;
+  --color-lime-400: #5E8C7E;
+  --color-lime-500: #3B6B5E;
+  --color-lime-600: #2A5449;
+  --color-lime-700: #1F453C;
+  --color-lime-800: #1B3B36;
+  --color-lime-900: #142C28;
+  --color-lime-950: #0B1A17;
+  --color-red-50: #FBF3F2;
+  --color-red-100: #F5E2E0;
+  --color-red-200: #EBC4C0;
+  --color-red-300: #DA9993;
+  --color-red-400: #C26A63;
+  --color-red-500: #A6443D;
+  --color-red-600: #8B2E28;
+  --color-red-700: #7A1F1F;
+  --color-red-800: #64191A;
+  --color-red-900: #4F1516;
+  --color-red-950: #2E0B0C;
+  --color-rose-50: #FBF3F2;
+  --color-rose-100: #F5E2E0;
+  --color-rose-200: #EBC4C0;
+  --color-rose-300: #DA9993;
+  --color-rose-400: #C26A63;
+  --color-rose-500: #A6443D;
+  --color-rose-600: #8B2E28;
+  --color-rose-700: #7A1F1F;
+  --color-rose-800: #64191A;
+  --color-rose-900: #4F1516;
+  --color-rose-950: #2E0B0C;
+  --color-pink-50: #FBF3F2;
+  --color-pink-100: #F5E2E0;
+  --color-pink-200: #EBC4C0;
+  --color-pink-300: #DA9993;
+  --color-pink-400: #C26A63;
+  --color-pink-500: #A6443D;
+  --color-pink-600: #8B2E28;
+  --color-pink-700: #7A1F1F;
+  --color-pink-800: #64191A;
+  --color-pink-900: #4F1516;
+  --color-pink-950: #2E0B0C;
+  --color-blue-50: #F6F3F0;
+  --color-blue-100: #EAE3DC;
+  --color-blue-200: #D6C9BC;
+  --color-blue-300: #B9A592;
+  --color-blue-400: #9A836D;
+  --color-blue-500: #7D6753;
+  --color-blue-600: #654F3F;
+  --color-blue-700: #4F3D31;
+  --color-blue-800: #3D2F26;
+  --color-blue-900: #2D221C;
+  --color-blue-950: #1C1511;
+  --color-indigo-50: #F6F3F0;
+  --color-indigo-100: #EAE3DC;
+  --color-indigo-200: #D6C9BC;
+  --color-indigo-300: #B9A592;
+  --color-indigo-400: #9A836D;
+  --color-indigo-500: #7D6753;
+  --color-indigo-600: #654F3F;
+  --color-indigo-700: #4F3D31;
+  --color-indigo-800: #3D2F26;
+  --color-indigo-900: #2D221C;
+  --color-indigo-950: #1C1511;
+  --color-sky-50: #F6F3F0;
+  --color-sky-100: #EAE3DC;
+  --color-sky-200: #D6C9BC;
+  --color-sky-300: #B9A592;
+  --color-sky-400: #9A836D;
+  --color-sky-500: #7D6753;
+  --color-sky-600: #654F3F;
+  --color-sky-700: #4F3D31;
+  --color-sky-800: #3D2F26;
+  --color-sky-900: #2D221C;
+  --color-sky-950: #1C1511;
+  --color-cyan-50: #F6F3F0;
+  --color-cyan-100: #EAE3DC;
+  --color-cyan-200: #D6C9BC;
+  --color-cyan-300: #B9A592;
+  --color-cyan-400: #9A836D;
+  --color-cyan-500: #7D6753;
+  --color-cyan-600: #654F3F;
+  --color-cyan-700: #4F3D31;
+  --color-cyan-800: #3D2F26;
+  --color-cyan-900: #2D221C;
+  --color-cyan-950: #1C1511;
+  --color-purple-50: #F6F3F0;
+  --color-purple-100: #EAE3DC;
+  --color-purple-200: #D6C9BC;
+  --color-purple-300: #B9A592;
+  --color-purple-400: #9A836D;
+  --color-purple-500: #7D6753;
+  --color-purple-600: #654F3F;
+  --color-purple-700: #4F3D31;
+  --color-purple-800: #3D2F26;
+  --color-purple-900: #2D221C;
+  --color-purple-950: #1C1511;
+  --color-violet-50: #F6F3F0;
+  --color-violet-100: #EAE3DC;
+  --color-violet-200: #D6C9BC;
+  --color-violet-300: #B9A592;
+  --color-violet-400: #9A836D;
+  --color-violet-500: #7D6753;
+  --color-violet-600: #654F3F;
+  --color-violet-700: #4F3D31;
+  --color-violet-800: #3D2F26;
+  --color-violet-900: #2D221C;
+  --color-violet-950: #1C1511;
+  --color-fuchsia-50: #F6F3F0;
+  --color-fuchsia-100: #EAE3DC;
+  --color-fuchsia-200: #D6C9BC;
+  --color-fuchsia-300: #B9A592;
+  --color-fuchsia-400: #9A836D;
+  --color-fuchsia-500: #7D6753;
+  --color-fuchsia-600: #654F3F;
+  --color-fuchsia-700: #4F3D31;
+  --color-fuchsia-800: #3D2F26;
+  --color-fuchsia-900: #2D221C;
+  --color-fuchsia-950: #1C1511;
+  --radius-lg: 0.625rem;
+  --radius-xl: 0.875rem;
+  --radius-2xl: 1.125rem;
+  --radius-3xl: 1.5rem;
+  background: var(--paper);
+  color: var(--ink);
+  font-family: var(--font-sans), ui-sans-serif, system-ui, sans-serif;
+  -webkit-font-smoothing: antialiased;
+  font-feature-settings: "ss01", "cv11";
+}
+.dash .bg-gray-50 { background-color: var(--paper); }
+.dash h1, .dash h2, .dash .font-display {
+  font-variant-numeric: lining-nums;
+  font-family: var(--font-display), "Playfair Display", Georgia, serif;
+  font-weight: 500;
+  letter-spacing: -0.015em;
+}
+.dash h3 { letter-spacing: -0.01em; }
+.dash .shadow-sm, .dash .shadow, .dash .shadow-md { --tw-shadow: 0 1px 2px rgb(28 21 18 / 0.04); }
+.dash .shadow-lg, .dash .shadow-xl, .dash .shadow-2xl {
+  --tw-shadow: 0 1px 2px rgb(28 21 18 / 0.04), 0 12px 32px -16px rgb(28 21 18 / 0.18);
+}
+.dash .border-gray-100, .dash .border-gray-200 { border-color: var(--line); }
+.dash ::selection { background: #E6D5B3; color: var(--ink); }
+.dash :focus-visible { outline: 2px solid var(--brass); outline-offset: 2px; }
+.dash .num { font-variant-numeric: lining-nums tabular-nums; letter-spacing: -0.02em; }
+.dash .eyebrow { font-size: 0.6875rem; letter-spacing: 0.16em; text-transform: uppercase; color: #857B6E; font-weight: 500; }
+.dash .panel { background: var(--card); border: 1px solid var(--line); border-radius: 1.125rem; }
+.dash .hairline { height: 1px; background: var(--line); }
+.dash .grain { position: relative; isolation: isolate; }
+.dash .grain::after {
+  content: ""; position: absolute; inset: 0; pointer-events: none; border-radius: inherit; z-index: -1; opacity: .35; mix-blend-mode: overlay;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='.5'/%3E%3C/svg%3E");
+}
+.dash ::-webkit-scrollbar { width: 10px; height: 10px; }
+.dash ::-webkit-scrollbar-thumb { background: #D8CEBF; border-radius: 10px; border: 3px solid var(--paper); }
+
+/* Grids without explicit columns get one shrinkable column, so wide content never pushes past a phone screen. */
+.dash .grid:not([class*="grid-cols-"]) { grid-template-columns: minmax(0, 1fr); }
+@media (max-width: 639px) { .dash .grid[class*="lg:grid-cols-"]:not([class*=" grid-cols-"]):not([class^="grid-cols-"]) { grid-template-columns: minmax(0, 1fr); } }
+.dash main { min-width: 0; }

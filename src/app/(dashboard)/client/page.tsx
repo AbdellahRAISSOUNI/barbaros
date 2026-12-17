@@ -2,22 +2,10 @@
 
 import { useState, useEffect } from 'react';
 import { useSession } from 'next-auth/react';
-import { 
-  FaQrcode, 
-  FaHistory, 
-  FaGift, 
-  FaUser, 
-  FaCrown, 
-  FaStar, 
-  FaTrophy, 
-  FaCalendarPlus, 
-  FaChevronRight,
-  FaGem,
-  FaFireAlt,
-  FaMagic
-} from 'react-icons/fa';
 import Link from 'next/link';
-import axios from 'axios';
+import { CalendarPlus, QrCode, ArrowUpRight, Scissors, Gift, History, Sparkles } from 'lucide-react';
+import { Rise, PageHeader, Btn, Panel, StatStrip, Stamps, Pill, Loading, mad, shortDate } from '@/components/dash/ui';
+import { BrandMark } from '@/components/shared/CollapsibleSidebar';
 
 interface LoyaltyStatus {
   client: any;
@@ -32,430 +20,192 @@ interface LoyaltyStatus {
   milestoneReached: boolean;
 }
 
+const tierFor = (v: number) => (v >= 50 ? 'Noir' : v >= 25 ? 'Gold' : v >= 10 ? 'Silver' : 'Member');
+
 export default function ClientDashboardPage() {
   const { data: session, status } = useSession();
-  const [loyaltyStatus, setLoyaltyStatus] = useState<LoyaltyStatus | null>(null);
-  const [currentTime, setCurrentTime] = useState<string>('');
-  const [isLoadingLoyalty, setIsLoadingLoyalty] = useState(true);
-  const [recentVisits, setRecentVisits] = useState<any[]>([]);
-  const [isLoadingVisits, setIsLoadingVisits] = useState(true);
-  
-  // Get greeting based on time
-  const getGreeting = () => {
-    const hour = new Date().getHours();
-    if (hour < 12) return 'Good Morning';
-    if (hour < 17) return 'Good Afternoon';
-    return 'Good Evening';
-  };
+  const [loyalty, setLoyalty] = useState<LoyaltyStatus | null>(null);
+  const [visits, setVisits] = useState<any[]>([]);
+  const [greeting, setGreeting] = useState('Welcome back');
 
-  // Get loyalty tier info
-  const getLoyaltyTier = (totalVisits: number) => {
-    if (totalVisits >= 50) return { name: 'Diamond Elite', color: 'from-cyan-400 to-blue-500', icon: FaGem, bg: 'bg-gradient-to-br from-cyan-50 to-blue-50' };
-    if (totalVisits >= 25) return { name: 'Gold Premier', color: 'from-amber-400 to-yellow-500', icon: FaCrown, bg: 'bg-gradient-to-br from-amber-50 to-yellow-50' };
-    if (totalVisits >= 10) return { name: 'Silver Plus', color: 'from-slate-400 to-gray-500', icon: FaStar, bg: 'bg-gradient-to-br from-slate-50 to-gray-50' };
-    return { name: 'Bronze Member', color: 'from-amber-600 to-orange-600', icon: FaFireAlt, bg: 'bg-gradient-to-br from-amber-50 to-orange-50' };
-  };
-  
   useEffect(() => {
-    // Update time
-    const updateTime = () => {
-      const now = new Date();
-      setCurrentTime(now.toLocaleTimeString('en-US', { 
-        hour: 'numeric', 
-        minute: '2-digit',
-        hour12: true 
-      }));
-    };
-    updateTime();
-    const timeInterval = setInterval(updateTime, 1000);
-
-    // Fetch loyalty data and recent visits
-    const fetchData = async () => {
-      if (!session?.user?.id) return;
-      
+    const h = new Date().getHours();
+    setGreeting(h < 12 ? 'Good morning' : h < 18 ? 'Good afternoon' : 'Good evening');
+    if (!session?.user?.id) return;
+    (async () => {
       try {
-        setIsLoadingLoyalty(true);
-        setIsLoadingVisits(true);
-        
-        // Fetch loyalty data
-        const loyaltyResponse = await fetch(`/api/loyalty/${session.user.id}`);
-        const loyaltyData = await loyaltyResponse.json();
-        
-        if (loyaltyData.success) {
-          setLoyaltyStatus(loyaltyData.loyaltyStatus);
-        }
-
-        // Fetch recent visits
-        const visitsResponse = await fetch(`/api/clients/${session.user.id}/visits?limit=5`);
-        const visitsData = await visitsResponse.json();
-        
-        if (visitsData.success) {
-          setRecentVisits(visitsData.visits || []);
-        }
-      } catch (error) {
-        console.error('Error fetching data:', error);
-      } finally {
-        setIsLoadingLoyalty(false);
-        setIsLoadingVisits(false);
+        const [l, v] = await Promise.all([
+          fetch(`/api/loyalty/${session.user.id}`).then((r) => r.json()),
+          fetch(`/api/clients/${session.user.id}/visits?limit=5`).then((r) => r.json()),
+        ]);
+        if (l.success) setLoyalty(l.loyaltyStatus);
+        if (v.success) setVisits(v.visits || []);
+      } catch (e) {
+        console.error('Error fetching data:', e);
       }
-    };
-    
-    if (session?.user?.id) {
-      fetchData();
-    }
-
-    return () => clearInterval(timeInterval);
+    })();
   }, [session]);
-  
-  if (status === 'loading') {
-    return (
-      <div className="min-h-screen bg-gradient-to-br from-stone-50 via-amber-50 to-orange-50 flex justify-center items-center">
-        <div className="text-center">
-          <div className="relative">
-            <div className="animate-spin rounded-full h-16 w-16 border-4 border-amber-200 border-t-amber-600 mx-auto"></div>
-            <div className="absolute inset-0 rounded-full bg-gradient-to-tr from-amber-400/20 to-orange-400/20 animate-pulse"></div>
-          </div>
-          <p className="mt-6 text-amber-800 font-medium">Loading your premium experience...</p>
-        </div>
-      </div>
-    );
-  }
-  
+
+  if (status === 'loading') return <Loading label="Opening your account" />;
   if (!session) {
     return (
-      <div className="min-h-screen bg-gradient-to-br from-stone-50 via-amber-50 to-orange-50 flex items-center justify-center">
-        <div className="text-center bg-white/80 backdrop-blur-sm p-8 rounded-2xl shadow-xl border border-amber-200/50">
-          <FaCrown className="w-16 h-16 text-amber-600 mx-auto mb-4" />
-          <h1 className="text-2xl font-bold text-amber-900 mb-2">Access Required</h1>
-          <p className="text-amber-700 mb-6">Please sign in to access your premium dashboard.</p>
-          <Link 
-            href="/login" 
-            className="inline-flex items-center px-6 py-3 bg-gradient-to-r from-amber-600 to-orange-600 text-white font-semibold rounded-xl hover:from-amber-700 hover:to-orange-700 transition-all shadow-lg"
-          >
-            Sign In to Continue
-        </Link>
-        </div>
+      <div className="panel mx-auto mt-20 max-w-md p-10 text-center">
+        <h1 className="text-[30px]">Members only</h1>
+        <p className="mt-2 text-[#685F54]">Sign in to see your visits and rewards.</p>
+        <Btn href="/login" className="mt-6">Sign in</Btn>
       </div>
     );
   }
 
-  const tier = loyaltyStatus ? getLoyaltyTier(loyaltyStatus.totalVisits) : null;
-  
-  // Helper function to format date
-  const formatDate = (dateString: string) => {
-    const date = new Date(dateString);
-    return date.toLocaleDateString('en-US', {
-      weekday: 'short',
-      year: 'numeric',
-      month: 'short',
-      day: 'numeric'
-    });
-  };
-  
+  const first = session.user?.name?.split(' ')[0] || 'there';
+  const total = loyalty?.totalVisits ?? 0;
+  const goal = loyalty?.selectedReward?.visitsRequired ?? 10;
+  const done = loyalty?.currentProgressVisits ?? 0;
+  const left = loyalty?.visitsToNextReward ?? Math.max(goal - done, 0);
+  const tier = tierFor(total);
+
   return (
-    <div className="min-h-screen bg-gradient-to-br from-stone-50 via-amber-50 to-orange-50">
-      <div className="max-w-7xl mx-auto px-2 sm:px-4 lg:px-6 py-2 sm:py-6 pb-20 sm:pb-6">
-        {/* Mobile-First Header Section */}
-        <div className="mb-3 sm:mb-8">
-          <div className="flex items-center justify-between mb-2">
-            <div>
-              <h1 className="text-xl sm:text-2xl lg:text-3xl font-bold text-amber-900">
-                {getGreeting()}, <span className="text-amber-700">{session.user.name}</span>
-              </h1>
-              <p className="text-amber-600 font-medium text-sm sm:text-base mt-0.5">{currentTime}</p>
-            </div>
-            <div className="hidden md:flex items-center space-x-2 text-amber-700">
-              <FaMagic className="w-5 h-5" />
-              <span className="font-semibold">Premium Member</span>
-            </div>
-          </div>
-        </div>
+    <div>
+      <PageHeader
+        eyebrow={`${tier} member · ${total} visits`}
+        title={<>{greeting},<br className="sm:hidden" /> <em className="not-italic text-[#957446]">{first}.</em></>}
+        lede={left > 0 ? <>You are {left} {left === 1 ? 'visit' : 'visits'} away from a {loyalty?.selectedReward?.name?.toLowerCase() || 'reward'}.</> : 'Your next reward is ready at the chair.'}
+        actions={
+          <>
+            <Btn href="/client/reservations/new" icon={CalendarPlus}>Book a visit</Btn>
+            <Btn href="/client/qrcode" variant="light" icon={QrCode}>Member card</Btn>
+          </>
+        }
+      />
 
-        {/* Mobile-Optimized Loyalty Status Card */}
-        <div className="mb-3 sm:mb-8">
-          {isLoadingLoyalty ? (
-            <div className="bg-white/60 backdrop-blur-sm rounded-xl sm:rounded-3xl p-3 sm:p-8 shadow-xl border border-amber-200/50">
-              <div className="animate-pulse space-y-3 sm:space-y-6">
-                <div className="flex items-center space-x-2 sm:space-x-4">
-                  <div className="w-10 h-10 sm:w-16 sm:h-16 bg-amber-200 rounded-lg sm:rounded-2xl"></div>
-                  <div className="space-y-2">
-                    <div className="h-4 sm:h-6 bg-amber-200 rounded w-28 sm:w-48"></div>
-                    <div className="h-3 sm:h-4 bg-amber-200 rounded w-20 sm:w-32"></div>
-                  </div>
-                </div>
-                <div className="h-16 sm:h-24 bg-amber-200 rounded-lg sm:rounded-2xl"></div>
-              </div>
-            </div>
-          ) : loyaltyStatus && tier ? (
-            <div className={`relative overflow-hidden rounded-xl sm:rounded-3xl shadow-2xl border border-amber-200/50 ${tier.bg}`}>
-              {/* Background Pattern - Adjusted for mobile */}
-              <div className="absolute inset-0 bg-gradient-to-br from-white/40 to-transparent"></div>
-              <div className="absolute top-0 right-0 w-32 h-32 sm:w-96 sm:h-96 bg-gradient-to-bl from-amber-200/30 to-transparent rounded-full -translate-y-16 translate-x-16 sm:-translate-y-48 sm:translate-x-48"></div>
-              
-              <div className="relative p-3 sm:p-8">
-                {/* Mobile-First Header */}
-                <div className="flex items-center justify-between mb-4 sm:mb-8">
-                  <div className="flex items-center space-x-2 sm:space-x-4">
-                    <div className={`p-2 sm:p-4 rounded-lg sm:rounded-2xl bg-gradient-to-br ${tier.color} shadow-lg`}>
-                      <tier.icon className="w-5 h-5 sm:w-8 sm:h-8 text-white" />
-                    </div>
-                    <div>
-                      <h2 className="text-base sm:text-2xl font-bold text-amber-900">Loyalty Status</h2>
-                      <div className="flex flex-wrap items-center gap-1.5 mt-0.5 sm:mt-1">
-                        <span className={`px-2 py-0.5 sm:px-3 sm:py-1 rounded-full text-xs sm:text-sm font-semibold bg-gradient-to-r ${tier.color} text-white shadow-md`}>
-                          {tier.name}
-                        </span>
-                        {loyaltyStatus.canRedeem && (
-                          <span className="px-2 py-0.5 sm:px-3 sm:py-1 rounded-full text-xs sm:text-sm font-bold bg-gradient-to-r from-emerald-500 to-green-600 text-white shadow-md animate-pulse">
-                            Reward Ready!
-                          </span>
-                        )}
-                      </div>
-                    </div>
-                  </div>
-                  
-                  <div className="text-right">
-                    <div className="text-xl sm:text-4xl font-bold text-amber-900">{loyaltyStatus.totalVisits}</div>
-                    <div className="text-amber-700 font-medium text-xs sm:text-base">Total Visits</div>
-                  </div>
-                </div>
-
-                {/* Mobile-Optimized Progress Section */}
-                {loyaltyStatus.selectedReward ? (
-                  <div className="bg-white/60 backdrop-blur-sm rounded-lg sm:rounded-2xl p-3 sm:p-6 shadow-lg border border-amber-200/50">
-                    <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between mb-4">
-                      <div className="mb-3 sm:mb-0">
-                        <h3 className="text-base sm:text-lg font-bold text-amber-900">{loyaltyStatus.selectedReward.name}</h3>
-                        <p className="text-amber-700 text-sm sm:text-base">{loyaltyStatus.selectedReward.description}</p>
-                      </div>
-                      <div className="text-center sm:text-right">
-                        <div className="text-xl sm:text-2xl font-bold text-amber-900">
-                          {loyaltyStatus.currentProgressVisits}/{loyaltyStatus.selectedReward.visitsRequired}
-                        </div>
-                        <div className="text-amber-700 text-xs sm:text-sm">visits</div>
-                      </div>
-                    </div>
-                    
-                    {/* Mobile-Optimized Progress Bar */}
-                    <div className="relative">
-                      <div className="w-full bg-amber-200/50 rounded-full h-3 sm:h-4 shadow-inner">
-                        <div 
-                          className="bg-gradient-to-r from-amber-500 to-orange-500 h-3 sm:h-4 rounded-full transition-all duration-1000 ease-out shadow-lg relative overflow-hidden"
-                          style={{ width: `${Math.min(Math.max(0, loyaltyStatus.progressPercentage), 100)}%` }}
-                        >
-                          <div className="absolute inset-0 bg-gradient-to-r from-transparent via-white/30 to-transparent animate-pulse"></div>
-                        </div>
-                      </div>
-                      
-                      {/* Updated Progress Text */}
-                      <div className="mt-2 text-center">
-                        {loyaltyStatus.canRedeem ? (
-                          <div className="bg-gradient-to-r from-emerald-500 to-green-600 text-white px-3 py-1.5 rounded-full text-sm font-semibold inline-flex items-center space-x-1 animate-pulse shadow-lg">
-                            <span>🎉</span>
-                            <span>Ready to redeem!</span>
-                          </div>
-                        ) : (
-                          <>
-                            <div className="text-amber-900 font-bold text-lg">
-                              {loyaltyStatus.visitsToNextReward} {loyaltyStatus.visitsToNextReward === 1 ? 'visit' : 'visits'} to go!
-                            </div>
-                            <div className="text-amber-700 text-xs mt-0.5">
-                              {loyaltyStatus.currentProgressVisits} of {loyaltyStatus.selectedReward.visitsRequired} visits completed
-                            </div>
-                          </>
-                        )}
-                      </div>
-                    </div>
-                  </div>
-                ) : (
-                  <div className="bg-white/60 backdrop-blur-sm rounded-xl sm:rounded-2xl p-4 sm:p-6 shadow-lg border border-amber-200/50 text-center">
-                    <FaGift className="w-10 h-10 sm:w-12 sm:h-12 text-amber-600 mx-auto mb-3 sm:mb-4" />
-                    <h3 className="text-base sm:text-lg font-bold text-amber-900 mb-2">Choose Your Next Reward</h3>
-                    <p className="text-amber-700 text-sm sm:text-base mb-4">Select a goal and start earning towards your next reward</p>
-                    <Link
-                      href="/client/rewards"
-                      className="inline-flex items-center px-4 py-2 sm:px-6 sm:py-3 bg-gradient-to-r from-amber-600 to-orange-600 text-white font-semibold rounded-xl hover:from-amber-700 hover:to-orange-700 transition-all shadow-lg text-sm sm:text-base"
-                    >
-                      Explore Rewards
-                      <FaChevronRight className="ml-2 w-3 h-3 sm:w-4 sm:h-4" />
-                    </Link>
-                  </div>
-                )}
-              </div>
-            </div>
-          ) : (
-            <div className="bg-white/60 backdrop-blur-sm rounded-3xl p-8 shadow-xl border border-amber-200/50 text-center">
-              <FaTrophy className="w-16 h-16 text-amber-600 mx-auto mb-4" />
-              <h3 className="text-xl font-bold text-amber-900 mb-2">Welcome to Your Loyalty Journey</h3>
-              <p className="text-amber-700">Start your first visit to begin earning rewards</p>
-            </div>
-          )}
-        </div>
-
-        {/* Mobile-Optimized Stats Grid */}
-        {loyaltyStatus && (
-          <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 sm:gap-6 mb-4 sm:mb-8">
-            <div className="bg-white/60 backdrop-blur-sm rounded-xl sm:rounded-2xl p-4 sm:p-6 shadow-lg border border-emerald-200/50">
-              <div className="flex items-center space-x-3 sm:space-x-4">
-                <div className="p-2 sm:p-3 bg-gradient-to-br from-emerald-500 to-green-600 rounded-lg sm:rounded-xl shadow-lg">
-                  <FaFireAlt className="w-4 h-4 sm:w-6 sm:h-6 text-white" />
-                </div>
-                <div>
-                  <p className="text-emerald-800 font-semibold text-sm sm:text-base">Current Streak</p>
-                  <p className="text-xl sm:text-2xl font-bold text-emerald-900">{loyaltyStatus.currentProgressVisits}</p>
-                  <p className="text-emerald-700 text-xs sm:text-sm">visits this period</p>
+      <div className="grid gap-5 lg:grid-cols-12">
+        {/* Member card */}
+        <Rise i={1} className="lg:col-span-7">
+          <div className="grain relative overflow-hidden rounded-[22px] bg-[#17110E] p-6 text-[#F7F4EE] sm:p-8">
+            <div className="pointer-events-none absolute -right-24 -top-24 h-72 w-72 rounded-full bg-[radial-gradient(closest-side,rgba(176,141,87,.35),transparent)]" />
+            <div className="pointer-events-none absolute inset-0 rounded-[22px] ring-1 ring-inset ring-white/[0.06]" />
+            <div className="flex items-start justify-between">
+              <div className="flex items-center gap-3">
+                <BrandMark size={38} />
+                <div className="leading-none">
+                  <div className="font-display text-[20px]">Barbaros</div>
+                  <div className="mt-1.5 text-[9.5px] uppercase tracking-[0.24em] text-[#B08D57]">House of grooming</div>
                 </div>
               </div>
+              <span className="rounded-full border border-[#B08D57]/40 px-3 py-1 text-[10.5px] uppercase tracking-[0.2em] text-[#D6BC8A]">{tier}</span>
             </div>
 
-            <div className="bg-white/60 backdrop-blur-sm rounded-xl sm:rounded-2xl p-4 sm:p-6 shadow-lg border border-amber-200/50">
-              <div className="flex items-center space-x-3 sm:space-x-4">
-                <div className="p-2 sm:p-3 bg-gradient-to-br from-amber-500 to-orange-600 rounded-lg sm:rounded-xl shadow-lg">
-                  <FaTrophy className="w-4 h-4 sm:w-6 sm:h-6 text-white" />
-                </div>
-                <div>
-                  <p className="text-amber-800 font-semibold text-sm sm:text-base">Rewards Earned</p>
-                  <p className="text-xl sm:text-2xl font-bold text-amber-900">{loyaltyStatus.rewardsRedeemed}</p>
-                  <p className="text-amber-700 text-xs sm:text-sm">lifetime rewards</p>
-                </div>
-              </div>
-            </div>
-
-            <div className="bg-white/60 backdrop-blur-sm rounded-xl sm:rounded-2xl p-4 sm:p-6 shadow-lg border border-blue-200/50">
-              <div className="flex items-center space-x-3 sm:space-x-4">
-                <div className="p-2 sm:p-3 bg-gradient-to-br from-blue-500 to-indigo-600 rounded-lg sm:rounded-xl shadow-lg">
-                  <FaStar className="w-4 h-4 sm:w-6 sm:h-6 text-white" />
-                </div>
-                <div>
-                  <p className="text-blue-800 font-semibold text-sm sm:text-base">Available Rewards</p>
-                  <p className="text-xl sm:text-2xl font-bold text-blue-900">{loyaltyStatus.eligibleRewards.length}</p>
-                  <p className="text-blue-700 text-xs sm:text-sm">ready to claim</p>
-                </div>
-              </div>
-            </div>
-          </div>
-        )}
-
-        {/* Quick Actions Grid - Mobile Optimized */}
-        <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-2 sm:gap-4 mb-3 sm:mb-8">
-          <Link href="/client/qrcode" className="group">
-            <div className="bg-white/60 backdrop-blur-sm rounded-xl p-3 sm:p-4 shadow-lg border border-amber-200/50 hover:bg-white/80 transition-all duration-300">
-              <div className="flex items-center space-x-2 sm:space-x-3">
-                <div className="p-2 sm:p-3 rounded-lg bg-gradient-to-br from-amber-500 to-orange-600 shadow-lg group-hover:scale-105 transition-transform">
-                  <FaQrcode className="w-4 h-4 sm:w-5 sm:h-5 text-white" />
-                </div>
-                <div>
-                  <h3 className="text-sm sm:text-base font-semibold text-amber-900">My QR Code</h3>
-                  <p className="text-xs text-amber-600 hidden sm:block">Show at visits</p>
-                </div>
-              </div>
-            </div>
-          </Link>
-
-          <Link href="/client/reservations/new" className="group">
-            <div className="bg-white/60 backdrop-blur-sm rounded-xl p-3 sm:p-4 shadow-lg border border-amber-200/50 hover:bg-white/80 transition-all duration-300">
-              <div className="flex items-center space-x-2 sm:space-x-3">
-                <div className="p-2 sm:p-3 rounded-lg bg-gradient-to-br from-amber-500 to-orange-600 shadow-lg group-hover:scale-105 transition-transform">
-                  <FaCalendarPlus className="w-4 h-4 sm:w-5 sm:h-5 text-white" />
-                </div>
-                <div>
-                  <h3 className="text-sm sm:text-base font-semibold text-amber-900">Book Visit</h3>
-                  <p className="text-xs text-amber-600 hidden sm:block">Schedule now</p>
-                </div>
-              </div>
-            </div>
-          </Link>
-
-          <Link href="/client/rewards" className="group">
-            <div className="bg-white/60 backdrop-blur-sm rounded-xl p-3 sm:p-4 shadow-lg border border-amber-200/50 hover:bg-white/80 transition-all duration-300">
-              <div className="flex items-center space-x-2 sm:space-x-3">
-                <div className="p-2 sm:p-3 rounded-lg bg-gradient-to-br from-amber-500 to-orange-600 shadow-lg group-hover:scale-105 transition-transform">
-                  <FaGift className="w-4 h-4 sm:w-5 sm:h-5 text-white" />
-                </div>
-                <div>
-                  <h3 className="text-sm sm:text-base font-semibold text-amber-900">Rewards</h3>
-                  <p className="text-xs text-amber-600 hidden sm:block">View benefits</p>
-                </div>
-              </div>
-            </div>
-          </Link>
-
-          <Link href="/client/history" className="group">
-            <div className="bg-white/60 backdrop-blur-sm rounded-xl p-3 sm:p-4 shadow-lg border border-amber-200/50 hover:bg-white/80 transition-all duration-300">
-              <div className="flex items-center space-x-2 sm:space-x-3">
-                <div className="p-2 sm:p-3 rounded-lg bg-gradient-to-br from-amber-500 to-orange-600 shadow-lg group-hover:scale-105 transition-transform">
-                  <FaHistory className="w-4 h-4 sm:w-5 sm:h-5 text-white" />
-                </div>
-                <div>
-                  <h3 className="text-sm sm:text-base font-semibold text-amber-900">History</h3>
-                  <p className="text-xs text-amber-600 hidden sm:block">Past visits</p>
-                </div>
-              </div>
-            </div>
-          </Link>
-        </div>
-
-        {/* Mobile-Optimized Quick Access History */}
-        <div className="bg-white/60 backdrop-blur-sm rounded-xl sm:rounded-2xl p-4 sm:p-6 shadow-lg border border-amber-200/50">
-          <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between mb-4">
-            <div className="flex items-center space-x-3 mb-3 sm:mb-0">
-              <div className="p-2 bg-gradient-to-br from-amber-500 to-orange-600 rounded-lg sm:rounded-xl shadow-lg">
-                <FaHistory className="w-4 h-4 sm:w-5 sm:h-5 text-white" />
-              </div>
+            <div className="mt-10 flex flex-col gap-6 sm:flex-row sm:items-end sm:justify-between">
               <div>
-                <h3 className="text-base sm:text-lg font-bold text-amber-900">Recent Activity</h3>
-                <p className="text-amber-700 text-xs sm:text-sm">Your latest visits and rewards</p>
+                <div className="text-[11px] uppercase tracking-[0.2em] text-[#F7F4EE]/40">Working towards</div>
+                <div className="mt-2 font-display text-[30px] leading-tight sm:text-[34px]">{loyalty?.selectedReward?.name || 'Your first reward'}</div>
+              </div>
+              <div className="text-right">
+                <div className="num font-display text-[44px] leading-none">
+                  {done}<span className="text-[#F7F4EE]/30">/{goal}</span>
+                </div>
+                <div className="mt-1 text-[12px] text-[#F7F4EE]/45">visits on this card</div>
               </div>
             </div>
-            <Link 
-              href="/client/history"
-              className="flex items-center justify-center sm:justify-start text-amber-700 hover:text-amber-900 font-medium transition-colors text-sm sm:text-base"
-            >
-              View All
-              <FaChevronRight className="ml-1 w-3 h-3 sm:w-4 sm:h-4" />
-            </Link>
-          </div>
 
-          {isLoadingVisits ? (
-            <div className="flex justify-center items-center py-8">
-              <div className="animate-spin rounded-full h-8 w-8 border-2 border-amber-200 border-t-amber-600"></div>
+            <div className="mt-7">
+              <Stamps done={done} total={goal} dark />
             </div>
-          ) : recentVisits.length > 0 ? (
-            <div className="space-y-3">
-              {recentVisits.map((visit) => (
-                <div key={visit._id} className="bg-white/80 backdrop-blur-sm rounded-lg p-4 border border-amber-100/50 hover:border-amber-200/50 transition-all">
-                  <div className="flex items-center justify-between">
-                    <div>
-                      <div className="text-sm font-medium text-amber-900">
-                        {formatDate(visit.visitDate)}
-                      </div>
-                      <div className="text-xs text-amber-700 mt-1">
-                        Services: {visit.services.map((s: any) => s.name).join(', ')}
-                      </div>
-                      <div className="text-xs text-amber-600 mt-0.5">
-                        Barber: {visit.barber}
-                      </div>
-                    </div>
-                    <div className="text-right">
-                      <div className="text-sm font-bold text-amber-900">${visit.totalPrice}</div>
-                      {visit.rewardRedeemed && (
-                        <div className="text-xs text-emerald-600 font-medium mt-1">
-                          Reward Used
-                        </div>
-                      )}
+
+            <div className="mt-8 flex items-center justify-between border-t border-white/[0.08] pt-5 text-[12px] text-[#F7F4EE]/45">
+              <span className="tracking-[0.18em]">{session.user?.name?.toUpperCase()}</span>
+              <span className="num tracking-[0.18em]">N° {String(1040 + total).padStart(5, '0')}</span>
+            </div>
+          </div>
+        </Rise>
+
+        {/* Ready to claim */}
+        <Rise i={2} className="lg:col-span-5">
+          <Panel kicker="Ready for you" title="Rewards you can claim" action={{ label: 'All rewards', href: '/client/rewards' }} className="h-full">
+            <ul className="space-y-2.5">
+              {(loyalty?.eligibleRewards?.length ? loyalty.eligibleRewards : []).map((r: any) => (
+                <li key={r._id} className="flex items-center gap-4 rounded-2xl bg-[#FAF8F4] p-4 ring-1 ring-[#F3EFE8]">
+                  <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-[#F3EAD8] text-[#775C39]">
+                    <Gift className="h-5 w-5" strokeWidth={1.5} />
+                  </span>
+                  <div className="min-w-0 flex-1">
+                    <div className="truncate text-[14.5px] font-medium text-[#1C1512]">{r.name}</div>
+                    <div className="truncate text-[12.5px] text-[#857B6E]">{r.description}</div>
+                  </div>
+                  <Pill tone="green">Unlocked</Pill>
+                </li>
+              ))}
+              {!loyalty?.eligibleRewards?.length && (
+                <li className="rounded-2xl border border-dashed border-[#D8CEBF] p-6 text-center text-[13px] text-[#857B6E]">
+                  Nothing to claim yet. Your next reward unlocks in {left} visits.
+                </li>
+              )}
+            </ul>
+            <div className="mt-5 flex items-center gap-3 rounded-2xl bg-[#1B3B36] p-4 text-[#F1F5F3]">
+              <Sparkles className="h-5 w-5 shrink-0 text-[#8FB2A6]" strokeWidth={1.5} />
+              <p className="text-[13px] leading-snug">Show your member card at the chair and your barber applies the reward.</p>
+            </div>
+          </Panel>
+        </Rise>
+
+        <Rise i={3} className="lg:col-span-12">
+          <StatStrip
+            items={[
+              { label: 'Visits', value: total, note: 'since you joined' },
+              { label: 'On this card', value: `${done}/${goal}`, note: `${left} to go` },
+              { label: 'Rewards enjoyed', value: loyalty?.rewardsRedeemed ?? 0, note: 'lifetime' },
+              { label: 'Ready to claim', value: loyalty?.eligibleRewards?.length ?? 0, note: 'at your next visit', tone: 'up' },
+            ]}
+          />
+        </Rise>
+
+        {/* Recent visits */}
+        <Rise i={4} className="lg:col-span-8">
+          <Panel kicker="Your chair" title="Recent visits" action={{ label: 'Full history', href: '/client/history' }} pad={false}>
+            <div className="divide-y divide-[#F3EFE8] border-t border-[#F3EFE8]">
+              {visits.map((v) => (
+                <div key={v._id} className="grid grid-cols-[56px_1fr_auto] items-center gap-4 px-6 py-4 transition hover:bg-[#FAF8F4]">
+                  <div className="text-center leading-none">
+                    <div className="num font-display text-[22px] text-[#1C1512]">{new Date(v.visitDate).getDate()}</div>
+                    <div className="mt-1 text-[10.5px] uppercase tracking-[0.16em] text-[#857B6E]">
+                      {new Date(v.visitDate).toLocaleDateString('en-GB', { month: 'short' })}
                     </div>
                   </div>
+                  <div className="min-w-0">
+                    <div className="truncate text-[14.5px] text-[#1C1512]">{v.services?.map((s: any) => s.name).join(' + ')}</div>
+                    <div className="mt-0.5 flex items-center gap-2 text-[12.5px] text-[#857B6E]">
+                      <Scissors className="h-3.5 w-3.5" strokeWidth={1.6} /> with {v.barber}
+                      {v.rewardRedeemed && <Pill tone="brass">Reward used</Pill>}
+                    </div>
+                  </div>
+                  <div className="num text-right text-[14px] text-[#1C1512]">{mad(v.totalPrice)}</div>
                 </div>
               ))}
+              {!visits.length && <div className="px-6 py-10 text-center text-[13px] text-[#857B6E]">Your visits will appear here.</div>}
             </div>
-          ) : (
-            <div className="text-center py-6 sm:py-8">
-              <FaMagic className="w-10 h-10 sm:w-12 sm:h-12 text-amber-300 mx-auto mb-3" />
-              <p className="text-amber-700 text-sm sm:text-base">Visit us to start building your reward history!</p>
-            </div>
-          )}
-        </div>
+          </Panel>
+        </Rise>
+
+        {/* Shortcuts */}
+        <Rise i={5} className="grid gap-3 lg:col-span-4">
+          {[
+            { href: '/client/reservations/new', icon: CalendarPlus, t: 'Book your next cut', d: 'Pick a barber and a time' },
+            { href: '/client/qrcode', icon: QrCode, t: 'Member card', d: 'Show it at check-in' },
+            { href: '/client/history', icon: History, t: 'Visit history', d: `${total} visits since ${shortDate(visits[visits.length - 1]?.visitDate || Date.now())}` },
+          ].map(({ href, icon: I, t, d }) => (
+            <Link key={href} href={href} className="panel group flex items-center gap-4 p-5 transition hover:border-[#D8CEBF]">
+              <span className="flex h-11 w-11 items-center justify-center rounded-full bg-[#F3EFE8] text-[#4E4740] transition group-hover:bg-[#1C1512] group-hover:text-[#E6D5B3]">
+                <I className="h-5 w-5" strokeWidth={1.5} />
+              </span>
+              <div className="flex-1">
+                <div className="text-[14.5px] font-medium text-[#1C1512]">{t}</div>
+                <div className="text-[12.5px] text-[#857B6E]">{d}</div>
+              </div>
+              <ArrowUpRight className="h-4 w-4 text-[#ADA394] transition group-hover:-translate-y-0.5 group-hover:translate-x-0.5 group-hover:text-[#1C1512]" strokeWidth={1.7} />
+            </Link>
+          ))}
+        </Rise>
       </div>
     </div>
   );
-} 
+}
