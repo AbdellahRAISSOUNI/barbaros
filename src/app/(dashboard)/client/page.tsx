@@ -7,6 +7,7 @@ import Image from 'next/image';
 import { motion } from 'framer-motion';
 import { CalendarPlus, Clock, QrCode, ArrowRight, Check, Lock, Repeat, User2, Ticket, CalendarDays, Gift } from 'lucide-react';
 import { Rise, PageHeader, Btn, Panel, Pill, Avatar, mad, ease } from '@/components/dash/ui';
+import { Seal, Stamp, Pole } from '@/components/dash/brand';
 import { GiftArt, BadgeArt, Storefront, ServiceGlyph, glyphFor, ScissorsArt, RazorArt, TowelArt, CouponArt } from '@/components/dash/art';
 
 interface LoyaltyStatus {
@@ -262,8 +263,8 @@ export default function ClientDashboardPage() {
     <div>
       <PageHeader
         eyebrow={new Date().toLocaleDateString('en-GB', { weekday: 'long', day: 'numeric', month: 'long' })}
-        title={<>{hello}, {first}</>}
-        lede={left > 0 ? <>{left} more {left === 1 ? 'visit' : 'visits'} and your {reward.replace(/^free /i, '').toLowerCase()} is on the house.</> : <>Your {reward.toLowerCase()} is ready. Ask for it at the chair.</>}
+        title={<>Salam, <em className="text-[var(--clay)]">{first}</em>.</>}
+        lede={<>Good to have you back. Your chair is kept for you this week.</>}
         actions={
           <div className="flex flex-wrap items-center gap-2.5">
             <Btn href="/client/qrcode" variant="dark" icon={QrCode}>Member card</Btn>
@@ -272,71 +273,81 @@ export default function ClientDashboardPage() {
       />
 
       <div className="grid gap-5 lg:grid-cols-12 lg:gap-6">
-        {/* ---------- Hero: the card as a path, with the shop ---------- */}
+        {/* ---------- Hero: the carnet, a paper loyalty card stamped at every sitting ---------- */}
         <Rise i={1} className="lg:col-span-12">
-          <div className="relative overflow-hidden rounded-[28px] bg-[var(--forest)] text-white shadow-[0_6px_0_var(--forest-dark)]">
-            <div className="pointer-events-none absolute -left-24 -top-40 h-[420px] w-[420px] rounded-full bg-[var(--leaf)] opacity-[0.18] blur-[2px]" />
-            <svg className="pointer-events-none absolute inset-0 h-full w-full opacity-[0.07]" aria-hidden><defs><pattern id="tiles" width="28" height="28" patternUnits="userSpaceOnUse"><path d="M14 2a12 12 0 0 1 12 12v12H2V14A12 12 0 0 1 14 2z" fill="none" stroke="#fff" strokeWidth="1.2" /></pattern></defs><rect width="100%" height="100%" fill="url(#tiles)" /></svg>
-
-            <div className="relative grid lg:grid-cols-[1fr_360px]">
-              <div className="p-5 sm:p-8">
-                <div className="flex items-center gap-2.5">
-                  <span className="rounded-full bg-white/10 px-3 py-1 text-[12px] font-black uppercase tracking-[0.08em] text-[var(--sun)]">Card {(loyalty?.rewardsRedeemed ?? 0) + 1}</span>
-                  <span className="text-[13px] font-bold text-white/60">Goal: {reward}</span>
-                </div>
-                <h2 className="mt-3 max-w-[560px] text-[28px] font-semibold leading-[1.08] text-white sm:text-[38px]">
-                  {left > 0 ? <><span className="text-[var(--sun)]">{left} {left === 1 ? 'visit' : 'visits'}</span> to a {reward.toLowerCase().replace(/^free /, 'free ')}</> : <>{reward} unlocked</>}
-                </h2>
-
-                <div className="mt-5 flex items-center gap-3">
-                  <div className="relative h-[6px] flex-1 overflow-hidden rounded-full bg-white/12">
-                    <motion.div className="absolute inset-y-0 left-0 rounded-full bg-[var(--sun)]" initial={{ width: 0 }} animate={{ width: `${pct}%` }} transition={{ duration: 1.1, ease, delay: 0.2 }}>
-                    </motion.div>
+          <div className="relative overflow-hidden rounded-[22px] bg-[var(--forest)] p-3 shadow-[0_24px_48px_-28px_rgba(16,37,31,.7)] sm:p-4">
+            <svg className="pointer-events-none absolute inset-0 h-full w-full opacity-[0.06]" aria-hidden><defs><pattern id="tiles" width="34" height="34" patternUnits="userSpaceOnUse"><path d="M17 3a14 14 0 0 1 14 14v14H3V17A14 14 0 0 1 17 3z" fill="none" stroke="#fff" strokeWidth="1" /></pattern></defs><rect width="100%" height="100%" fill="url(#tiles)" /></svg>
+            <div className="relative overflow-hidden rounded-[14px] bg-[#FBF6EC] text-[var(--ink)] shadow-[0_1px_0_rgba(255,255,255,.6)_inset]">
+              <div className="paper-grain absolute inset-0 opacity-70" />
+              <Pole h={7} />
+              <div className="relative grid lg:grid-cols-[232px_1fr]">
+                {/* stub */}
+                <div className="relative flex items-center gap-4 border-b border-dashed border-[var(--rule)] p-5 lg:flex-col lg:items-start lg:justify-between lg:border-b-0 lg:border-r lg:p-7">
+                  <span className="absolute -right-[11px] -top-[11px] hidden h-[22px] w-[22px] rounded-full bg-[var(--forest)] lg:block" />
+                  <span className="absolute -bottom-[11px] -right-[11px] hidden h-[22px] w-[22px] rounded-full bg-[var(--forest)] lg:block" />
+                  <Seal size={92} className="shrink-0 lg:hidden" />
+                  <Seal size={132} className="hidden shrink-0 lg:block" spin />
+                  <div className="min-w-0">
+                    <div className="text-[10.5px] font-semibold uppercase tracking-[0.2em] text-[var(--clay)]">Carnet N°{String((loyalty?.rewardsRedeemed ?? 0) + 1).padStart(2, '0')}</div>
+                    <div className="brand-serif mt-1 text-[22px] italic leading-tight">{session.user?.name || 'Member'}</div>
+                    <div className="mt-1 text-[12.5px] text-[var(--mute)]">In the chair since {since || 'this year'}</div>
                   </div>
-                  <span className="num shrink-0 text-[18px] font-black">{pct}%</span>
                 </div>
+                {/* body */}
+                <div className="relative p-5 sm:p-7 lg:pl-9">
+                  <div className="flex flex-wrap items-center justify-between gap-2">
+                    <div className="text-[12px] font-semibold uppercase tracking-[0.16em] text-[var(--mute)]">Ten sittings, one on the house</div>
+                    <div className="num text-[12.5px] text-[var(--mute)]"><span className="font-semibold text-[var(--ink)]">{done}</span> of {goal} stamped</div>
+                  </div>
+                  <h2 className="mt-2 max-w-[640px] text-[30px] leading-[1.05] sm:text-[40px]">
+                    {left > 0 ? <><em className="text-[var(--clay)]">{['One', 'Two', 'Three', 'Four', 'Five', 'Six', 'Seven', 'Eight', 'Nine', 'Ten'][left - 1] || left} more {left === 1 ? 'sitting' : 'sittings'}</em>, then the {reward.toLowerCase().replace(/^free /, '')} is on the house.</> : <>Your {reward.toLowerCase()} is waiting. <em className="text-[var(--clay)]">Ask at the chair.</em></>}
+                  </h2>
 
-                {/* path */}
-                <div className="relative mt-8">
-                  <div className="absolute left-[4%] right-[4%] top-[16px] h-[3px] rounded-full bg-white/12 sm:top-[23px]" />
-                  <motion.div className="absolute left-[4%] top-[16px] h-[3px] rounded-full bg-[var(--leaf)] sm:top-[23px]" initial={{ width: 0 }} animate={{ width: `${Math.max(0, (done / (goal - 1)) * 92 - 2)}%` }} transition={{ duration: 1, ease, delay: 0.25 }} />
-                  <div className="relative grid items-start" style={{ gridTemplateColumns: `repeat(${goal}, minmax(0, 1fr))` }}>
-                    {Array.from({ length: goal }).map((_, i) => (
-                      <div key={i} className={`flex justify-center ${i === goal - 1 ? '-mt-2.5' : ''}`}>
-                        <Stop i={i} visit={pathVisits[i]} state={i === goal - 1 && done < goal ? 'goal' : i < done ? 'done' : i === done ? 'next' : 'todo'} />
-                      </div>
-                    ))}
+                  <div className="mt-6 grid grid-cols-5 gap-x-2 gap-y-4 sm:gap-x-3 lg:grid-cols-10">
+                    {Array.from({ length: goal }).map((_, i) => {
+                      const v = pathVisits[i];
+                      const isGoal = i === goal - 1;
+                      const isNext = i === done && !isGoal;
+                      return (
+                        <motion.div key={i} initial={{ opacity: 0, y: 6 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.15 + i * 0.05, ease }} className="flex flex-col items-center">
+                          <div className={`relative flex aspect-square w-full max-w-[66px] items-center justify-center rounded-full ${isGoal ? 'bg-[var(--sun-tint)] ring-1 ring-[var(--sun)]' : 'ring-1 ring-dashed ring-[var(--rule)]'} ${isNext ? '!ring-2 !ring-[var(--forest)] bg-white' : ''}`} style={isGoal || isNext ? {} : { background: 'radial-gradient(circle at 50% 45%, rgba(45,27,20,.035), transparent 70%)' }}>
+                            {i < done ? (
+                              <motion.span initial={{ scale: 1.6, opacity: 0 }} animate={{ scale: 1, opacity: 1 }} transition={{ delay: 0.35 + i * 0.07, type: 'spring', stiffness: 420, damping: 22 }}>
+                                <Stamp size={58} turn={[-12, 7, -4, 10, -9, 3, -6, 8, -2][i % 9]} />
+                              </motion.span>
+                            ) : isGoal ? (
+                              <Gift className="h-6 w-6 text-[var(--sun-dark)]" />
+                            ) : isNext ? (
+                              <span className="serif-num text-[22px] text-[var(--forest)]">{i + 1}</span>
+                            ) : (
+                              <span className="serif-num text-[18px] text-[var(--faint)]">{i + 1}</span>
+                            )}
+                          </div>
+                          <div className={`mt-1.5 text-[11px] ${isNext ? 'font-semibold text-[var(--forest)]' : isGoal ? 'font-semibold text-[var(--sun-dark)]' : 'text-[var(--mute)]'}`}>
+                            {v ? new Date(v.visitDate).toLocaleDateString('en-GB', { day: 'numeric', month: 'short' }) : isNext ? 'Next' : isGoal ? 'On the house' : '\u00a0'}
+                          </div>
+                        </motion.div>
+                      );
+                    })}
+                  </div>
+
+                  <div className="mt-6 flex flex-wrap items-end justify-between gap-4 border-t border-[var(--rule)] pt-4">
+                    <div className="flex flex-wrap gap-x-8 gap-y-2">
+                      {[
+                        { k: 'Sittings', v: total },
+                        { k: 'On the house', v: loyalty?.rewardsRedeemed ?? 0 },
+                        { k: 'Chair rank', v: tier?.name || 'New' },
+                      ].map((s) => (
+                        <div key={s.k}>
+                          <div className="text-[11px] uppercase tracking-[0.14em] text-[var(--mute)]">{s.k}</div>
+                          <div className="serif-num text-[24px] leading-tight">{s.v}</div>
+                        </div>
+                      ))}
+                    </div>
+                    <div className="text-[12.5px] italic text-[var(--mute)] brand-serif">Show this carnet at the chair. We stamp it for you.</div>
                   </div>
                 </div>
               </div>
-
-              {/* the shop */}
-              <div className="relative hidden items-end justify-center overflow-hidden lg:flex">
-                <motion.div initial={{ y: 24, opacity: 0 }} animate={{ y: 0, opacity: 1 }} transition={{ duration: 0.9, ease, delay: 0.15 }}
-                  className="relative mb-0 h-[300px] w-[300px] overflow-hidden rounded-t-[150px] ring-1 ring-white/10">
-                  <img src="/images/barber-chair.jpg" alt="" className="absolute inset-0 h-full w-full object-cover" />
-                  <div className="absolute inset-0 bg-gradient-to-t from-[var(--forest-dark)] via-[var(--forest-dark)]/20 to-transparent" />
-                  <div className="absolute inset-x-4 bottom-4 rounded-[12px] bg-white/10 px-3.5 py-3 text-white ring-1 ring-white/15 backdrop-blur-md">
-                    <div className="text-[11.5px] text-white/60">Stop {goal} reward</div>
-                    <div className="mt-0.5 flex items-center justify-between gap-2 text-[15px] font-medium">{reward}<Gift className="h-4 w-4 text-[var(--sun)]" /></div>
-                  </div>
-                </motion.div>
-              </div>
-            </div>
-
-            {/* stats strip */}
-            <div className="relative grid grid-cols-2 border-t border-white/10 bg-black/10 sm:grid-cols-4">
-              {[
-                { k: 'Member since', v: since || 'This year' },
-                { k: 'Visits', v: total },
-                { k: 'Rewards used', v: loyalty?.rewardsRedeemed ?? 0 },
-                { k: 'Level', v: tier?.name || 'New' },
-              ].map((s, i) => (
-                <div key={s.k} className={`px-5 py-4 sm:px-8 ${i % 2 ? 'border-l border-white/10' : ''} ${i === 2 ? 'border-t border-white/10 sm:border-l sm:border-t-0' : ''} ${i === 3 ? 'border-t border-white/10 sm:border-t-0' : ''}`}>
-                  <div className="text-[11.5px] font-extrabold uppercase tracking-[0.08em] text-white/50">{s.k}</div>
-                  <div className="num mt-0.5 text-[20px] font-black">{s.v}</div>
-                </div>
-              ))}
             </div>
           </div>
         </Rise>
@@ -355,7 +366,7 @@ export default function ClientDashboardPage() {
                   </div>
                   <div className="absolute right-4 top-4">{next.status === 'confirmed' ? <Pill tone="green"><Check className="mr-1 h-3.5 w-3.5" strokeWidth={3} /> Confirmed</Pill> : <Pill tone="brass">Awaiting the shop</Pill>}</div>
                   <div className="absolute bottom-4 left-5 right-5 text-white">
-                    <div className="text-[12px] font-extrabold uppercase tracking-[0.08em] text-white/70">Next visit</div>
+                    <div className="text-[12px] font-semibold uppercase tracking-[0.16em] text-white/70">Your next sitting</div>
                     <div className="mt-0.5 text-[24px] font-black leading-tight">{new Date(next.preferredDate).toLocaleDateString('en-GB', { weekday: 'long' })} at {next.preferredTime}</div>
                   </div>
                 </div>
@@ -391,7 +402,7 @@ export default function ClientDashboardPage() {
 
         {/* ---------- Rhythm ---------- */}
         <Rise i={3} className="lg:col-span-7">
-          <Panel title="Your rhythm" kicker="Every visit in the last four months" className="h-full">
+          <Panel title="Your sittings" kicker="Every visit in the last four months" className="h-full">
             {insights.sorted.length > 1 ? (
               <>
                 <Rhythm visits={insights.sorted} />
@@ -425,7 +436,7 @@ export default function ClientDashboardPage() {
 
         {/* ---------- Rewards rail ---------- */}
         <Rise i={4} className="lg:col-span-12">
-          <Panel title="Rewards" kicker={eligible.length ? `${eligible.length} ready to use · show your card at the chair` : 'Collect stops to unlock these'} action={{ label: 'Change goal', href: '/client/rewards' }}>
+          <Panel title="On the house" kicker={eligible.length ? `${eligible.length} ready to use · show your card at the chair` : 'Collect stops to unlock these'} action={{ label: 'Change goal', href: '/client/rewards' }}>
             <div className="-mx-5 flex snap-x gap-3.5 overflow-x-auto px-5 pb-2 sm:mx-0 sm:grid sm:grid-cols-2 sm:overflow-visible sm:px-0 lg:grid-cols-4">
               {allRewards.map((r: any, i: number) => {
                 const isReady = eligible.some((e: any) => e._id === r._id);
@@ -438,7 +449,7 @@ export default function ClientDashboardPage() {
 
         {/* ---------- Visits timeline ---------- */}
         <Rise i={5} className="lg:col-span-7">
-          <Panel title="Recent visits" action={{ label: 'Full history', href: '/client/history' }} className="h-full">
+          <Panel title="The ledger" action={{ label: 'Full history', href: '/client/history' }} className="h-full">
             {insights.sorted.length ? (
               <ol className="relative">
                 <span className="absolute bottom-6 left-[21px] top-6 w-[2px] bg-[var(--rule-2)]" />
@@ -474,7 +485,7 @@ export default function ClientDashboardPage() {
 
         {/* ---------- Badges ---------- */}
         <Rise i={6} className="lg:col-span-5">
-          <Panel title="Badges" kicker={`${BADGES.filter((b) => total >= b.n).length} of ${BADGES.length} earned`} className="h-full">
+          <Panel title="Chair ranks" kicker={`${BADGES.filter((b) => total >= b.n).length} of ${BADGES.length} earned`} className="h-full">
             <div className="grid grid-cols-5 gap-1">
               {BADGES.map((b) => {
                 const got = total >= b.n;

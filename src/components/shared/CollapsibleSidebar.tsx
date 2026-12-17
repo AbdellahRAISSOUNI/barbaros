@@ -1,6 +1,7 @@
 'use client';
 
 import { useState, useEffect } from 'react';
+import { Seal, Wordmark, Pole } from '@/components/dash/brand';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { signOut, useSession } from 'next-auth/react';
@@ -21,17 +22,11 @@ interface CollapsibleSidebarProps {
 }
 
 /** The mark: a terracotta arch, the shape of the shop's doorway, with a B cut into it. */
-export function BrandMark({ size = 32, light = true }: { size?: number; light?: boolean }) {
+export function BrandMark({ size = 34, light = true }: { size?: number; light?: boolean }) {
   return (
     <span className="inline-flex items-center gap-2.5" aria-label="Barbaros">
-      <svg width={size} height={size} viewBox="0 0 32 32" aria-hidden>
-        <path d="M4 30V14C4 7.4 9.4 2 16 2s12 5.4 12 12v16H4z" fill="#C2643F" />
-        <path d="M8 30V15c0-4.4 3.6-8 8-8s8 3.6 8 8v15" fill="none" stroke="#F3EADB" strokeOpacity=".35" strokeWidth="1" />
-        <text x="16" y="25" textAnchor="middle" fontSize="15" fontWeight="700" fill="#F3EADB" fontFamily="var(--font-dash), sans-serif">B</text>
-      </svg>
-      <span className="text-[18px] font-semibold tracking-[-0.02em]" style={{ color: light ? '#F3EADB' : 'var(--ink)' }}>
-        Barbaros
-      </span>
+      <Seal size={size} ink={light ? '#D9C39A' : '#8B2635'} />
+      <Wordmark light={light} size={21} date={false} />
     </span>
   );
 }
@@ -56,6 +51,7 @@ export function CollapsibleSidebar({ subtitle, sections, onCollapsedChange }: Co
 
   const panel = (
     <>
+      <Pole h={4} className="hidden opacity-90 lg:block" />
       <div className="flex h-[76px] shrink-0 items-center px-6">
         <BrandMark />
       </div>
@@ -107,7 +103,7 @@ export function CollapsibleSidebar({ subtitle, sections, onCollapsedChange }: Co
         </button>
       </div>
       {open && <div className="fixed inset-0 z-40 bg-[#1F2622]/30 lg:hidden" onClick={() => setOpen(false)} />}
-      <aside className={`fixed inset-y-0 left-0 z-50 flex w-[272px] flex-col bg-[#132A23] transition-transform border-r border-black/20 duration-300 lg:sticky lg:top-0 lg:h-screen lg:w-[248px] lg:translate-x-0 ${open ? 'translate-x-0' : '-translate-x-full'}`}>
+      <aside className={`fixed inset-y-0 left-0 z-50 flex w-[272px] flex-col bg-[#10251F] transition-transform border-r border-black/20 duration-300 lg:sticky lg:top-0 lg:h-screen lg:w-[248px] lg:translate-x-0 ${open ? 'translate-x-0' : '-translate-x-full'}`}>
         {panel}
       </aside>
     </>

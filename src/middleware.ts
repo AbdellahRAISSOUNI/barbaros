@@ -69,6 +69,7 @@ export default withAuth(
         if (
           pathname === '/' ||
           pathname === '/gallery' ||
+          pathname === '/brand' ||
           pathname === '/login' ||
           pathname === '/register' ||
           pathname === '/reservations/new' ||

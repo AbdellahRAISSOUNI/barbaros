@@ -4,6 +4,7 @@ import { useEffect, useMemo, useState } from 'react';
 import Image from 'next/image';
 import { motion, AnimatePresence } from 'framer-motion';
 import { ScanLine, MessageCircle, Phone, Check, ArrowUpRight, ArrowDownRight, Quote, UserRound, Clock3 } from 'lucide-react';
+import { Seal, Pole } from '@/components/dash/brand';
 import { Rise, PageHeader, Btn, Panel, Avatar, mad, ease } from '@/components/dash/ui';
 import { MedalArt, ServiceGlyph, glyphFor } from '@/components/dash/art';
 
@@ -48,7 +49,7 @@ function Kpi({ label, value, unit, delta, values, color, fill, meter }: { label:
           </span>
         )}
       </div>
-      <div className="num mt-2 text-[28px] font-semibold leading-none text-[var(--ink)] sm:text-[30px]">{value}{unit && <span className="ml-1 text-[13px] font-medium text-[var(--mute)]">{unit}</span>}</div>
+      <div className="serif-num mt-2 text-[32px] leading-none text-[var(--ink)] sm:text-[36px]">{value}{unit && <span className="ml-1 text-[13px] font-medium text-[var(--mute)]">{unit}</span>}</div>
       <div className="mt-3">{meter != null ? (
         <div className="flex h-[44px] items-end gap-[4px]">
           {Array.from({ length: 10 }).map((_, i) => (
@@ -226,7 +227,7 @@ export default function AdminDashboard() {
     <div>
       <PageHeader
         eyebrow={new Date().toLocaleDateString('en-GB', { weekday: 'long', day: 'numeric', month: 'long' })}
-        title={<>{hello}. {today.length} chairs booked today.</>}
+        title={<>Salam. <em className="text-[var(--clay)]">{['No','One','Two','Three','Four','Five','Six','Seven','Eight','Nine','Ten','Eleven','Twelve'][today.length] || today.length} chairs</em> booked today.</>}
         lede={<>{doneToday} done so far, and {requests.length} {requests.length === 1 ? 'request is' : 'requests are'} waiting for your reply.</>}
         actions={
           <>
@@ -249,7 +250,7 @@ export default function AdminDashboard() {
       <div className="mt-5 grid gap-5 lg:mt-6 lg:grid-cols-12 lg:gap-6">
         {/* The day, laid out by time */}
         <Rise i={3} className="lg:col-span-12">
-          <Panel title="The floor today" kicker="Every booking by time, from opening at 9:00 to closing at 20:00" action={{ label: 'Calendar', href: '/admin/reservations' }} className="h-full">
+          <Panel title="The chairs today" kicker="Every sitting by the hour, doors open 9:00 to 20:00" action={{ label: 'Calendar', href: '/admin/reservations' }} className="h-full">
             {today.length ? (
               <>
                 <DayLanes items={today} />
@@ -267,12 +268,14 @@ export default function AdminDashboard() {
 
         {/* Today, over a photo of the shop's tools */}
         <Rise i={2} className="lg:col-span-4">
-          <div className="relative flex h-full min-h-[360px] flex-col overflow-hidden rounded-[24px] bg-[var(--forest)] text-white shadow-[0_6px_0_var(--forest-dark)]">
+          <div className="relative flex h-full min-h-[360px] flex-col overflow-hidden rounded-[18px] bg-[var(--forest)] text-white shadow-[0_24px_48px_-28px_rgba(16,37,31,.7)]">
+            <Pole h={5} className="relative z-10" />
             <Image src="/images/barber-tools.jpg" alt="" fill sizes="(min-width:1024px) 400px, 100vw" className="object-cover opacity-30 mix-blend-luminosity" />
             <div className="absolute inset-0 bg-gradient-to-b from-[var(--forest)]/70 via-[var(--forest)]/85 to-[var(--forest)]" />
+            <Seal size={240} ink="#D9C39A" className="pointer-events-none absolute -bottom-20 -right-20 opacity-[0.09]" />
             <div className="relative flex flex-1 flex-col p-5 sm:p-6">
               <div className="flex items-center justify-between">
-                <span className="text-[12px] font-black uppercase tracking-[0.08em] text-[var(--sun)]">Today so far</span>
+                <span className="text-[12px] font-semibold uppercase tracking-[0.16em] text-[var(--sun)]">The shop today</span>
                 <span className="inline-flex items-center gap-1.5 rounded-full bg-white/12 px-2.5 py-1 text-[12px] font-black"><span className="h-2 w-2 rounded-full bg-[#7BE0A8] shadow-[0_0_0_3px_rgba(123,224,168,.25)]" />Open</span>
               </div>
               <div className="mt-4 flex items-center gap-5">
@@ -342,7 +345,7 @@ export default function AdminDashboard() {
 
         {/* Requests inbox */}
         <Rise i={4} className="lg:col-span-6">
-          <Panel title="Waiting on you" kicker="Requests from guests and members" className="h-full">
+          <Panel title="At the door" kicker="Requests waiting for your word" className="h-full">
             <ul className="space-y-3">
               <AnimatePresence initial={false}>
                 {requests.slice(0, 3).map((b) => {
@@ -384,7 +387,7 @@ export default function AdminDashboard() {
 
         {/* Team podium */}
         <Rise i={6} className="lg:col-span-6">
-          <Panel title="Team this month" action={{ label: 'Ranking', href: '/admin/leaderboard' }} className="h-full">
+          <Panel title="The bench this month" action={{ label: 'Ranking', href: '/admin/leaderboard' }} className="h-full">
             <div className="relative flex items-end justify-center gap-3 rounded-[18px] bg-[linear-gradient(180deg,var(--paper),#fff)] px-3 pt-4">
               {podium.map((b) => {
                 const place = (board.indexOf(b) + 1) as 1 | 2 | 3;
@@ -424,7 +427,7 @@ export default function AdminDashboard() {
 
         {/* Service mix */}
         <Rise i={7} className="lg:col-span-12">
-          <Panel title="What people book" kicker="Share of bookings this month" action={{ label: 'Edit services', href: '/admin/services' }} className="h-full">
+          <Panel title="What's asked for" kicker="Share of sittings this month" action={{ label: 'Edit services', href: '/admin/services' }} className="h-full">
             <div className="flex h-5 overflow-hidden rounded-full">
               {services.slice(0, 5).map((s, i) => (
                 <motion.div key={s.name} className="h-full first:rounded-l-full last:rounded-r-full" style={{ background: svcColors[i], marginRight: 3 }}

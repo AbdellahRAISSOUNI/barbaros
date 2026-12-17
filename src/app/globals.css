@@ -290,3 +290,29 @@ body:not(.landing-page-active) {
 .dash svg.lucide { stroke-width: 1.75; }
 .dash [class*="shadow-[0_4px_0"], .dash [class*="shadow-[0_3px_0"], .dash [class*="shadow-[0_5px_0"], .dash [class*="shadow-[0_6px_0"] { box-shadow: 0 1px 2px rgba(23,32,28,.08), 0 0 0 1px rgba(23,32,28,.05) !important; }
 .dash main { font-size: 14px; }
+
+
+/* ================================================================
+   v7 brand layer: the shop's own colours (door green, oxblood,
+   champagne, walnut, shaving cream), Fraunces for its voice,
+   the barber-pole band and rubber-stamp marks.
+   ================================================================ */
+.dash {
+  --ink: #2D1B14; --ink-2: #4E3B32; --mute: #7D6C62; --faint: #B0A296;
+  --rule: #E5DACB; --rule-2: #EFE7DB; --paper: #F4EEE4; --sheet: #FFFCF7;
+  --forest: #1B3B36; --forest-2: #244A43; --forest-dark: #10251F; --forest-tint: #E3ECE8;
+  --leaf: #2E5A4D; --leaf-dark: #20443A; --leaf-tint: #E4EDE8;
+  --clay: #8B2635; --clay-dark: #6C1C28; --clay-tint: #F4E3E3;
+  --sun: #C9A66A; --sun-dark: #8E6F38; --sun-tint: #F5ECDA;
+  --shadow: 0 0 0 1px rgba(45,27,20,.06), 0 1px 2px rgba(45,27,20,.04), 0 6px 16px -8px rgba(45,27,20,.10);
+}
+.dash h1, .dash h2, .brand-serif { font-family: var(--font-brand), Georgia, serif; font-variation-settings: "SOFT" 40, "WONK" 1, "opsz" 72; font-weight: 500; letter-spacing: -0.012em; }
+.dash h1 { font-size: clamp(30px, 3.4vw, 44px) !important; line-height: 1.04 !important; letter-spacing: -0.02em; }
+.dash h2 { font-weight: 500; }
+.dash .serif-num { font-family: var(--font-brand), Georgia, serif; font-variation-settings: "SOFT" 30, "opsz" 96; font-weight: 450; font-variant-numeric: lining-nums; letter-spacing: -0.02em; }
+.pole { background: repeating-linear-gradient(-45deg, #8B2635 0 9px, #F8F3EA 9px 18px, #1B3B36 18px 27px, #F8F3EA 27px 36px); }
+.pole-move { background-size: 51px 51px; animation: pole 2.4s linear infinite; }
+@keyframes pole { to { background-position: 51px 0; } }
+.stamp svg { mix-blend-mode: multiply; opacity: .92; }
+.perf { background-image: radial-gradient(circle, var(--rule) 1.4px, transparent 1.6px); background-size: 1px 9px; background-repeat: repeat-y; }
+.paper-grain { background-image: radial-gradient(rgba(45,27,20,.05) 1px, transparent 1px); background-size: 4px 4px; }
