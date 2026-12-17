@@ -390,7 +390,7 @@ function PhoneTopBar({ role }: { role: Role }) {
   return (
     <header className={`tbar sticky top-0 z-30 flex h-[52px] items-center px-4 transition-[background,box-shadow] duration-300 lg:hidden ${scrolled ? 'bg-[rgba(250,246,239,.82)] shadow-[0_0.5px_0_rgba(45,27,20,.14)] backdrop-blur-2xl backdrop-saturate-[1.8]' : 'bg-transparent'}`}>
       <div className={`flex items-center gap-2 transition-opacity duration-200 ${scrolled ? 'opacity-0' : 'opacity-100'}`}>
-        <Seal size={28} ink="#8B2635" />
+        <Seal size={34} ink="#8B2635" />
         <Wordmark size={16} date={false} />
       </div>
       <span className={`pointer-events-none absolute left-1/2 -translate-x-1/2 text-[17px] font-semibold tracking-[-0.01em] text-[var(--ink)] transition-all duration-200 ${scrolled ? 'translate-y-0 opacity-100' : 'translate-y-1 opacity-0'}`}>{here}</span>

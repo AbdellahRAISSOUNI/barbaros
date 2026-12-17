@@ -6,6 +6,7 @@ import Link from 'next/link';
 import { motion } from 'framer-motion';
 import { Check, ChevronLeft, Loader2, ScanLine, Sun, Sunset, Sunrise } from 'lucide-react';
 import { Seal } from '@/components/dash/brand';
+import { WordmarkType } from '@/components/dash/logo';
 import { fieldWrap, fieldRow, fieldLabel, fieldInput, primaryBtn, primaryBg } from '@/components/site/auth';
 import toast from 'react-hot-toast';
 
@@ -154,7 +155,7 @@ export default function GuestReservationPage() {
   const Top = () => (
     <div className="mx-auto flex max-w-[1080px] items-center justify-between px-5 pt-5 md:px-8 md:pt-7">
       <Link href="/" className="-ml-1.5 inline-flex items-center gap-0.5 py-1.5 pr-3 text-[15px]" style={{ color: '#1B3B36' }}><ChevronLeft size={20} /> Home</Link>
-      <Link href="/" aria-label="Barbaros home" className="flex items-center gap-2"><Seal size={28} color="#8B2635" /><span className="brand-serif hidden text-[19px] italic sm:inline" style={{ color: '#2D1B14', fontWeight: 500 }}>Barbaros</span></Link>
+      <Link href="/" aria-label="Barbaros home" className="flex items-center gap-2"><Seal size={34} color="#8B2635" /><span className="hidden sm:inline"><WordmarkType size={16} /></span></Link>
     </div>
   );
 

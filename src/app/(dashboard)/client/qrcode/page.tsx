@@ -7,6 +7,7 @@ import { Download, Share2, ShieldCheck, Sun, ScanLine } from 'lucide-react';
 import { generateQRCodeDataURL, downloadQRCode } from '@/lib/utils/qrcode';
 import { PageHeader, Rise, Btn, ease } from '@/components/dash/ui';
 import { Seal, Stamp } from '@/components/dash/brand';
+import { WordmarkType } from '@/components/dash/logo';
 
 export default function MemberCardPage() {
   const { data: session } = useSession();
@@ -56,8 +57,8 @@ export default function MemberCardPage() {
             <div className="pointer-events-none absolute -right-16 -top-16 opacity-[.13]"><Seal size={240} color="#E8D5AC" /></div>
             <div className="relative flex items-center justify-between px-6 pt-6">
               <div className="flex items-center gap-2.5">
-                <Seal size={34} color="#E8D5AC" />
-                <span className="brand-serif text-[21px] italic leading-none">Barbaros</span>
+                <Seal size={40} color="#E8D5AC" />
+                <WordmarkType size={17} light />
               </div>
               <div className="text-right">
                 <div className="text-[11px] font-semibold uppercase tracking-[.08em] text-white/55">Carnet</div>

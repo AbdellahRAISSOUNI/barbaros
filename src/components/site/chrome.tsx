@@ -4,6 +4,7 @@ import Link from 'next/link';
 import { useEffect, useState, type ReactNode } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { Seal } from '@/components/dash/brand';
+import { WordmarkType } from '@/components/dash/logo';
 
 export const C = {
   green: '#1B3B36',
@@ -65,10 +66,8 @@ export function SiteNav({ dark = false }: { dark?: boolean }) {
       >
         <nav className="mx-auto flex h-14 max-w-[1120px] items-center justify-between px-5 md:h-[60px] md:px-8">
           <Link href="/" className="flex items-center gap-2.5" aria-label="Barbaros home">
-            <Seal size={30} color={light ? C.cream : C.oxblood} />
-            <span className="brand-serif text-[21px] italic leading-none" style={{ color: light ? C.cream : '#2D1B14', fontWeight: 500 }}>
-              Barbaros
-            </span>
+            <Seal size={38} color={light ? C.cream : C.oxblood} />
+            <WordmarkType size={17} light={light} />
           </Link>
           <div className="hidden items-center gap-7 md:flex">
             {LINKS.map((l) => (
@@ -140,8 +139,8 @@ export function SiteFooter() {
         <div className="flex flex-col justify-between gap-10 md:flex-row">
           <div className="max-w-[280px]">
             <div className="flex items-center gap-2.5">
-              <Seal size={34} color={C.oxblood} />
-              <span className="brand-serif text-[22px] italic" style={{ color: '#2D1B14', fontWeight: 500 }}>Barbaros</span>
+              <Seal size={42} color={C.oxblood} />
+              <WordmarkType size={18} />
             </div>
             <p className="mt-3 text-[13px] leading-relaxed text-[#6E6E73]">Maison de barbier since 1995. Cuts, shaves and a carnet that remembers every sitting.</p>
           </div>

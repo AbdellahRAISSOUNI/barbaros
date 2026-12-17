@@ -1,6 +1,7 @@
 'use client';
 
 import { useId } from 'react';
+import { Mark, WordmarkType } from './logo';
 
 /* Barbaros brand kit: the seal, the wordmark, the pole band and the rubber stamp.
    Rooted in the shop's own sign: deep door green, oxblood, champagne, est. 1995. */
@@ -11,25 +12,18 @@ export const BRAND = {
 
 let sealN = 0;
 /** Round seal like a shop stamp: ring text, crossed razor and comb, an italic B. */
-export function Seal({ size = 96, color = BRAND.oxblood, fill = 'none', ink, className = '', spin = false }: { size?: number; color?: string; fill?: string; ink?: string; className?: string; spin?: boolean }) {
-  const id = `seal-${++sealN}`;
-  const c = ink || color;
+export function Seal({ size = 96, color = BRAND.oxblood, ink, className = '' }: { size?: number; color?: string; fill?: string; ink?: string; className?: string; spin?: boolean }) {
+  // The brand mark (the pole B). Light inks on dark grounds get the cream version; a translucent ink keeps its opacity.
+  const c = (ink || color).trim().toLowerCase();
+  const rgba = c.match(/rgba\(\s*(\d+)\s*,\s*(\d+)\s*,\s*(\d+)\s*,\s*([\d.]+)\s*\)/);
+  const hex = c.match(/^#([0-9a-f]{6})$/);
+  const rgb = rgba ? rgba.slice(1, 4).map(Number) : hex ? [0, 2, 4].map((i) => parseInt(hex[1].slice(i, i + 2), 16)) : [0, 0, 0];
+  const light = rgb[0] * 0.299 + rgb[1] * 0.587 + rgb[2] * 0.114 > 160;
+  const alpha = rgba ? Number(rgba[4]) : 1;
   return (
-    <svg width={size} height={size} viewBox="0 0 120 120" className={className} aria-label="Barbaros seal">
-      <defs><path id={id} d="M60 60 m-43 0 a43 43 0 1 1 86 0 a43 43 0 1 1 -86 0" /></defs>
-      <circle cx="60" cy="60" r="57" fill={fill} stroke={c} strokeWidth="2" />
-      <circle cx="60" cy="60" r="52" fill="none" stroke={c} strokeWidth=".8" />
-      <circle cx="60" cy="60" r="34" fill="none" stroke={c} strokeWidth=".8" />
-      <g className={spin ? 'origin-center animate-[spin_40s_linear_infinite]' : ''} style={{ transformOrigin: '60px 60px' }}>
-        <text fill={c} fontSize="8.4" letterSpacing="0" fontFamily="var(--font-dash), sans-serif" fontWeight="600">
-          <textPath href={`#${id}`} startOffset="0" textLength="266" lengthAdjust="spacing">BARBAROS · MAISON DE BARBIER · EST. 1995 ·</textPath>
-        </text>
-      </g>
-      <text x="60" y="73" textAnchor="middle" fill={c} fontSize="40" fontStyle="italic" fontFamily="var(--font-brand), serif" fontWeight="500">B</text>
-      <path d="M44 86 l32 -8" stroke={c} strokeWidth="1.4" strokeLinecap="round" />
-      <path d="M47 41 h26" stroke={c} strokeWidth="1" />
-      <circle cx="60" cy="41" r="2" fill={c} />
-    </svg>
+    <span className={`${/(^|\s)hidden(\s|$)/.test(className) ? '' : 'inline-flex '}items-center justify-center ${className}`} style={{ width: size, height: size, opacity: alpha }}>
+      <Mark size={size * 0.94} variant={light ? 'light' : 'color'} />
+    </span>
   );
 }
 
@@ -37,8 +31,8 @@ export function Seal({ size = 96, color = BRAND.oxblood, fill = 'none', ink, cla
 export function Wordmark({ light = false, size = 22, date = true }: { light?: boolean; size?: number; date?: boolean }) {
   return (
     <span className="inline-flex items-baseline gap-2" style={{ color: light ? BRAND.cream : BRAND.walnut }}>
-      <span className="brand-serif italic leading-none" style={{ fontSize: size, fontWeight: 500, letterSpacing: '-0.01em' }}>Barbaros</span>
-      {date && <span className="text-[9.5px] font-semibold uppercase tracking-[0.22em] opacity-60">Est. 1995</span>}
+      <WordmarkType size={size * 0.78} light={light} />
+      {date && <span className="text-[11px] font-medium opacity-60">Est. 1995</span>}
     </span>
   );
 }

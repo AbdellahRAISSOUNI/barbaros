@@ -5,6 +5,7 @@ import type { ReactNode } from 'react';
 import { motion } from 'framer-motion';
 import { ChevronLeft } from 'lucide-react';
 import { Seal } from '@/components/dash/brand';
+import { WordmarkType } from '@/components/dash/logo';
 import { C } from './chrome';
 
 /** Split screen for sign-in and sign-up: the shop on the left, the form on the right. */
@@ -17,7 +18,7 @@ export function AuthFrame({ title, accent, lede, children, aside }: { title: str
         <div className="relative flex h-full flex-col justify-between p-10 text-white">
           <Link href="/" className="flex items-center gap-2.5">
             <Seal size={34} color={C.cream} />
-            <span className="brand-serif text-[23px] italic" style={{ fontWeight: 500, color: C.cream }}>Barbaros</span>
+            <WordmarkType size={19} light />
           </Link>
           <div className="max-w-[420px]">
             <p className="brand-serif text-[36px] leading-[1.12]" style={{ fontWeight: 450, color: '#F7F1E6' }}>The same chairs since 1995, and barbers who learn your name.</p>

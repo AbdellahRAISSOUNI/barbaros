@@ -6,6 +6,7 @@ import { motion, useScroll, useTransform } from 'framer-motion';
 import { ArrowRight, Clock, ScanLine, Sparkles, CalendarCheck } from 'lucide-react';
 import { SiteNav, SiteFooter, In, Glass, C } from '@/components/site/chrome';
 import { Seal, Stamp, Medal } from '@/components/dash/brand';
+import { WordmarkType } from '@/components/dash/logo';
 import { ServiceGlyph, glyphFor } from '@/components/dash/art';
 
 const MENU = [
@@ -233,7 +234,7 @@ export default function Home() {
                 <div className="relative mx-auto w-full max-w-[440px] rounded-[22px] p-5 md:p-6" style={{ background: 'linear-gradient(180deg,#FBF6EC,#F1E6D1)', boxShadow: '0 40px 70px -30px rgba(0,0,0,.6), inset 0 0 0 1px rgba(255,255,255,.6)' }}>
                   <div className="flex items-start justify-between">
                     <div>
-                      <p className="brand-serif text-[22px] italic" style={{ color: '#2D1B14', fontWeight: 500 }}>Barbaros</p>
+                      <WordmarkType size={18} />
                       <p className="text-[11px] font-semibold uppercase tracking-[.16em] text-[#8A7660]">Carnet N° 1001</p>
                     </div>
                     <div className="text-right">
